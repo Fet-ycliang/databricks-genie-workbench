@@ -1,63 +1,58 @@
-# Operations Guide
+# 操作指南
 
-This guide covers day-to-day operations for a deployed Genie Workbench instance: Lakebase management, MLflow configuration, monitoring, and GSO job management.
+本指南涵蓋已部署 Genie Workbench 執行個體的日常操作：Lakebase 管理、MLflow 設定、監控與 GSO 工作管理。
 
 ## Lakebase
 
-### Schema and Tables
+### Schema 與資料表
 
-The app creates the `genie` schema and all tables on first startup (the SP owns everything it creates). Data is stored in the `databricks_postgres` database:
+應用程式第一次啟動時會建立 `genie` schema 與所有資料表（SP 擁有它建立的一切）。資料儲存在 `databricks_postgres` 資料庫：
 
-| Table | Purpose |
+| 資料表 | 用途 |
 |-------|---------|
-| `scan_results` | IQ scan history: score, maturity, checks, findings, timestamps |
-| `starred_spaces` | User-starred spaces for quick access |
-| `seen_spaces` | Tracks which spaces the user has visited |
-| `optimization_runs` | Legacy optimization accuracy records (used by scanner checks 11–12) |
-| `agent_sessions` | Create agent session persistence (message history, step state) |
+| `scan_results` | IQ 掃描歷史：分數、成熟度、檢查、結果與時間戳 |
+| `starred_spaces` | 使用者加星號的 Space，供快速存取 |
+| `seen_spaces` | 追蹤使用者造訪過的 Space |
+| `optimization_runs` | 舊版最佳化準確度記錄（由掃描器檢查 11–12 使用） |
+| `agent_sessions` | Create Agent Session 持久化（訊息歷程、步驟狀態） |
 
-Lakebase state is tied to the Databricks App service principal that created
-these objects. For normal updates, keep the same app instance and update
-through the same install path: `./scripts/deploy.sh --update` for local
-terminal installs, or rerun `notebooks/install.py` for notebook installs. If
-you create a new app instance, use a fresh Lakebase project instead of pointing
-the new app at the old app's `genie` schema.
+Lakebase 狀態繫結至建立這些物件的 Databricks App service principal。一般更新時，請保持相同應用程式執行個體，並透過相同安裝路徑更新：本機終端安裝使用 `./scripts/deploy.sh --update`，notebook 安裝則重新執行 `notebooks/install.py`。若建立新的應用程式執行個體，請使用新的 Lakebase 專案，不要讓新應用程式指向舊應用程式的 `genie` schema。
 
-### Credential Refresh
+### 憑證重新整理
 
-Lakebase credentials are auto-generated via the Databricks SDK (`postgres.generate_database_credential` for autoscaling, `database.generate_database_credential` for provisioned). These OAuth tokens expire after ~1 hour, so the app recreates the asyncpg connection pool every **50 minutes** to stay ahead of expiration.
+Lakebase 憑證會透過 Databricks SDK 自動產生（autoscaling 使用 `postgres.generate_database_credential`，provisioned 使用 `database.generate_database_credential`）。這些 OAuth token 約 1 小時後到期，因此應用程式每 **50 分鐘**重新建立 asyncpg connection pool，以提前避開到期。
 
-### Graceful Degradation
+### 妥善降級
 
-If `LAKEBASE_HOST` is not configured (no Lakebase attached), the app falls back to **in-memory dictionaries**. The app remains fully functional but:
+若未設定 `LAKEBASE_HOST`（未連結 Lakebase），應用程式會 fallback 至**記憶體內字典**。應用程式仍可完整運作，但：
 
-- Scan results are lost on restart
-- Starred spaces are lost on restart
-- Agent sessions are lost on restart
-- The Admin Dashboard shows no historical data
+- 重新啟動後掃描結果會遺失
+- 重新啟動後加星號的 Space 會遺失
+- 重新啟動後 Agent Session 會遺失
+- Admin Dashboard 不會顯示歷史資料
 
-### Troubleshooting Lakebase
+### Lakebase 疑難排解
 
-| Symptom | Cause | Fix |
+| 症狀 | 原因 | 修正 |
 |---------|-------|-----|
-| "Failed to list spaces" | Lakebase not attached | Re-run `deploy.sh --update` or rerun `notebooks/install.py` with Lakebase enabled |
-| Connection errors after ~1 hour | Token refresh failed | Check app logs for credential generation errors |
-| Tables not created | SP lacks CONNECT or CREATE ON DATABASE | Re-run `deploy.sh --update` or rerun `notebooks/install.py` to re-create the SP role and grants |
-| `permission denied for sequence scan_results_id_seq` | New app is reusing Lakebase objects owned by an older app SP | Reuse the original app instance or move the new app to a fresh Lakebase project |
+| "Failed to list spaces" | Lakebase not attached | 重新執行 `deploy.sh --update` 或在啟用 Lakebase 的情況下重新執行 `notebooks/install.py` |
+| Connection errors after ~1 hour | Token 重新整理失敗 | 檢查應用程式記錄中的憑證產生錯誤 |
+| Tables not created | SP 缺少 CONNECT 或 CREATE ON DATABASE | Re-run `deploy.sh --update` or rerun `notebooks/install.py` to re-create the SP role and grants |
+| `permission denied for sequence scan_results_id_seq` | 新應用程式重複使用由舊應用程式 SP 擁有的 Lakebase 物件 | 重複使用原始應用程式執行個體，或將新應用程式移至新的 Lakebase 專案 |
 
 ## MLflow
 
-### Experiment Tracking
+### 實驗追蹤
 
-LLM calls in the create agent and optimization pipeline are traced via MLflow. Tracing is **optional** — controlled by the `MLFLOW_EXPERIMENT_ID` environment variable in `app.yaml`.
+Create Agent 與最佳化管線中的 LLM 呼叫會透過 MLflow 追蹤。追蹤為**選用功能**——由 `app.yaml` 中的 `MLFLOW_EXPERIMENT_ID` 環境變數控制。
 
-At startup, the app validates that the experiment ID exists in the workspace. If it doesn't, tracing is silently disabled (the variable is cleared).
+啟動時，應用程式會驗證工作區中是否存在該實驗 ID。若不存在，會以無訊息方式停用追蹤（清除該變數）。
 
 ### Prompt Registry
 
-Auto-Optimize requires MLflow Prompt Registry for versioned judge prompts. If Prompt Registry is not enabled on the workspace, the optimization preflight task will fail with `FEATURE_DISABLED`.
+Auto-Optimize 需要 MLflow Prompt Registry 來管理版本化的評判器 prompt。若工作區未啟用 Prompt Registry，最佳化 Preflight 工作會以 `FEATURE_DISABLED` 失敗。
 
-### Configuration
+### 設定
 
 ```yaml
 # In app.yaml
@@ -69,88 +64,88 @@ Auto-Optimize requires MLflow Prompt Registry for versioned judge prompts. If Pr
   value: "<your-experiment-id>"
 ```
 
-The experiment ID is workspace-specific. The local terminal installer can create one during setup. The notebook installer leaves Create Agent tracing dormant and deploys with no app-level experiment ID. You can still enable tracing manually by setting `MLFLOW_EXPERIMENT_ID` in `app.yaml` before deploying.
+實驗 ID 是工作區專屬值。本機終端安裝程式可在設定期間建立實驗。Notebook 安裝程式會讓 Create Agent 追蹤保持停用，並在沒有應用程式層級實驗 ID 的情況下部署。仍可在部署前於 `app.yaml` 設定 `MLFLOW_EXPERIMENT_ID` 手動啟用追蹤。
 
-## Monitoring
+## 監控
 
-### App Logs
+### 應用程式記錄
 
 ```bash
 databricks apps logs <app-name> --profile <profile>
 ```
 
-### App Status
+### 應用程式狀態
 
 ```bash
 databricks apps get <app-name> --profile <profile>
 ```
 
-### Verify Workspace Files
+### 驗證工作區檔案
 
 ```bash
 databricks workspace list /Workspace/Users/<email>/<app-name>/backend --profile <profile>
 ```
 
-### Key Log Patterns
+### 重要記錄模式
 
-| Log Pattern | Meaning |
+| 記錄模式 | 意義 |
 |-------------|---------|
-| `OBO: using user token for /api/...` | Request authenticated via user's OBO token |
-| `OBO: no x-forwarded-access-token, using SP` | No user token — using SP (expected for health checks) |
-| `OBO token lacks genie scope, retrying with service principal` | Genie API scope fallback triggered |
-| `Lakebase pool created` | Database connection established |
-| `Lakebase pool re-created (credential refresh)` | Scheduled 50-minute token refresh |
-| `Failed to persist scan result` | Lakebase write failed (check connectivity) |
+| `OBO: using user token for /api/...` | 要求透過使用者 OBO token 驗證 |
+| `OBO: no x-forwarded-access-token, using SP` | 沒有使用者 token——使用 SP（健康狀態檢查的預期行為） |
+| `OBO token lacks genie scope, retrying with service principal` | 觸發 Genie API scope fallback |
+| `Lakebase pool created` | 已建立資料庫連線 |
+| `Lakebase pool re-created (credential refresh)` | 已排程的 50 分鐘 token 重新整理 |
+| `Failed to persist scan result` | Lakebase 寫入失敗（檢查連線） |
 
-## GSO Job Management
+## GSO 工作管理
 
-### Job Creation
+### 建立工作
 
-The optimization job is created automatically by the active install path. Local terminal installs use `deploy.sh` and `databricks bundle deploy -t app`, with Terraform state scoped to the deployer. Notebook installs create or reset the same `gso-optimization-job` through the SDK/Jobs API from generated workspace assets.
+最佳化工作會由作用中的安裝路徑自動建立。本機終端安裝使用 `deploy.sh` 與 `databricks bundle deploy -t app`，Terraform state 限定於部署者。Notebook 安裝則透過 SDK／Jobs API，從產生的工作區資產建立或重設相同的 `gso-optimization-job`。
 
-### Job Reuse
+### 重複使用工作
 
-If the job already exists (from a previous deploy), it is reused. To force recreation:
+若工作已存在（來自先前部署），會重複使用。若要強制重新建立：
 
-1. Delete the job in the Databricks UI
-2. Re-run `./scripts/deploy.sh --update` for local terminal installs, or rerun `notebooks/install.py` for notebook installs
+1. 在 Databricks UI 中刪除工作
+2. 本機終端安裝重新執行 `./scripts/deploy.sh --update`，或 notebook 安裝重新執行 `notebooks/install.py`
 
-### `ensure_job_run_as` Self-Healing
+### `ensure_job_run_as` 自我修復
 
-At app startup, `_ensure_gso_job_run_as()` checks that the optimization job's `run_as` matches the current app SP. If they don't match (e.g., the app was redeployed with a different SP), the job is automatically updated. This avoids manual reconfiguration when the app identity changes.
+應用程式啟動時，`_ensure_gso_job_run_as()` 會檢查最佳化工作的 `run_as` 是否符合目前應用程式 SP。若不符合（例如應用程式以不同 SP 重新部署），工作會自動更新。如此可在應用程式身分變更時避免手動重新設定。
 
-### Bundle Management
+### Bundle 管理
 
-For local terminal installs, the GSO job is managed by Databricks Asset Bundles (DABs):
+本機終端安裝的 GSO 工作由 Databricks Asset Bundles（DABs）管理：
 
 ```bash
 # Deploy/update the job (done automatically by deploy.sh)
 databricks bundle deploy -t app --profile <profile>
 ```
 
-**Important:** Do NOT run `databricks bundle deploy -t dev` for production deployments — it creates `[dev username]` prefixed orphan jobs with separate Terraform state.
+**重要：**正式環境部署不要執行 `databricks bundle deploy -t dev`——它會建立帶有 `[dev username]` 前置字串且使用個別 Terraform state 的孤立工作。
 
-The `app` target uses `mode: development` for per-deployer Terraform state with `presets.name_prefix: ""` for clean job names.
+`app` target 使用 `mode: development` 取得每個部署者的 Terraform state，並以 `presets.name_prefix: ""` 保持工作名稱乾淨。
 
-For notebook installs, the GSO job is managed by `scripts.deploy_lib.gso_job` with Jobs API reset/update semantics. It uploads notebooks under `/Workspace/Users/<user>/.genie-workbench-deploy/<app-name>/gso/jobs` and stores the GSO wheel in the UC volume under `/Volumes/<catalog>/genie_space_optimizer/app_artifacts/`.
+Notebook 安裝的 GSO 工作由 `scripts.deploy_lib.gso_job` 以 Jobs API reset／update 語意管理。它會將 notebook 上傳至 `/Workspace/Users/<user>/.genie-workbench-deploy/<app-name>/gso/jobs`，並將 GSO wheel 儲存於 UC volume 的 `/Volumes/<catalog>/genie_space_optimizer/app_artifacts/`。
 
-### Post-Deploy: Genie Space Access
+### 部署後：Genie Space 存取
 
-After deploying, the app's SP needs access to Genie Spaces for API fallback and optimization:
+部署後，應用程式的 SP 需要存取 Genie Space，以使用 API fallback 與最佳化：
 
-1. The installer grants SP access to your existing Genie Spaces
-2. For spaces created after install, share them with the SP (`CAN_MANAGE`)
-3. Grant SP `SELECT` on referenced schemas:
+1. 安裝程式會授予 SP 現有 Genie Space 的存取權
+2. 對安裝後建立的 Space，與 SP 分享 Space（`CAN_MANAGE`）
+3. 對參照的 schema 將 `SELECT` 授予 SP：
 
 ```sql
 GRANT SELECT ON SCHEMA <catalog>.<schema> TO `<service-principal-name>`;
 ```
 
-See [Authentication & Permissions](03-authentication-and-permissions.md) for the full permission model.
+完整權限模型請參閱[驗證與權限](03-authentication-and-permissions.md)。
 
-## Related Documentation
+## 相關文件
 
-- [Deployment Guide](08-deployment-guide.md) — initial setup and deploy commands
-- [Authentication & Permissions](03-authentication-and-permissions.md) — SP permissions
-- [Auto-Optimize](07-auto-optimize.md) — the pipeline managed by the GSO job
-- [Troubleshooting](appendices/B-troubleshooting.md) — common issues
+- [部署指南](08-deployment-guide.md) — 初始設定與部署命令
+- [驗證與權限](03-authentication-and-permissions.md) — SP 權限
+- [Auto-Optimize](07-auto-optimize.md) — GSO 工作管理的管線
+- [疑難排解](appendices/B-troubleshooting.md) — 常見問題

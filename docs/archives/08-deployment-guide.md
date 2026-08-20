@@ -1,25 +1,25 @@
-# Deployment Guide
+# 部署指南
 
-Genie Workbench is deployed as a Databricks App. This guide covers both supported install paths:
+Genie Workbench 以 Databricks App 部署。本指南涵蓋兩種支援的安裝路徑：
 
 - Local terminal installer: `scripts/install.sh` plus `scripts/deploy.sh`
 - Databricks notebook installer: `notebooks/install.py` from a Databricks Git folder
 
-Both paths deploy the same app and provision the same core resources. The local path uses the Databricks CLI and Asset Bundles. The notebook path uses notebook-native `WorkspaceClient()` authentication and deploys from a generated workspace source folder.
+兩種路徑會部署相同的應用程式並佈建相同的核心資源。 The local path uses the Databricks CLI and Asset Bundles. The notebook path uses notebook-native `WorkspaceClient()` authentication and deploys from a generated workspace source folder.
 
-## Prerequisites
+## 先決條件
 
-### Workspace resources
+### 工作區資源
 
-- A Databricks workspace with:
-  - Apps enabled
-  - A SQL Warehouse (Serverless recommended)
+- 具備下列項目的 Databricks 工作區：
+  - 已啟用 Apps
+  - SQL Warehouse（建議 Serverless）
   - A Unity Catalog where the GSO schema can be created
-  - Lakebase Autoscaling available (optional but recommended for persistent scan history, starred spaces, and agent sessions)
-  - MLflow Prompt Registry enabled (required for Auto-Optimize judge prompts)
+  - Lakebase Autoscaling available (選用，但建議 for persistent scan history, starred spaces, and agent sessions)
+  - MLflow Prompt Registry enabled (必要 Auto-Optimize judge prompts)
   - Databricks Foundation Model APIs enabled for the curated Create Agent and Auto-Optimize model list
 
-### Installer permissions
+### 安裝程式權限
 
 The installer creates apps, UC objects, Lakebase projects, MLflow experiments, and jobs, and grants the app SP across all of them. **The person running the installer typically needs workspace-admin equivalents.** Non-admins can install only if they hold every entitlement listed in [Authentication & Permissions — Installer Permissions](03-authentication-and-permissions.md#installer-permissions), which also maps each install step to the specific permission it needs.
 
@@ -43,20 +43,20 @@ Additional requirements:
 - A Databricks compute session that can run `%pip install`
 - No local Databricks CLI profile, Node, npm, or uv setup required
 
-## First-Time Setup
+## 初次設定
 
-Choose one install path. Do not mix the local terminal installer and notebook installer for the same app instance unless you intentionally understand which source path is being deployed.
+選擇一條安裝路徑。 Do not mix the local terminal installer and notebook installer for the same app instance unless you intentionally understand which source path is being deployed.
 
 ## Option A: Local Terminal Installer
 
-### 1. Clone the repo
+### 1. 複製儲存庫
 
 ```bash
 git clone <repo-url>
 cd databricks-genie-workbench
 ```
 
-### 2. Authenticate with Databricks CLI
+### 2. 使用 Databricks CLI 驗證
 
 ```bash
 databricks auth login --profile <workspace-profile>
@@ -64,40 +64,40 @@ databricks auth login --profile <workspace-profile>
 
 > **Do NOT run `databricks bundle init`** — it overwrites the project configuration.
 
-### 3. Run the guided installer
+### 3. 執行引導式安裝程式
 
 ```bash
 ./scripts/install.sh
 ```
 
-The installer will:
+安裝程式會：
 
-1. Check prerequisites (CLI version, Node, Python, npm, uv)
-2. Ask for your Databricks CLI profile
-3. Ask for catalog (auto-discovered from your workspace)
-4. Ask for SQL warehouse (auto-discovered)
-5. Optionally configure MLflow tracing (creates or links an experiment)
-6. Ask for app name
+1. 檢查先決條件（CLI 版本、Node、Python、npm、uv）
+2. 詢問 Databricks CLI profile
+3. 詢問 catalog（從工作區自動探索）
+4. 詢問 SQL warehouse（自動探索）
+5. 選擇性設定 MLflow 追蹤（建立或連結實驗）
+6. 詢問應用程式名稱
 7. Create a fresh Lakebase Autoscaling project, choose a different new name, skip persistence, or use advanced existing-project attachment
 8. Write `.env.deploy` with your configuration, including the default LLM endpoint
-9. Run `scripts/deploy.sh` to build and deploy the app
-10. Resolve the app's service principal
+9. 執行 `scripts/deploy.sh` 建置並部署應用程式
+10. 解析應用程式的 service principal
 11. Optionally grant the SP access to your existing Genie Spaces
 
 ## Option B: Databricks Notebook Installer
 
 Use this path when you are already working inside Databricks and do not want a local terminal, Databricks CLI profile, local Node/npm, or local uv setup.
 
-1. Clone the repo into a Databricks Git folder.
+1. 複製儲存庫 into a Databricks Git folder.
 2. Open `notebooks/install.py`.
 3. Set the notebook widgets:
 
-| Widget | Required | Description |
+| Widget | 必要 | 說明 |
 |--------|----------|-------------|
-| `app_name` | Yes | Databricks App name to create or update |
+| `app_name` | 是 | 要建立或更新的 Databricks App 名稱 |
 | `catalog` | Yes | Unity Catalog for GSO tables and artifacts |
 | `warehouse_id` | Yes | SQL Warehouse ID used by the app and GSO |
-| `lakebase_mode` | Yes | `create`, `existing`, or `skip` |
+| `lakebase_mode` | 是 | `create`、`existing` 或 `skip` |
 | `lakebase_project_name` | Conditional | Lakebase project name for `create` or `existing`; defaults to `<app-name>-lakebase` for `create` |
 
 The notebook user must hold the same permissions listed in [Authentication & Permissions — Installer Permissions](03-authentication-and-permissions.md#installer-permissions). The notebook installer automatically grants visible Genie Spaces to the app service principal, so the notebook user needs `CAN_MANAGE` on each visible space they want the app to manage.
@@ -123,7 +123,7 @@ The Git folder remains unchanged. The generated workspace folder is deployment o
 
 ## Lakebase (optional project)
 
-Lakebase provides persistent storage for scan history, starred spaces, and agent sessions. Without it, the app uses in-memory storage (data lost on restart).
+Lakebase 提供持久儲存 for scan history, starred spaces, and agent sessions. Without it, the app uses in-memory storage (data lost on restart).
 
 The guided installer recommends creating a fresh Lakebase Autoscaling project
 for each new app instance. It defaults to `<app-name>-lakebase` and, if that
@@ -133,9 +133,9 @@ only in memory.
 
 **For a new or deliberately attached Lakebase project, setup is fully automated by the installer:**
 - Creates the Lakebase Autoscaling project via the SDK (`scripts/setup_lakebase.py`) if it does not exist
-- Creates a Postgres role for the app's service principal
-- Grants database permissions (CONNECT, CREATE ON DATABASE)
-- Attaches the `postgres` resource to the app via the Apps API
+- 為應用程式 service principal 建立 Postgres role
+- 授予資料庫權限（CONNECT、CREATE ON DATABASE）
+- 透過 Apps API 將 `postgres` 資源連結至應用程式
 
 The local terminal path runs this through `deploy.sh`. The notebook path runs the same resource flow through `scripts.deploy_lib.lakebase`. The app creates the `genie` schema and tables on first startup. Since the SP executes the DDL, it owns all objects - no manual grants needed.
 
@@ -176,18 +176,18 @@ Lakebase reuse is not a supported install path unless a Lakebase project owner
 or workspace admin deliberately migrates ownership of the existing `genie`
 schema, tables, and sequences.
 
-## What `deploy.sh` Does
+## `deploy.sh` 的工作內容
 
-### Full Deploy (8 steps)
+### 完整部署（8 個步驟）
 
-1. **Pre-flight checks** — validates tools, CLI profile, warehouse, catalog, app state
-2. **Build frontend** — `npm ci` + `npm run build` (strict lockfile)
-3. **Create app** — `databricks apps create` (skipped if app already exists)
-4. **Sync files** — `databricks sync --full` + explicit `frontend/dist/` upload
-5. **Grant UC permissions** — resolves app SP, creates GSO schema/tables, grants SP access, enables CDF
-6. **Set up optimization job** — builds GSO wheel, uploads notebooks, creates/finds the Databricks job, grants SP CAN_MANAGE
-7. **Redeploy app** — patches `app.yaml` with config values, configures scopes, deploys
-8. **Verify** — checks critical files, waits for deployment to succeed
+1. **Pre-flight 檢查** — 驗證工具、CLI profile、warehouse、catalog 與應用程式狀態
+2. **建置前端** — `npm ci` + `npm run build`（嚴格 lockfile）
+3. **建立應用程式** — `databricks apps create`（應用程式已存在時略過）
+4. **同步檔案** — `databricks sync --full` + 明確上傳 `frontend/dist/`
+5. **授予 UC 權限** — 解析應用程式 SP、建立 GSO schema／資料表、授予 SP 存取權並啟用 CDF
+6. **設定最佳化工作** — 建置 GSO wheel、上傳 notebook、建立／尋找 Databricks 工作、授予 SP CAN_MANAGE
+7. **重新部署應用程式** — 以設定值修補 `app.yaml`、設定 scope 並部署
+8. **驗證** — 檢查重要檔案，等待部署成功
 
 ## What `notebooks/install.py` Does
 
@@ -201,7 +201,7 @@ Key differences from `deploy.sh`:
 - The GSO job is created or reset through the SDK/Jobs API instead of `databricks bundle deploy`.
 - The checked-in `app.yaml`, `databricks.yml`, `scripts/install.sh`, and `scripts/deploy.sh` are not mutated.
 
-### Deploy Commands
+### 部署命令
 
 ```bash
 ./scripts/deploy.sh                           # Full deploy
@@ -210,44 +210,44 @@ Key differences from `deploy.sh`:
 ./scripts/deploy.sh --destroy --auto-approve  # Tear down without confirmation
 ```
 
-### What `--update` skips
+### `--update` 會略過的內容
 
-`--update` skips step 3 (app creation). Use it for iterating on code changes after the initial deploy.
+`--update` 會略過步驟 3（應用程式建立）。初次部署後反覆進行程式碼變更時使用它。
 
-### What `--destroy` cleans up (and what it doesn't)
+### `--destroy` 會清理的內容（以及不會清理的內容）
 
-`--destroy` deletes:
+`--destroy` 會刪除：
 - The Databricks App
-- Runtime-created jobs
-- The bundle-managed optimization job
+- 執行階段建立的工作
+- Bundle 管理的最佳化工作
 
-It does **not** remove:
-- Lakebase data (the `genie` schema in `databricks_postgres`)
-- Unity Catalog schema/tables (`<catalog>.genie_space_optimizer` and its tables)
+它**不會**移除：
+- Lakebase 資料（`databricks_postgres` 中的 `genie` schema）
+- Unity Catalog schema／資料表（`<catalog>.genie_space_optimizer` 及其資料表）
 - Genie Space SP permissions granted during install
-- MLflow experiments created during install
-- Synced tables (if manually created)
+- 安裝期間建立的 MLflow 實驗
+- 同步資料表（若為手動建立）
 
-Clean these up manually if you want a full teardown.
+若要完整拆除，請手動清理這些項目。
 
-## Configuration Reference
+## 設定參考
 
 For the local terminal installer, set these in `.env.deploy` or as environment variables. For the notebook installer, the equivalent values come from notebook widgets.
 
-| Variable | Required | Default | Description |
+| 變數 | 必要 | 預設值 | 說明 |
 |----------|----------|---------|-------------|
-| `GENIE_WAREHOUSE_ID` | Yes | — | SQL Warehouse ID |
-| `GENIE_CATALOG` | Yes | — | Unity Catalog name (needs CREATE SCHEMA) |
-| `GENIE_APP_NAME` | No | `genie-workbench` | Databricks App name (unique in workspace) |
-| `GENIE_DEPLOY_PROFILE` | No | `DEFAULT` | Databricks CLI profile name |
+| `GENIE_WAREHOUSE_ID` | 是 | — | SQL Warehouse ID |
+| `GENIE_CATALOG` | 是 | — | Unity Catalog 名稱（需要 CREATE SCHEMA） |
+| `GENIE_APP_NAME` | 否 | `genie-workbench` | Databricks App 名稱（工作區中唯一） |
+| `GENIE_DEPLOY_PROFILE` | 否 | `DEFAULT` | Databricks CLI profile 名稱 |
 | `GENIE_LLM_MODEL` | No | `databricks-claude-sonnet-4-6` | Default LLM serving endpoint; users can override per Create Agent session or Auto-Optimize run when the model is in the curated compatibility list |
 | `GENIE_LAKEBASE_INSTANCE` | No | empty | Lakebase Autoscaling project to use or create; installer defaults new installs to `<app-name>-lakebase`; keep stable for the same app, use a fresh project for a new app instance |
 
 ## Manual Setup (without local terminal installer)
 
-If you prefer non-interactive local terminal setup:
+若偏好非互動式本機終端設定：
 
-### 1. Create `.env.deploy`
+### 1. 建立 `.env.deploy`
 
 ```bash
 cat > .env.deploy <<'EOF'
@@ -260,32 +260,32 @@ GENIE_LAKEBASE_INSTANCE=genie-workbench-lakebase
 EOF
 ```
 
-### 2. Deploy
+### 2. 部署
 
 ```bash
 ./scripts/deploy.sh
 ```
 
-## Platform Build Strategy
+## 平台建置策略
 
-The Databricks Apps platform detects `package.json` at the root and runs `npm install` then `npm run build`. To avoid cross-platform failures and redundant rebuilds:
+Databricks Apps 平台會偵測根目錄的 `package.json`，執行 `npm install`，再執行 `npm run build`。為避免跨平台失敗與重複建置：
 
 - **Root `postinstall`**: No-op. It does not invoke nested npm commands during `npm install`.
 - **Root `build`**: Checks for pre-built `frontend/dist/index.html`. If present (uploaded by `deploy.sh`), skips the rebuild. If dist is missing, runs `cd frontend && npm ci && npm run build`.
-- **Python deps**: Use `uv sync` on the platform (because `requirements.txt` is excluded via `.databricksignore`). This gives a clean venv with SHA256-verified hashes.
+- **Python 相依套件**：在平台上使用 `uv sync`（因為 `requirements.txt` 透過 `.databricksignore` 排除）。這會建立含 SHA256 驗證雜湊的乾淨 venv。
 
-## Dependency Security
+## 相依套件安全性
 
-All dependencies are pinned to exact versions with integrity hashes. Lock files are the source of truth.
+所有相依套件都鎖定在含完整性雜湊的精確版本。Lockfile 是唯一真實來源。
 
-| File | Covers | Verification |
+| 檔案 | 涵蓋範圍 | 驗證 |
 |------|--------|-------------|
 | `uv.lock` | Root Python transitive deps | SHA256 hashes |
 | `packages/genie-space-optimizer/uv.lock` | GSO Python deps | SHA256 hashes |
 | `frontend/package-lock.json` | Frontend npm deps | SHA-512 integrity |
 | `packages/genie-space-optimizer/package-lock.json` | GSO UI npm deps | SHA-512 integrity |
 
-### Updating Python dependencies
+### 更新 Python 相依套件
 
 ```bash
 uv lock --upgrade-package <package-name>
@@ -293,9 +293,9 @@ uv export --frozen --no-dev --no-hashes --format requirements-txt > requirements
 git add uv.lock requirements.txt
 ```
 
-> Do not edit `requirements.txt` manually. It is generated from `uv.lock`.
+> 不要手動編輯 `requirements.txt`。它由 `uv.lock` 產生。
 
-### Updating npm dependencies
+### 更新 npm 相依套件
 
 ```bash
 cd frontend
@@ -306,7 +306,7 @@ git add package.json package-lock.json
 
 Committed npm lockfiles must stay registry-neutral. Keep `omit-lockfile-registry-resolved=true` in project `.npmrc` files so future updates do not commit private registry hosts. Public `registry.npmjs.org` lockfile URLs are safe because npm can rewrite them to the configured registry; configure private/public npm registry hosts in user or global npm config only.
 
-## Typical Workflow
+## 一般工作流程
 
 ```bash
 # Local terminal path, first time
@@ -321,9 +321,9 @@ Committed npm lockfiles must stay registry-neutral. Keep `omit-lockfile-registry
 
 For the Databricks notebook path, pull the latest repo changes in the Databricks Git folder and rerun `notebooks/install.py` from the top.
 
-## Related Documentation
+## 相關文件
 
 - [Operations Guide](09-operations-guide.md) — post-deploy monitoring and management
 - [Authentication & Permissions](03-authentication-and-permissions.md) — SP permissions granted during deploy
-- [Troubleshooting](appendices/B-troubleshooting.md) — common deployment issues
-- [Environment Variables](appendices/C-environment-variables.md) — full variable reference
+- [Troubleshooting](appendices/B-troubleshooting.md) — 常見部署問題
+- [Environment Variables](appendices/C-environment-variables.md) — 完整變數參考

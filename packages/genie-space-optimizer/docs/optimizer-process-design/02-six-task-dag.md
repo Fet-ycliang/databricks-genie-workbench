@@ -1,13 +1,13 @@
-# 02 — The Six-Task DAG
+# 02 — 六大任務DAG
 
-## Purpose
+## 目的
 
-This document is the operator's map of the optimizer. It explains the six Databricks Job tasks that compose a complete optimization run, what each task does, what flows between them, and where the source of truth lives.
+此文件是操作者的最佳化器地圖。 它解釋 6Databricks組成一個完全最佳化的工作任務執行,每個任務都做什麼,它們之間有什麼流動,以及真理的來源在哪裡生活.
 
-> **At a glance**
-> One optimization run is one Databricks Job execution. The Job has six tasks. Each task has a single responsibility and a clear handoff.
+> **看著**
+> 一次最佳化執行就是一次Databricks任務執行 任務執行有6項任務,每項任務都有單獨的責任和明確的交接.
 
-## The Pipeline
+## 管道
 
 ```mermaid
 flowchart LR
@@ -31,212 +31,212 @@ flowchart LR
     class DP ship
 ```
 
-The DAG is defined in [`packages/genie-space-optimizer/databricks.yml`](../../databricks.yml). Each task is a Python entrypoint in [`packages/genie-space-optimizer/src/genie_space_optimizer/jobs/`](../../src/genie_space_optimizer/jobs/).
+此DAG定義在[`packages/genie-space-optimizer/databricks.yml`](../../databricks.yml)。每項任務均為Python進入點[`packages/genie-space-optimizer/src/genie_space_optimizer/jobs/`](../../src/genie_space_optimizer/jobs/).
 
-## Task Reference
+## 任務參考
 
-### 1. Preflight — *Turn a Genie Space into an experimental system*
+### 1. 試跑前 -- --*轉一個Genie Space進入實驗系統*
 
-**What it does**
+**它會做什麼**
 
-- Fetches the current Genie Space configuration via the Genie API.
-- Resolves the Unity Catalog metadata (catalogs, schemas, tables, columns, descriptions) referenced by the space.
-- Runs the IQ scan to surface obvious hygiene issues.
-- Generates or refreshes benchmark questions, then splits them into a **train** set (used during the lever loop) and a **held_out** set (untouched until finalize).
-- Establishes the MLflow experiment, tags the run with the space ID and revision, and registers the operator-facing run roles.
+- 獲取當前Genie Space透過Genie API.
+- 決定Unity Catalog後設資料(目錄、計劃、表格、列、說明)由空格引用 。
+- 進行智商掃描,發現明顯的衛生問題。
+- 生成或重新整理基準問題,然後將其拆分為 a**火車**設定(用於槓桿迴圈)備註a**held_out**設定(尚未確定).
+- 設立MLflow實驗,用空間ID和修訂標記執行,並登記操作員-顯示執行角色.
 
-**Why it matters**
+**為什麼這很重要**
 
-A Genie Space cannot be optimized until it is *measurable*. Preflight is what makes it measurable.
+Genie Space不能最佳化,直到它成為*可計量*試跑前是它可以測量的
 
-**Inputs**
+**輸入**
 
-- Genie Space ID
-- Workspace + catalog/schema for benchmark dataset and run state
-- Job parameters (max iterations, gain floor, lever set)
+- Genie Space身份證
+- 工作空間+catalog/schema用於基準資料集和執行狀態
+- 任務引數(最大迭代、加地板、槓桿)
 
-**Outputs**
+**產出**
 
-- `space_config.json` (snapshot)
-- UC metadata bundle
-- Benchmark dataset rows in UC, with a `split` column (`train` or `held_out`)
-- MLflow experiment + run scaffolding
+- `space_config.json` (簡介)
+- UC 後設資料捆綁
+- 基準資料集行(UC)`split`欄(`train`或`held_out`)
+- MLflow實驗 + 執行腳手架
 
-**Source anchors**
+**源錨**
 
-- `_run_preflight` in [`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
-- Stage helpers in [`optimization/preflight.py`](../../src/genie_space_optimizer/optimization/preflight.py)
+- `_run_preflight`輸入[`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
+- 階段助手在[`optimization/preflight.py`](../../src/genie_space_optimizer/optimization/preflight.py)
 
 ---
 
-### 2. Baseline Evaluation — *Establish the starting line*
+### 2. 基線評價 -*建立起點線*
 
-**What it does**
+**它會做什麼**
 
-- Runs the train benchmark through the unmodified Genie Space.
-- Scores each row through the configured **CODE judges** and **LLM judges**.
-- Logs trace-level feedback (`mlflow.log_feedback`) so each judgement is anchored to the question it judged.
-- Persists the baseline scoreboard.
+- 透過未修改的列車基準執行Genie Space.
+- 透過配置的每行計分**CODE法官**和**LLM法官**.
+- 日誌跟蹤級反饋(`mlflow.log_feedback`)所以每個判決都基於它判斷的問題
+- 堅持基準記分牌.
 
-**Why it matters**
+**為什麼這很重要**
 
-Without a baseline, no improvement claim is possible. Every later iteration is compared to this number.
+如果沒有基線,則不可能提出改進索賠,以後每次重複都要與這個數字進行比較。
 
-**Inputs**
+**輸入**
 
-- The train benchmark from preflight
-- The unmodified `space_config.json`
+- 試跑前的列車基準
+- 未修改的`space_config.json`
 
-**Outputs**
+**產出**
 
 - `baseline/scoreboard.json`
-- Trace IDs for each baseline question, tagged in MLflow
-- Initial signals required for RCA in iteration 1
+- 追蹤每個基線問題的ID,標記在MLflow
+- 所需初始訊號RCA重複1中
 
-**Source anchors**
+**源錨**
 
-- `_run_baseline` in [`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
-- `run_evaluation` in [`optimization/evaluation.py`](../../src/genie_space_optimizer/optimization/evaluation.py)
-- Scorer composition in [`optimization/scorers/__init__.py`](../../src/genie_space_optimizer/optimization/scorers/__init__.py)
+- `_run_baseline`輸入[`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
+- `run_evaluation`輸入[`optimization/evaluation.py`](../../src/genie_space_optimizer/optimization/evaluation.py)
+- 計分器構成[`optimization/scorers/__init__.py`](../../src/genie_space_optimizer/optimization/scorers/__init__.py)
 
 ---
 
-### 3. Enrichment (Lever 0) — *Low-risk context before adaptive changes*
+### 3. 濃縮(Lever 0) — *適應性變化前的低風險環境*
 
-**What it does**
+**它會做什麼**
 
-- Pulls Unity Catalog metadata that was *not* yet inlined into the Genie Space (table comments, column comments, descriptions).
-- Generates safe enrichment patches — table/column descriptions, glossary terms — that don't change behavior, only context.
-- Applies them, then re-evaluates against the train benchmark.
-- Treats the result as the new effective baseline going into the lever loop.
+- 拉動Unity Catalog原為後設資料*沒有*卻被插入Genie Space (表格註釋、欄評論、說明).
+- 產生安全濃縮補丁——table/column描述,術語表術語——不改變行為,只改變上下文.
+- 應用它們,然後根據列車基準進行重新評估.
+- 將結果視為新的有效基準進入槓桿迴圈。
 
-**Why it matters**
+**為什麼這很重要**
 
-Many "Genie can't answer" failures are really "Genie was never told." Lever 0 handles the metadata-discoverable subset of these issues *before* the LLM strategist starts proposing more invasive changes. This keeps the lever loop focused on real ambiguity rather than on missing context.
+許多人 "Genie不能回答"失敗是真正的"Genie從未被告知。"Lever 0處理這些問題中可發現的後設資料子集*在此之前*聯合國LLM策略家開始提出更具侵入性的變化。 這讓槓桿迴圈專注於真正的模糊而非缺失上下文。
 
-**Inputs**
+**輸入**
 
-- Baseline scoreboard
-- UC metadata bundle from preflight
+- 基線記分牌
+- 來自試跑前的 UC 後設資料包
 
-**Outputs**
+**產出**
 
 - `enrichment/patches.json`
-- Updated `space_config.json` (post-enrichment baseline)
-- Updated scoreboard used as the lever-loop entry point
+- 更新`space_config.json` (濃縮後基準)
+- 用作槓桿-啟動入口的更新記分牌
 
-**Source anchors**
+**源錨**
 
-- `_run_enrichment` in [`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
-- Proposal generation surfaces (used by Lever 0 enrichment patches) in [`optimization/stages/proposals.py`](../../src/genie_space_optimizer/optimization/stages/proposals.py) and the strategy/proposal modules under [`optimization/`](../../src/genie_space_optimizer/optimization/)
-
----
-
-### 4. Lever Loop — *The scientific core*
-
-**What it does**
-
-The lever loop iterates the **11-stage RCA process spine** described in detail in [04 — Lever Loop](04-lever-loop-rca-process-spine.md). At a high level, each iteration:
-
-1. Records the current evaluation state.
-2. Builds RCA evidence from failures.
-3. Clusters failures into themes.
-4. Selects exactly one **action group** — the highest-impact intervention to attempt.
-5. Generates lever-specific patch proposals.
-6. Runs proposals through safety gates.
-7. Applies the surviving patch set.
-8. Re-evaluates against the train benchmark.
-9. Decides accept-or-rollback against the gain floor.
-10. Writes a reflection entry into the optimizer's memory.
-11. Verifies the run-output contract is intact.
-
-**Why it matters**
-
-This is where measurable improvement happens. Everything before this stage prepares the experiment; everything after this stage proves and ships it.
-
-**Inputs**
-
-- Post-enrichment `space_config.json` and scoreboard
-- Train benchmark, RCA configuration, lever set, gain floor, max iterations
-
-**Outputs**
-
-- Per-iteration artifacts: RCA ledger, action group, proposals, gate decisions, applied patch set, post-patch scoreboard, acceptance verdict, reflection entry
-- A LoggedModel snapshot per accepted iteration
-- The final post-lever-loop `space_config.json` (the *candidate* configuration)
-
-**Source anchors**
-
-- `_run_lever_loop` in [`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
-- Stage registry: `STAGES` tuple in [`optimization/stages/_registry.py`](../../src/genie_space_optimizer/optimization/stages/_registry.py)
-- Process-stage operator order: `PROCESS_STAGE_ORDER` in [`optimization/run_output_contract.py`](../../src/genie_space_optimizer/optimization/run_output_contract.py)
+- `_run_enrichment`輸入[`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
+- 提案生成表面(用於Lever 0濃縮補丁)輸入[`optimization/stages/proposals.py`](../../src/genie_space_optimizer/optimization/stages/proposals.py)strategy/proposal模組[`optimization/`](../../src/genie_space_optimizer/optimization/)
 
 ---
 
-### 5. Finalize — *Prove it generalizes and repeats*
+### 4. 自由迴圈 -*科學核心*
 
-**What it does**
+**它會做什麼**
 
-- Runs the **held_out** benchmark (untouched until now) through the candidate configuration.
-- Runs the train benchmark **N times** (default 3) to measure *repeatability* — does the same configuration produce a stable score under retries?
-- Generates an MLflow review session linking traces, judgements, and rejection reasons for human sign-off.
-- Promotes the candidate configuration to **champion** status as a registered LoggedModel.
+槓桿環繞**11個階段RCA過程脊椎**詳細敘述於[04 — 低溫迴圈](04-lever-loop-rca-process-spine.md)。在高階別,每個迭代:
 
-**Why it matters**
+1. 記錄目前的評價狀況。
+2. 建置RCA失敗的證據。
+3. 組合失敗為主題。
+4. 選擇一個**動作組**——影響最大的干預嘗試.
+5. 生成針對槓桿的補丁建議.
+6. 透過安全門執行提案。
+7. 應用倖存的補丁集.
+8. 根據列車基準重新評價.
+9. 決定接受或回滾 與收益底。
+10. 在最佳化器的記憶中寫入一個反射條目.
+11. 驗證耗材合同完好無損.
 
-A configuration that beat the train benchmark could still be overfit to it. The held-out evaluation tests whether the gains generalize. The repeatability passes test whether the gains are stable. Only configurations that pass both are eligible for deployment.
+**為什麼這很重要**
 
-**Inputs**
+這就是可以衡量的改進之處。在這一階段之前的一切都為實驗做準備;在這一階段之後的一切都證明並推進了實驗。
 
-- Final `space_config.json` from the lever loop
-- Held-out benchmark from preflight
-- Repeatability passes parameter
+**輸入**
 
-**Outputs**
+- 濃縮後`space_config.json`和記分牌
+- 火車基準RCA配置、 槓桿設定、 增加下限、 最大迭代
+
+**產出**
+
+- 石刻:RCA分類賬 行動組 提案 閘門決定 應用補丁集 後板記分板 接受裁定 反射輸入
+- 每個接受的迭代的日誌模式快照
+- 最後的脫落`space_config.json` (聯合國*候選人*配置)
+
+**源錨**
+
+- `_run_lever_loop`輸入[`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
+- 階段登記冊:`STAGES`傾斜[`optimization/stages/_registry.py`](../../src/genie_space_optimizer/optimization/stages/_registry.py)
+- 處理階段操作員命令 :`PROCESS_STAGE_ORDER`輸入[`optimization/run_output_contract.py`](../../src/genie_space_optimizer/optimization/run_output_contract.py)
+
+---
+
+### 5. 最後敲定:*證明它概括和重複*
+
+**它會做什麼**
+
+- 執行**held_out**基準(直到現在)透過候選配置。
+- 執行列車基準**無次數** (預設 3)計量*可重複性*——同樣的配置在複試下產生穩定的分數嗎?.
+- 生成一個MLflow將痕跡、判斷和拒絕原因聯絡起來。
+- 將候選配置提升到**冠軍**作為已註冊的日誌模式。
+
+**為什麼這很重要**
+
+擊敗列車基準的配置仍然可能過於適合它。 暫停評估測試收益是否概括化。 可重複性透過測試收益是否穩定。 只有透過兩者的配置才有資格部署。
+
+**輸入**
+
+- 最終`space_config.json`從槓桿迴圈
+- 試跑前淘汰基準
+- 可重複性透過引數
+
+**產出**
 
 - `finalize/held_out_scoreboard.json`
 - `finalize/repeatability_scoreboard.json`
-- `finalize/champion_model_uri` (registered MLflow model)
-- Review session URL
+- `finalize/champion_model_uri` (登記MLflow模型)
+- 審查會議URL
 
-**Source anchors**
+**源錨**
 
-- `_run_finalize` in [`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
-- `run_repeatability_evaluation` in [`optimization/evaluation.py`](../../src/genie_space_optimizer/optimization/evaluation.py)
+- `_run_finalize`輸入[`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
+- `run_repeatability_evaluation`輸入[`optimization/evaluation.py`](../../src/genie_space_optimizer/optimization/evaluation.py)
 
 ---
 
-### 6. Deploy — *Promote the proven configuration*
+### 6. 部署 -*促進已驗證配置*
 
-**What it does**
+**它會做什麼**
 
-- `deploy_check`: validates the target environment and confirms approval state. No write happens here.
-- `deploy_execute`: pulls the champion LoggedModel artifact, applies it to the **target** Genie Space (which may live in a different workspace), and tags the deployment in MLflow.
+- `deploy_check`: 驗證目標環境並確認批准狀態。 這裡沒有寫入 。
+- `deploy_execute`:拉起冠軍LoggedModel 文物,應用到**目標** Genie Space (生活在不同工作空間的人),並標記部署在MLflow.
 
-The deploy task is parameterized so it can target either a different prod Genie Space in the same workspace, or a Genie Space in a separate workspace via the cross-env path.
+部署任務是引數化的,這樣可以瞄準一個不同的 prodGenie Space在同一工作空間中,或Genie Space在透過交叉env路徑的單獨工作空間中。
 
-**Why it matters**
+**為什麼這很重要**
 
-Deploy is the bridge from "we can prove it's better" to "the customer has it." Crucially, deploy uses the **champion configuration**, not the latest in-progress edit. The thing that got measured is the thing that ships.
+部署是從"我們可以證明它更好"到"客戶有它"的橋樑。**冠軍配置**,而不是最新的在建工程編輯。
 
-**Inputs**
+**輸入**
 
-- Champion model URI from finalize
-- Target workspace + space ID
-- Approval state
+- 冠軍模式URI從最後確定
+- 目標工作空間+空間標識
+- 核准狀態
 
-**Outputs**
+**產出**
 
-- Genie Space PATCH applied to the target
-- Deployment record in MLflow
-- Cross-env decision trace (if applicable)
+- Genie Space PATCH適用於目標
+- 部署記錄MLflow
+- Cross-env 裁決追蹤(適用時)
 
-**Source anchors**
+**源錨**
 
-- `deploy_check` and `deploy_execute` in [`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
-- Cross-env path in [`jobs/run_cross_env_deploy.py`](../../src/genie_space_optimizer/jobs/run_cross_env_deploy.py)
+- `deploy_check`和`deploy_execute`輸入[`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
+- 交叉內側路徑[`jobs/run_cross_env_deploy.py`](../../src/genie_space_optimizer/jobs/run_cross_env_deploy.py)
 
-## Task Handoff Map
+## 任務交接地圖
 
 ```mermaid
 flowchart TB
@@ -251,21 +251,21 @@ flowchart TB
     class PF,BL,EN,LL,FN,DP stage
 ```
 
-## Failure Behavior
+## 失敗的行為
 
-| Task | If it fails | Recovery |
+|任務|如果失敗|恢復|
 |------|------------|----------|
-| Preflight | Run halts; nothing applied | Fix benchmark/UC config and re-run |
-| Baseline | Run halts; no patches applied | Fix scorer/judge config and re-run |
-| Enrichment | Patches reverted; run continues with original baseline | Iterate on Lever 0 prompts/configuration |
-| Lever Loop | Iteration is rolled back via `rollback`; subsequent iterations may proceed | Inspect rejection reason in reflection entry |
-| Finalize | Champion is *not* promoted; lever-loop snapshot remains | Re-run finalize; or accept partial promotion |
-| Deploy | Target unchanged; deploy record marks failure | Re-run `deploy_execute` after addressing target-side issues |
+|試跑前|執行停止; 無應用|修補benchmark/UC配置和重執行|
+|基線|執行停止; 未應用補丁|修補scorer/judge配置和重執行|
+|濃縮|補丁已還原;執行繼續原基線|斜體Lever 0 prompts/configuration |
+|迴圈|迭代透過`rollback`; 以後的重複可能繼續|在反射條目中檢查拒絕理由|
+|最後敲定|冠軍是*沒有*推動; 槓桿-啟動快照保留|重新執行定稿;或接受部分升級|
+|部署|目標不變;部署記錄標記失敗|重新執行`deploy_execute`解決目標方問題後|
 
-> **Invariant**
-> Failure in any task downstream of Preflight does not corrupt the source Genie Space. The optimizer keeps a pre-iteration snapshot and uses `rollback` (see [`optimization/applier.py`](../../src/genie_space_optimizer/optimization/applier.py)) to restore configuration when an iteration is rejected.
+> **變化**
+> 試跑前下游任何任務的失敗不會腐蝕源頭Genie Space。最佳化器保留了預切圖並使用`rollback` (見[`optimization/applier.py`](../../src/genie_space_optimizer/optimization/applier.py))用於在拒絕迭代時恢復配置。
 
-## Operator's Cheat Sheet
+## 操作員的欺騙表
 
 ```
 Preflight   → "Make it measurable"
@@ -276,8 +276,8 @@ Finalize    → "Prove it generalizes and repeats"
 Deploy      → "Promote the proven configuration"
 ```
 
-## Next Steps
+## 下一步
 
-- Want the experimental setup in detail? Go to [03 — Preflight, Benchmark, Enrichment](03-preflight-benchmark-enrichment.md).
-- Want to understand each iteration of the loop? Go to [04 — Lever Loop and the RCA Process Spine](04-lever-loop-rca-process-spine.md).
-- Want the deploy story? Go to [06 — Finalize, Repeatability, Deploy](06-finalize-repeatability-deploy.md).
+- 需要詳細介紹實驗設定嗎?[03 — 試跑前、基準、濃縮](03-preflight-benchmark-enrichment.md).
+- 想知道迴圈的每個迭代嗎?[04 — Lever Loop and theRCA程序spine](04-lever-loop-rca-process-spine.md).
+- 想聽部署故事嗎?[06——完成,可重複,部署.](06-finalize-repeatability-deploy.md).

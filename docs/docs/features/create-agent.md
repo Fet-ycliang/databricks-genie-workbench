@@ -1,15 +1,15 @@
 ---
 sidebar_position: 1
-description: "Multi-turn, tool-calling LLM agent that builds Genie Agents from requirements."
+description: "從需求建立 Genie Agent 的多回合工具呼叫 LLM Agent。"
 ---
 
-# Create Agent
+# 建立 Agent
 
-The Create Agent is a multi-turn, tool-calling LLM agent that walks users from business requirements to a fully configured and deployed Genie Agent. It handles data discovery, profiling, plan generation, config assembly, validation, and agent creation — all through a conversational interface.
+Create Agent 是多回合、可呼叫工具的 LLM Agent，會引導使用者從商務需求建立完整設定並部署 Genie Agent。它透過對話介面處理資料探索、剖析、計畫產生、設定組合、驗證與 Agent 建立。
 
-## How It Works
+## 運作方式
 
-The agent follows a structured progression through six steps. Each step focuses on gathering specific information before moving to the next:
+Agent 會依六個步驟按結構推進；每個步驟先收集特定資訊，再進入下一步：
 
 ```mermaid
 flowchart LR
@@ -20,147 +20,147 @@ flowchart LR
     cfg --> post["Post-Creation<br/>summary and next<br/>steps"]
 ```
 
-### Step Descriptions
+### 步驟說明
 
-| Step | Label | What Happens |
+| 步驟 | 標籤 | 執行內容 |
 |------|-------|-------------|
-| `requirements` | Understanding Requirements | Agent gathers business context, use case, terminology, and target audience |
-| `data_sources` | Discovering Data | Agent browses Unity Catalog (catalogs → schemas → tables) to find relevant tables |
-| `inspection` | Inspecting Tables | Agent profiles columns, assesses data quality, and checks table usage patterns |
-| `plan` | Building Plan | Agent generates a structured plan with tables, questions, example SQLs, benchmarks |
-| `config_create` | Creating Agent | Agent builds the `serialized_space` config, validates it, and creates the Genie Agent |
-| `post_creation` | Done | Agent provides a summary, the agent URL, and suggests next steps (e.g., run IQ Scan) |
+| `requirements` | 了解需求 | Agent 收集商務情境、使用案例、術語與目標讀者 |
+| `data_sources` | 探索資料 | Agent 瀏覽 Unity Catalog（catalog → schema → table）尋找相關資料表 |
+| `inspection` | 檢查資料表 | Agent 剖析欄位、評估資料品質並檢查資料表使用模式 |
+| `plan` | 建立計畫 | Agent 產生包含資料表、問題、範例 SQL 與基準的結構化計畫 |
+| `config_create` | 建立 Agent | Agent 建立 `serialized_space` 設定、驗證設定並建立 Genie Agent |
+| `post_creation` | 完成 | Agent 提供摘要與 Agent URL，並建議下一步（例如執行 IQ Scan） |
 
-Step detection is automatic — the agent infers the current step from conversation history using `detect_step()` in `backend/prompts_create/`.
+步驟偵測會自動執行——Agent 使用 `backend/prompts_create/` 中的 `detect_step()`，從對話歷程推斷目前步驟。
 
-## Tool Inventory
+## 工具清單
 
-The agent has access to 17 tools organized into six categories:
+Agent 可使用分為六個類別的 17 個工具：
 
-### UC Discovery
+### UC 探索
 
-| Tool | Purpose |
+| 工具 | 用途 |
 |------|---------|
-| `discover_catalogs` | List Unity Catalog catalogs accessible to the user |
-| `discover_schemas` | List schemas within a catalog |
-| `discover_tables` | List tables within a catalog.schema |
-| `describe_table` | Get full table metadata (columns, types, comments) |
+| `discover_catalogs` | 列出使用者可存取的 Unity Catalog catalog |
+| `discover_schemas` | 列出 catalog 內的 schema |
+| `discover_tables` | 列出 catalog.schema 內的資料表 |
+| `describe_table` | 取得完整資料表中繼資料（欄位、類型、註解） |
 
-### Profiling & Quality
+### 剖析與品質
 
-| Tool | Purpose |
+| 工具 | 用途 |
 |------|---------|
-| `profile_columns` | Statistical profiling: distinct counts, nulls, min/max, sample values |
-| `assess_data_quality` | Data quality assessment: completeness, consistency, anomalies |
-| `profile_table_usage` | Usage patterns: query frequency, access patterns |
+| `profile_columns` | 統計剖析：相異值數量、null、最小／最大值與範例值 |
+| `assess_data_quality` | 資料品質評估：完整性、一致性與異常 |
+| `profile_table_usage` | 使用模式：查詢頻率與存取模式 |
 
 ### SQL
 
-| Tool | Purpose |
+| 工具 | 用途 |
 |------|---------|
-| `test_sql` | Execute a SQL query on the warehouse (throttled to 8 concurrent) |
-| `discover_warehouses` | List available SQL warehouses |
+| `test_sql` | 在 warehouse 上執行 SQL 查詢（最多同時 8 個） |
+| `discover_warehouses` | 列出可用的 SQL warehouse |
 
-### Schema & Config
+### Schema 與設定
 
-| Tool | Purpose |
+| 工具 | 用途 |
 |------|---------|
-| `get_config_schema` | Return the Genie Space JSON schema reference |
-| `generate_config` | Build a `serialized_space` config from the plan |
-| `validate_config` | Validate a config against the Genie API schema (errors + warnings) |
-| `update_config` | Modify an existing agent's config |
+| `get_config_schema` | 傳回 Genie Space JSON schema 參考 |
+| `generate_config` | 從計畫建立 `serialized_space` 設定 |
+| `validate_config` | 根據 Genie API schema 驗證設定（錯誤 + 警告） |
+| `update_config` | 修改現有 Agent 的設定 |
 
-### Plan
+### 計畫
 
-| Tool | Purpose |
+| 工具 | 用途 |
 |------|---------|
-| `generate_plan` | Generate a structured plan (delegates to parallel plan builder) |
-| `present_plan` | Present the plan to the user for review/editing |
+| `generate_plan` | 產生結構化計畫（委派給平行計畫建置器） |
+| `present_plan` | 將計畫呈現給使用者以供檢閱／編輯 |
 
-### Deploy
+### 部署
 
-| Tool | Purpose |
+| 工具 | 用途 |
 |------|---------|
-| `create_space` | Create a new Genie Space via the Databricks API |
-| `update_space` | Update an existing Genie Space |
+| `create_space` | 透過 Databricks API 建立新的 Genie Space |
+| `update_space` | 更新現有 Genie Space |
 
-## Parallel Plan Generation
+## 平行計畫產生
 
-When the agent calls `generate_plan`, the request is routed to `backend/services/plan_builder.py`, which splits the work into five parallel sections:
+當 Agent 呼叫 `generate_plan` 時，要求會路由至 `backend/services/plan_builder.py`，並將工作拆成五個平行區段：
 
-| Section | Content Generated |
+| 區段 | 產生的內容 |
 |---------|-------------------|
-| `tables` | Table selection, descriptions, column configs |
-| `questions` | Sample questions for the agent |
-| `example_sqls` | Example question-SQL pairs with usage guidance |
-| `benchmarks` | Benchmark question-answer pairs for accuracy measurement |
-| `analytics` | Join specs, measures, filters, expressions |
+| `tables` | 資料表選取、描述與欄位設定 |
+| `questions` | Agent 的範例問題 |
+| `example_sqls` | 含使用指引的問題－SQL 範例配對 |
+| `benchmarks` | 用於準確度量測的基準問答配對 |
+| `analytics` | Join 規格、measure、filter 與運算式 |
 
-These sections are generated concurrently using a `ThreadPoolExecutor` with 3 workers. After all sections complete, `_assemble()` merges the results and `_validate_plan_sqls()` runs SQL validation with 8 concurrent checks to catch syntax errors.
+這些區段會使用含 3 個 worker 的 `ThreadPoolExecutor` 同時產生。所有區段完成後，`_assemble()` 會合併結果，而 `_validate_plan_sqls()` 會以 8 個並行檢查執行 SQL 驗證，以捕捉語法錯誤。
 
-## Fast Path
+## 快速路徑
 
-When the user reviews the plan in the UI and clicks "Create" (sending `action: "create"` with `edited_plan`), the agent uses `_fast_create` to skip additional LLM rounds. It directly:
+使用者在 UI 檢閱計畫並按一下「Create」（以 `edited_plan` 傳送 `action: "create"`）時，Agent 會使用 `_fast_create` 略過額外的 LLM 回合，直接：
 
-1. Calls `generate_config` to build the `serialized_space` from the plan
-2. Calls `validate_config` to check for errors
-3. Calls `create_space` (or `update_space` if modifying an existing agent)
+1. 呼叫 `generate_config`，從計畫建立 `serialized_space`
+2. 呼叫 `validate_config` 檢查錯誤
+3. 呼叫 `create_space`（若修改現有 Agent 則呼叫 `update_space`）
 
-This avoids unnecessary LLM inference and completes in seconds.
+這可避免不必要的 LLM 推論，並在數秒內完成。
 
-## Auto-Chain
+## 自動串接
 
-After certain tool calls, the agent automatically chains to the next logical step without requiring another LLM turn:
+在某些工具呼叫後，Agent 會自動串接至下一個邏輯步驟，不需再進行 LLM 回合：
 
-- After `generate_config` → automatically calls `validate_config`
-- After `validate_config` (if clean) → automatically calls `create_space` or `update_space`
+- `generate_config` 後 → 自動呼叫 `validate_config`
+- `validate_config`（若無錯誤）後 → 自動呼叫 `create_space` 或 `update_space`
 
-This reduces latency and keeps the flow smooth.
+這可降低延遲並維持流程順暢。
 
-## Streaming Protocol
+## 串流通訊協定
 
-The create agent uses SSE (Server-Sent Events) to stream progress to the frontend. Each event is a JSON object with a `type` field:
+Create Agent 使用 SSE（Server-Sent Events）將進度串流至前端。每個事件都是含有 `type` 欄位的 JSON 物件：
 
-| Event Type | Purpose |
+| 事件類型 | 用途 |
 |------------|---------|
-| `session` | Session ID for reconnection |
-| `step` | Current step label and thinking status |
-| `thinking` | Agent is processing (shows thinking indicator) |
-| `tool_call` | Agent is calling a tool (name + arguments) |
-| `tool_result` | Tool execution result |
-| `message_delta` | Incremental text from the LLM (streamed token-by-token) |
-| `message` | Complete message from the agent |
-| `created` | Genie Agent was created (includes space ID and URL) |
-| `updated` | Existing agent was updated |
-| `heartbeat` | Keep-alive ping (every 15s to prevent proxy timeout) |
-| `error` | Something went wrong |
-| `done` | Stream complete (may include `needs_continuation: true`) |
+| `session` | 用於重新連線的 Session ID |
+| `step` | 目前步驟標籤與思考狀態 |
+| `thinking` | Agent 正在處理（顯示思考指示器） |
+| `tool_call` | Agent 正在呼叫工具（名稱 + 引數） |
+| `tool_result` | 工具執行結果 |
+| `message_delta` | LLM 的增量文字（逐 token 串流） |
+| `message` | Agent 的完整訊息 |
+| `created` | Genie Agent 已建立（包含 space ID 與 URL） |
+| `updated` | 現有 Agent 已更新 |
+| `heartbeat` | 保活 ping（每 15 秒一次，以防 proxy timeout） |
+| `error` | 發生錯誤 |
+| `done` | 串流完成（可能包含 `needs_continuation: true`） |
 
-### Continuation Protocol
+### 延續通訊協定
 
-Each HTTP request performs exactly **one** LLM inference plus **one** batch of tool calls, then closes. This keeps each response under the Databricks Apps reverse proxy timeout (~120s).
+每個 HTTP 要求剛好執行 **一次** LLM 推論與 **一批**工具呼叫，然後關閉。如此可讓每個回應維持在 Databricks Apps reverse proxy timeout（約 120 秒）之內。
 
-When the LLM requests tools, the `done` event carries `needs_continuation: true`. The frontend immediately opens a new SSE stream with an empty message to start the next round. This creates a seamless multi-turn experience while respecting HTTP timeout limits.
+當 LLM 要求工具時，`done` 事件會帶有 `needs_continuation: true`。前端會立即以空訊息開啟新的 SSE 串流，開始下一回合。在遵守 HTTP timeout 限制的同時，這能建立無縫的多回合體驗。
 
-## Session Persistence
+## Session 持久化
 
-Agent sessions are persisted across page refreshes:
+Agent Session 會在頁面重新整理後保留：
 
-- **L1 (in-memory)**: Fast access for active sessions
-- **L2 (Lakebase)**: Durable storage; sessions survive app restarts
+- **L1（記憶體內）**：為作用中的 Session 提供快速存取
+- **L2（Lakebase）**：持久儲存；Session 可在應用程式重新啟動後保留
 
-`backend/services/create_agent_session.py` manages the two-tier cache. Sessions store the full message history and current step, enabling reconnection via `GET /api/create/agent/sessions/{session_id}`.
+`backend/services/create_agent_session.py` 管理兩層快取。Session 會儲存完整訊息歷程與目前步驟，因此可透過 `GET /api/create/agent/sessions/{session_id}` 重新連線。
 
-## Source Files
+## 原始檔
 
-- `backend/services/create_agent.py` — agent orchestration and streaming
-- `backend/services/create_agent_tools.py` — all 17 tool definitions
-- `backend/services/plan_builder.py` — parallel plan generation
-- `backend/services/create_agent_session.py` — session persistence
-- `backend/routers/create.py` — HTTP endpoints
-- `backend/prompts_create/` — prompt templates for each step
+- `backend/services/create_agent.py` — Agent 協調與串流
+- `backend/services/create_agent_tools.py` — 全部 17 個工具定義
+- `backend/services/plan_builder.py` — 平行計畫產生
+- `backend/services/create_agent_session.py` — Session 持久化
+- `backend/routers/create.py` — HTTP 端點
+- `backend/prompts_create/` — 各步驟的 prompt 範本
 
-## Related Documentation
+## 相關文件
 
-- [IQ Scanner](/docs/features/iq-scanner) — run after creating an agent to assess quality
-- [Architecture Overview](/docs/getting-started/architecture-overview) — how the create agent fits in the app
+- [IQ Scanner](/docs/features/iq-scanner) — 建立 Agent 後執行，以評估品質
+- [架構概觀](/docs/getting-started/architecture-overview) — Create Agent 在應用程式中的位置

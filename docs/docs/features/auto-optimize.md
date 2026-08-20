@@ -1,19 +1,19 @@
 ---
 sidebar_position: 3
-description: "Benchmark-driven optimization: a 6-task pipeline, 5 levers, 3 gates, and 9 judges."
+description: "基準測試驅動最佳化：6 項工作管線、5 個 lever、3 道閘門與 9 個評判器。"
 ---
 
-# Auto-Optimize (GSO)
+# Auto-Optimize（GSO）
 
-Auto-Optimize is a benchmark-driven optimization pipeline that measures Genie Agent accuracy, diagnoses failures, and iteratively applies metadata patches until quality thresholds are met. It is powered by the Genie Space Optimizer (GSO) engine — a separate Python package at `packages/genie-space-optimizer/`.
+Auto-Optimize 是基準測試驅動的最佳化管線，會量測 Genie Agent 準確度、診斷失敗，並反覆套用中繼資料修補程式，直到達到品質門檻。它由 Genie Space Optimizer（GSO）引擎提供支援——這是位於 `packages/genie-space-optimizer/` 的獨立 Python 套件。
 
-## Overview
+## 概觀
 
-Unlike the [IQ Scanner](/docs/features/iq-scanner) (which produces instant rule-based findings), Auto-Optimize runs a **closed-loop pipeline**: it generates benchmarks, evaluates Genie's generated SQL against expected answers using specialized judges, identifies failure patterns, proposes and tests metadata changes, and only commits changes that pass multi-stage evaluation gates.
+不同於[IQ Scanner](/docs/features/iq-scanner)（產生即時規則式結果），Auto-Optimize 會執行**閉迴路管線**：產生基準、使用專用評判器將 Genie 產生的 SQL 與預期答案比較、識別失敗模式、提出並測試中繼資料變更，且只提交通過多階段評估閘門的變更。
 
-## The 6-Task Pipeline
+## 6 項工作管線
 
-The optimization runs as a Databricks Lakeflow Job with six sequential tasks:
+最佳化會以 Databricks Lakeflow Job 執行，包含六個循序工作：
 
 ```mermaid
 flowchart LR
@@ -24,36 +24,36 @@ flowchart LR
     p5 --> p6["6 · Deploy"]
 ```
 
-### Task Details
+### 工作詳細資料
 
-| # | Task | Purpose | Key Actions |
+| # | 工作 | 用途 | 主要動作 |
 |---|------|---------|-------------|
-| 1 | **Preflight** | Validate prerequisites | Check SP permissions, verify benchmark questions, validate table access, ensure Prompt Registry is enabled |
-| 2 | **Baseline Evaluation** | Measure current accuracy | Run all benchmark questions through Genie, evaluate with 9 judges, establish baseline score |
-| 3 | **Enrichment** | Gather optimization context | Proactive metadata enrichment — profile tables, analyze query patterns, identify improvement opportunities |
-| 4 | **Lever Loop** | Iterative optimization | The core loop: RCA-ground failures → cluster → pick one action group (cluster + lever) → generate patches → safety gates → apply → re-evaluate → accept or roll back |
-| 5 | **Finalize** | Consolidate results | Merge accepted patches, validate final configuration, compute final accuracy |
-| 6 | **Deploy** | Apply to agent | Optionally apply the optimized configuration to the live Genie Agent |
+| 1 | **Preflight** | 驗證先決條件 | 檢查 SP 權限、驗證基準問題、驗證資料表存取權，確保 Prompt Registry 已啟用 |
+| 2 | **Baseline Evaluation** | 量測目前準確度 | 透過 Genie 執行所有基準問題，以 9 個評判器評估並建立基準分數 |
+| 3 | **Enrichment** | 收集最佳化情境 | 主動增強中繼資料——剖析資料表、分析查詢模式並識別改善機會 |
+| 4 | **Lever Loop** | 反覆最佳化 | 核心迴圈：以 RCA 為依據找出失敗 → 分群 → 選一個動作群組（cluster + lever）→ 產生修補程式 → 安全閘門 → 套用 → 重新評估 → 接受或復原 |
+| 5 | **Finalize** | 整合結果 | 合併已接受的修補程式、驗證最終設定並計算最終準確度 |
+| 6 | **Deploy** | 套用至 Agent | 選擇性地將最佳化設定套用至即時 Genie Agent |
 
-## The Levers
+## Levers
 
-Levers are the categories of metadata change the optimizer can apply. **Lever 0 (Proactive Enrichment)** always runs first — in the Enrichment task — and is not user-selectable. **Levers 1–6** are the adaptive levers the lever loop chooses from; they can be selected per run from the Optimize tab.
+Levers 是最佳化器可套用的中繼資料變更類別。**Lever 0（Proactive Enrichment）** 一律先在 Enrichment 工作執行，無法由使用者選取。**Levers 1–6** 是 lever loop 可選擇的自適應 lever，可在 Optimize 索引標籤中依執行選取。
 
-| Lever | Name | Target | Examples |
+| Lever | 名稱 | 目標 | 範例 |
 |-------|------|--------|----------|
-| **0** | Proactive Enrichment *(always-on)* | UC metadata the agent doesn't yet inline | Table/column descriptions, glossary terms, UC tags — non-behavioral context only |
-| **1** | Tables & Columns | Table allowlist + per-column metadata | Add a table, add column synonyms/aliases, mark deprecated columns |
-| **2** | Metric Views | Governed metric definitions | Add or refine a metric view for a common aggregation |
-| **3** | Table-Valued Functions | Parameterized SQL patterns | Register a TVF for a recurring query shape |
-| **4** | Join Specifications | Table relationships | Add or correct a join spec / preferred join key |
-| **5** | Genie Agent Instructions | Natural-language guidance | Add a domain term, routing rule, or guardrail to the instructions block |
-| **6** | SQL Expressions | Example SQL library | Add a worked example, replace a stale one |
+| **0** | Proactive Enrichment *（永遠啟用）* | Agent 尚未內嵌的 UC 中繼資料 | 資料表／欄位描述、詞彙表術語、UC 標籤——僅限非行為情境 |
+| **1** | Tables & Columns | 資料表 allowlist + 每欄位中繼資料 | 新增資料表、新增欄位同義詞／別名、標記已淘汰欄位 |
+| **2** | Metric Views | 受治理的 metric 定義 | 為常見彙總新增或改善 metric view |
+| **3** | Table-Valued Functions | 參數化 SQL 模式 | 為重複的查詢形狀註冊 TVF |
+| **4** | Join Specifications | 資料表關聯 | 新增或修正 join 規格／偏好的 join key |
+| **5** | Genie Agent Instructions | 自然語言指引 | 在 instructions 區塊新增領域術語、路由規則或護欄 |
+| **6** | SQL Expressions | 範例 SQL 程式庫 | 新增實作範例、取代過時範例 |
 
-The lever loop's **strategist** analyzes current failure patterns and selects the lever most likely to address them.
+Lever loop 的 **strategist** 會分析目前的失敗模式，選取最可能處理問題的 lever。
 
-## The Lever Loop
+## Lever Loop
 
-The heart of Auto-Optimize is an evidence-grounded iteration — **measure, diagnose, intervene, prove, learn** — that never changes the Genie Agent on a hunch:
+Auto-Optimize 的核心是以證據為依據的反覆流程——**量測、診斷、介入、證明、學習**——絕不憑猜測變更 Genie Agent：
 
 ```mermaid
 flowchart LR
@@ -64,146 +64,146 @@ flowchart LR
     ev --> acc["Accept / Rollback<br/>+ write a<br/>reflection"]
 ```
 
-1. **Diagnose** — for every failing benchmark question, the optimizer builds a root-cause (RCA) ledger from the trace: the SQL Genie wrote, the judge verdicts, and the tables/joins it used.
-2. **Cluster** — failures sharing a root cause are grouped so one patch can fix a whole theme.
-3. **Intervene** — the strategist commits to exactly **one** action group per iteration (a cluster paired with a lever). One change at a time keeps cause and effect attributable.
-4. **Gate + apply** — proposed patches run the safety gates (below); survivors are applied to a candidate config, with a pre-iteration snapshot kept for rollback.
-5. **Prove** — the train benchmark is re-evaluated through the patched agent with the same judge panel.
-6. **Accept / learn** — the acceptance rule (below) keeps or rolls back the change, and a reflection entry records what worked so the strategist won't repeat a dead end.
+1. **診斷** — 對每個失敗的基準問題，最佳化器從追蹤資料建立根本原因（RCA）帳冊：Genie 撰寫的 SQL、評判器判定，以及使用的資料表／join。
+2. **分群** — 將具有相同根本原因的失敗分組，讓一個修補程式可以修正整個主題。
+3. **介入** — strategist 每次反覆只承諾**一個**動作群組（cluster 搭配 lever）。一次只變更一項，能清楚歸因因果關係。
+4. **閘門 + 套用** — 提出的修補程式先通過下列安全閘門；倖存者套用至候選設定，並保留反覆前快照以便復原。
+5. **證明** — 使用相同的評判器面板，透過套用修補的 Agent 重新評估 train benchmark。
+6. **接受／學習** — 下列接受規則會保留或復原變更，並以 reflection 記錄有效作法，讓 strategist 不再重走死路。
 
-## Acceptance: did the score actually improve?
+## 接受：分數真的改善了嗎？
 
-Each iteration is kept or discarded by a single explicit rule (`decide_acceptance`): the **post-arbiter accuracy** of the patched agent must beat the carried baseline by at least a gain floor.
+每次反覆都由單一明確規則（`decide_acceptance`）決定保留或捨棄：套用修補後 Agent 的 **post-arbiter 準確度**必須至少超過沿用的基準增益門檻。
 
 ```
 accept if  candidate_accuracy ≥ baseline_accuracy + min_gain_pp
 ```
 
-| Outcome | Condition |
+| 結果 | 條件 |
 |---------|-----------|
-| `ACCEPTED` | Gain ≥ `min_gain_pp` and no regression |
-| `REJECTED_INSUFFICIENT_GAIN` | Score moved up by less than the floor |
-| `REJECTED_REGRESSION` | Score went down |
+| `ACCEPTED` | 增益 ≥ `min_gain_pp` 且沒有退步 |
+| `REJECTED_INSUFFICIENT_GAIN` | 分數上升幅度低於門檻 |
+| `REJECTED_REGRESSION` | 分數下降 |
 
-The gain floor is `MIN_POST_ARBITER_GAIN_PP` (env `GSO_MIN_POST_ARBITER_GAIN_PP`, default `0.0` — so any genuine positive gain is accepted). A rejected patch set is **rolled back** from its pre-iteration snapshot, and the strategist records a reflection entry so it doesn't retry the same approach.
+增益門檻為 `MIN_POST_ARBITER_GAIN_PP`（環境變數 `GSO_MIN_POST_ARBITER_GAIN_PP`，預設 `0.0`——因此任何真正的正增益都會接受）。遭拒的修補集合會從反覆前快照**復原**，strategist 會記錄 reflection，避免重試相同方法。
 
-## Safety Gates
+## 安全閘門
 
-Before a proposed patch is ever applied, it must clear a pipeline of safety gates (`GATE_PIPELINE_ORDER`). Only survivors get applied and evaluated:
+提出的修補程式在套用前必須通過安全閘門管線（`GATE_PIPELINE_ORDER`）。只有倖存者會被套用與評估：
 
-| Gate | What it checks |
+| 閘門 | 檢查內容 |
 |------|----------------|
-| `intra_ag_dedup` | Collapses duplicate proposals within the action group |
-| `lever5_structural` | Rejects proposals with empty patch content (no `patch_text` / `value` / `new_text` / `example_sql`) |
-| `rca_groundedness` | The patch must carry an `rca_id` linking it to a clustered RCA finding — no guessing |
-| `blast_radius` | Caps how many distinct tables a single patch may touch (default 5) |
-| `content_fingerprint_dedup` | Drops patches whose content fingerprint was already rolled back |
-| `dead_on_arrival` | Drops no-op patches (they wouldn't change the config) and records their signature |
+| `intra_ag_dedup` | 合併動作群組內重複的提案 |
+| `lever5_structural` | 拒絕內容為空的修補提案（沒有 `patch_text`／`value`／`new_text`／`example_sql`） |
+| `rca_groundedness` | 修補程式必須帶有 `rca_id`，連結至分群 RCA 結果——不可猜測 |
+| `blast_radius` | 限制單一修補程式可觸及的不同資料表數量（預設 5） |
+| `content_fingerprint_dedup` | 捨棄內容 fingerprint 已復原過的修補程式 |
+| `dead_on_arrival` | 捨棄 no-op 修補程式（不會變更設定），並記錄其 signature |
 
 :::note
-`slice`, `p0`, `full`, `held_out`, and `enrichment` are evaluation **scopes**, not gates. The older slice + P0 pre-gates are disabled by default (`GSO_ENABLE_LEGACY_SLICE_P0_GATES=false`); acceptance is now decided by the single full-eval criterion above.
+`slice`、`p0`、`full`、`held_out` 與 `enrichment` 是評估**範圍**而非閘門。舊版 slice + P0 前置閘門預設停用（`GSO_ENABLE_LEGACY_SLICE_P0_GATES=false`）；目前由上述單一 full-eval 條件決定是否接受。
 :::
 
-## The 9 Judges
+## 9 個評判器
 
-Every benchmark answer is scored by a panel of nine judges (`make_all_scorers` / `EXPECTED_JUDGE_SET`), each evaluating a different dimension of SQL correctness:
+每個基準答案都由 9 個評判器組成的面板評分（`make_all_scorers` / `EXPECTED_JUDGE_SET`），每個評判器評估 SQL 正確性的不同面向：
 
-| Judge | Kind | What it evaluates |
+| 評判器 | 類型 | 評估內容 |
 |-------|------|-------------------|
-| `syntax_validity` | code | The generated SQL is valid (passes `EXPLAIN`) |
-| `schema_accuracy` | LLM | References the correct tables, columns, and joins |
-| `logical_accuracy` | LLM | Correct aggregations, filters, GROUP BY / ORDER BY / WHERE |
-| `semantic_equivalence` | LLM | Measures the same thing as the expected SQL, even if written differently |
-| `completeness` | LLM | Fully answers the question (no missing dimensions/measures/filters) |
-| `response_quality` | LLM | Genie's natural-language explanation accurately describes the SQL and answer |
-| `asset_routing` | code | Genie used the correct asset type (metric view / TVF / table) |
-| `result_correctness` | code | Returned result set matches the expected result |
-| `arbiter` | LLM (conditional) | On a result mismatch, decides whether the ground-truth or Genie's SQL is correct |
+| `syntax_validity` | code | 產生的 SQL 有效（通過 `EXPLAIN`） |
+| `schema_accuracy` | LLM | 參照正確的資料表、欄位與 join |
+| `logical_accuracy` | LLM | 正確的彙總、filter、GROUP BY / ORDER BY / WHERE |
+| `semantic_equivalence` | LLM | 即使寫法不同，也量測與預期 SQL 相同的內容 |
+| `completeness` | LLM | 完整回答問題（沒有遺漏維度／measure／filter） |
+| `response_quality` | LLM | Genie 的自然語言說明準確描述 SQL 與答案 |
+| `asset_routing` | code | Genie 使用正確的資產類型（metric view / TVF / table） |
+| `result_correctness` | code | 傳回的結果集符合預期結果 |
+| `arbiter` | LLM（條件式） | 結果不符時，判斷 ground-truth 或 Genie 的 SQL 哪一個正確 |
 
-The panel is **3 deterministic code judges** (`syntax_validity`, `asset_routing`, `result_correctness`) plus **6 LLM judges**. The `arbiter` fires only when `result_correctness` flags a mismatch; after it adjudicates, the resulting **post-arbiter accuracy** is the single number the acceptance rule compares against the baseline. Two further judges (`repeatability`, `previous_sql`) are diagnostic-only and never drive acceptance.
+面板由 **3 個確定性程式碼評判器**（`syntax_validity`、`asset_routing`、`result_correctness`）與 **6 個 LLM 評判器**組成。只有當 `result_correctness` 標記不一致時才會觸發 `arbiter`；完成裁決後，所得的 **post-arbiter 準確度**是接受規則與基準比較的唯一數字。另外兩個評判器（`repeatability`、`previous_sql`）僅用於診斷，絕不驅動接受決策。
 
-Judge prompts are managed via **MLflow Prompt Registry**, providing version control and traceability for evaluation criteria.
+評判器 prompt 由 **MLflow Prompt Registry** 管理，為評估條件提供版本控制與可追溯性。
 
-## Finalize: generalization & repeatability
+## Finalize：泛化與可重複性
 
-A candidate that scores well on the questions it was tuned against might simply be overfit. The Finalize task guards against that before anything is promoted:
+候選設定在用於調校的問題上分數很高，可能只是過度擬合。Finalize 工作會在升級任何內容前防範此情況：
 
-- **Held-out generalization** — at preflight the benchmark is split, reserving ~15% (`HELD_OUT_RATIO = 0.15`) of questions that the lever loop **never sees**. Finalize evaluates the candidate against this held-out set; a large train-vs-held-out gap flags overfitting.
-- **Repeatability** — the candidate is re-run to confirm the score is stable rather than a lucky draw from LLM-graded variance.
-- **Champion promotion** — each accepted iteration is snapshotted as an MLflow **LoggedModel**; the best is promoted to the **`champion`** alias (`promote_best_model`). The Deploy task applies that champion config to the live agent.
+- **保留集泛化** — Preflight 會切分基準，保留約 15%（`HELD_OUT_RATIO = 0.15`）且 lever loop **看不到**的問題。Finalize 會以此保留集評估候選設定；train 與保留集的差距過大表示過度擬合。
+- **可重複性** — 重新執行候選設定，確認分數穩定，而非 LLM 評分變異造成的偶然結果。
+- **Champion 升級** — 每次接受的反覆都會建立 MLflow **LoggedModel** 快照；最佳者升級為 **`champion`** alias（`promote_best_model`）。Deploy 工作會將 champion 設定套用至即時 Agent。
 
-## Convergence
+## 收斂
 
-The lever loop terminates when one of three conditions is met:
+符合下列三種條件之一時，lever loop 會終止：
 
-| Status | Condition | Meaning |
+| 狀態 | 條件 | 意義 |
 |--------|-----------|---------|
-| `CONVERGED` | Accuracy target reached (typically ≥ 85%) | Optimization succeeded |
-| `STALLED` | No improvement across consecutive iterations | Further optimization is unlikely |
-| `MAX_ITERATIONS` | Iteration limit reached (default 5) | Time-boxed stop |
+| `CONVERGED` | 達到準確度目標（通常 ≥ 85%） | 最佳化成功 |
+| `STALLED` | 連續反覆沒有改善 | 不太可能再進一步最佳化 |
+| `MAX_ITERATIONS` | 達到反覆上限（預設 5） | 受時間限制停止 |
 
-The IQ Scanner checks for terminal GSO runs when evaluating checks 11 and 12. A `CONVERGED` run with `best_accuracy ≥ 85%` satisfies both checks.
+IQ Scanner 評估檢查 11 與 12 時會檢查終端 GSO 執行。`best_accuracy ≥ 85%` 的 `CONVERGED` 執行可滿足兩項檢查。
 
-## Data Persistence
+## 資料持久化
 
-Auto-Optimize stores all state in **12 Delta tables** under `GSO_CATALOG.GSO_SCHEMA`:
+Auto-Optimize 將所有狀態儲存在 `GSO_CATALOG.GSO_SCHEMA` 下的 **12 個 Delta 資料表**：
 
-| Table | Contents |
+| 資料表 | 內容 |
 |-------|----------|
-| `genie_opt_runs` | Run metadata: status, accuracy, timestamps, config |
-| `genie_opt_iterations` | Per-iteration evaluation results |
-| `genie_opt_patches` | All patches generated (accepted and rejected) |
-| `genie_opt_suggestions` | Strategist suggestions per iteration |
-| `genie_opt_eval_results` | Detailed per-question evaluation results |
-| `genie_opt_asi_results` | ASI (judge) results per question per iteration |
-| `genie_opt_benchmarks` | Benchmark question definitions |
-| `genie_opt_enrichments` | Proactive enrichment data |
-| `genie_opt_lever_configs` | Lever configuration per run |
-| `genie_opt_space_snapshots` | Space config snapshots (before/after) |
-| `genie_opt_failure_clusters` | Failure pattern clusters |
-| `genie_opt_reflection` | Reflection buffer (what worked, what didn't) |
+| `genie_opt_runs` | 執行中繼資料：狀態、準確度、時間戳與設定 |
+| `genie_opt_iterations` | 每次反覆的評估結果 |
+| `genie_opt_patches` | 產生的所有修補程式（接受與拒絕） |
+| `genie_opt_suggestions` | 每次反覆的 strategist 建議 |
+| `genie_opt_eval_results` | 每個問題的詳細評估結果 |
+| `genie_opt_asi_results` | 每次反覆每個問題的 ASI（評判器）結果 |
+| `genie_opt_benchmarks` | 基準問題定義 |
+| `genie_opt_enrichments` | 主動增強資料 |
+| `genie_opt_lever_configs` | 每次執行的 lever 設定 |
+| `genie_opt_space_snapshots` | Space 設定快照（前後） |
+| `genie_opt_failure_clusters` | 失敗模式分群 |
+| `genie_opt_reflection` | Reflection buffer（有效與無效作法） |
 
-The Workbench frontend reads this data through `backend/routers/auto_optimize.py`, which queries Lakebase synced tables (preferred) or falls back to direct Delta queries via the SP.
+Workbench 前端透過 `backend/routers/auto_optimize.py` 讀取這些資料；該 router 會查詢 Lakebase 同步資料表（優先），或 fallback 至透過 SP 直接查詢 Delta。
 
-## Permission Model
+## 權限模型
 
-The optimization job runs entirely as the app's **Service Principal** (SP). See [Authentication & Permissions](/docs/platform/authentication) for the full security model, including:
+最佳化工作完全以應用程式的 **Service Principal**（SP）執行。完整安全性模型（包括以下內容）請參閱[驗證與權限](/docs/platform/authentication)：
 
-- Why jobs can't use OBO
-- How user authorization is verified before job submission
-- What SP permissions are required
+- 為何工作無法使用 OBO
+- 提交工作前如何驗證使用者授權
+- 需要哪些 SP 權限
 
-## MLflow Integration
+## MLflow 整合
 
-- **Experiment tracking**: each optimization run is tracked as an MLflow experiment
-- **Prompt Registry**: judge prompts are versioned in MLflow Prompt Registry, enabling reproducible evaluations
-- **Configuration versioning**: each accepted iteration is snapshotted as an MLflow LoggedModel; the winning config is promoted to the **`champion`** alias and applied on deploy
-- **`MLFLOW_EXPERIMENT_ID`**: configured in `app.yaml`, validated at startup
+- **實驗追蹤**：每次最佳化執行都會追蹤為 MLflow 實驗
+- **Prompt Registry**：評判器 prompt 在 MLflow Prompt Registry 中版本化，支援可重現的評估
+- **設定版本控制**：每次接受的反覆都會建立 MLflow LoggedModel 快照；勝出的設定升級至 **`champion`** alias，並在部署時套用
+- **`MLFLOW_EXPERIMENT_ID`**：在 `app.yaml` 設定，於啟動時驗證
 
 :::warning
-MLflow Prompt Registry must be enabled on the workspace. If disabled, the preflight task will fail with `FEATURE_DISABLED`.
+工作區必須啟用 MLflow Prompt Registry。若停用，Preflight 工作會以 `FEATURE_DISABLED` 失敗。
 :::
 
-## Triggering from the UI
+## 從 UI 觸發
 
-Users trigger optimization from the **Optimize** tab in the Space Detail view:
+使用者可在 Space Detail 檢視的 **Optimize** 索引標籤觸發最佳化：
 
-1. The UI calls `GET /api/auto-optimize/permissions/{space_id}` to pre-check SP access
-2. User configures options (apply mode, levers) and clicks "Optimize"
-3. `POST /api/auto-optimize/trigger` starts the job (see [trigger flow](/docs/platform/authentication#optimization-trigger-flow))
-4. The UI polls `GET /api/auto-optimize/runs/{run_id}/status` for progress
-5. On completion, the user can review patches and choose to apply or discard
+1. UI 呼叫 `GET /api/auto-optimize/permissions/{space_id}` 預先檢查 SP 存取權
+2. 使用者設定選項（套用模式、levers）並按一下「Optimize」
+3. `POST /api/auto-optimize/trigger` 啟動工作（請參閱[觸發流程](/docs/platform/authentication#optimization-trigger-flow)）
+4. UI 輪詢 `GET /api/auto-optimize/runs/{run_id}/status` 取得進度
+5. 完成後，使用者可檢閱修補程式並選擇套用或捨棄
 
-## Source Files
+## 原始檔
 
-- `packages/genie-space-optimizer/` — the GSO engine package
-- `backend/routers/auto_optimize.py` — 16 API endpoints for GSO management
-- `backend/services/gso_lakebase.py` — synced table reads
-- `backend/main.py` — `_ensure_gso_job_run_as()` startup hook
-- `databricks.yml` — job definition for the optimization DAG
+- `packages/genie-space-optimizer/` — GSO 引擎套件
+- `backend/routers/auto_optimize.py` — GSO 管理的 16 個 API 端點
+- `backend/services/gso_lakebase.py` — 同步資料表讀取
+- `backend/main.py` — `_ensure_gso_job_run_as()` 啟動 hook
+- `databricks.yml` — 最佳化 DAG 的工作定義
 
-## Related Documentation
+## 相關文件
 
-- [Authentication & Permissions](/docs/platform/authentication) — SP-based execution model
-- [IQ Scanner](/docs/features/iq-scanner) — checks 11–12 evaluate optimization results
-- [Operations Guide](/docs/platform/operations) — managing the GSO job
+- [驗證與權限](/docs/platform/authentication) — 以 SP 為基礎的執行模型
+- [IQ Scanner](/docs/features/iq-scanner) — 檢查 11–12 評估最佳化結果
+- [操作指南](/docs/platform/operations) — 管理 GSO 工作

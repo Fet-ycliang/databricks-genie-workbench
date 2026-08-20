@@ -1,59 +1,59 @@
 ---
 sidebar_position: 3
-description: "Common issues, causes, and fixes."
+description: "常見問題、原因與修正方式。"
 ---
 
-# Troubleshooting
+# 疑難排解
 
-## Common Issues
+## 常見問題
 
-| Symptom | Cause | Fix |
+| 症狀 | 原因 | 修正 |
 |---------|-------|-----|
-| App shows blank page | `frontend/dist/` missing (gitignored, not synced) | Re-run `./scripts/deploy.sh --update` |
-| `Could not import module "backend.main"` | Source files missing on workspace | Re-run `./scripts/deploy.sh --update` (full sync) |
-| `No dependencies file found` | `requirements.txt` not on workspace | Re-run `./scripts/deploy.sh --update` |
-| "Failed to list spaces" | Lakebase not attached | Attach a `postgres` resource in Apps UI |
-| `Catalog 'X' is not accessible` | Wrong catalog or missing permissions | `databricks catalogs list --profile <profile>` |
-| `Invalid SQL warehouse resource` | Warehouse doesn't exist or no CAN_USE | `databricks warehouses list --profile <profile>` |
-| `Maximum number of apps` | Workspace hit the 300-app limit | Delete unused apps |
-| Auto-Optimize fails at "Baseline Evaluation" with `FEATURE_DISABLED` | Prompt Registry not enabled | Contact workspace admin to enable MLflow Prompt Registry |
-| Unresolved `__GSO_*__` placeholders | `deploy.sh` couldn't patch `app.yaml` | Ensure `GENIE_CATALOG` is set; check deploy output for warnings |
-| GSO job creation fails during deploy | Bundle deploy failed (CLI version, auth, or build issue) | Check `databricks bundle deploy -t app` output; ensure CLI >= 0.297.2 and `pip install build` |
-| Notebook upload fails (`RESOURCE_DOES_NOT_EXIST`) | `/Workspace/Shared/` not writable by deployer | Check workspace-level permissions on the upload path |
+| 應用程式顯示空白頁面 | 缺少 `frontend/dist/`（已被 gitignore，未同步） | 重新執行 `./scripts/deploy.sh --update` |
+| `Could not import module "backend.main"` | 工作區缺少原始檔 | 重新執行 `./scripts/deploy.sh --update`（完整同步） |
+| `No dependencies file found` | 工作區沒有 `requirements.txt` | 重新執行 `./scripts/deploy.sh --update` |
+| 「Failed to list spaces」 | 未連結 Lakebase | 在 Apps UI 連結 `postgres` 資源 |
+| `Catalog 'X' is not accessible` | catalog 錯誤或缺少權限 | `databricks catalogs list --profile <profile>` |
+| `Invalid SQL warehouse resource` | warehouse 不存在或沒有 CAN_USE | `databricks warehouses list --profile <profile>` |
+| `Maximum number of apps` | 工作區已達 300 個應用程式上限 | 刪除未使用的應用程式 |
+| Auto-Optimize 在「Baseline Evaluation」以 `FEATURE_DISABLED` 失敗 | 未啟用 Prompt Registry | 聯絡工作區管理員啟用 MLflow Prompt Registry |
+| 未解析的 `__GSO_*__` placeholder | `deploy.sh` 無法修補 `app.yaml` | 確認已設定 `GENIE_CATALOG`；檢查部署輸出的警告 |
+| 部署期間建立 GSO 工作失敗 | Bundle 部署失敗（CLI 版本、驗證或建置問題） | 檢查 `databricks bundle deploy -t app` 輸出；確保 CLI >= 0.297.2 且執行 `pip install build` |
+| Notebook 上傳失敗（`RESOURCE_DOES_NOT_EXIST`） | 部署者無法寫入 `/Workspace/Shared/` | 檢查上傳路徑的工作區層級權限 |
 
-## Permission Errors
+## 權限錯誤
 
-| Symptom | Cause | Fix |
+| 症狀 | 原因 | 修正 |
 |---------|-------|-----|
-| "You need CAN_EDIT or CAN_MANAGE permission" on optimize trigger | User lacks permission on the Genie Agent | Share the agent with the user (CAN_EDIT or CAN_MANAGE) |
-| "The service principal does not have CAN_MANAGE" | SP not shared on the Genie Agent | Share the agent with the app's SP (CAN_MANAGE) |
-| "OBO token lacks genie scope, retrying with service principal" (in logs) | User token missing `dashboards.genie` scope | This is handled automatically via SP fallback — no action needed unless SP also fails |
-| Optimization job fails with catalog/schema access errors | SP lacks UC permissions on referenced data | Grant `SELECT` on referenced schemas to the SP |
-| "Permission denied" on scan | User lacks access to the Genie Agent | Share the agent with the user |
+| 觸發最佳化時顯示「You need CAN_EDIT or CAN_MANAGE permission」 | 使用者缺少 Genie Agent 權限 | 與使用者分享 Agent（CAN_EDIT 或 CAN_MANAGE） |
+| 「The service principal does not have CAN_MANAGE」 | Genie Agent 未分享給 SP | 與應用程式的 SP 分享 Agent（CAN_MANAGE） |
+| （記錄中）「OBO token lacks genie scope, retrying with service principal」 | 使用者 token 缺少 `dashboards.genie` scope | 會自動透過 SP fallback 處理——除非 SP 也失敗，否則不需動作 |
+| 最佳化工作因 catalog／schema 存取錯誤失敗 | SP 缺少參照資料的 UC 權限 | 對參照的 schema 將 `SELECT` 授予 SP |
+| 掃描顯示「Permission denied」 | 使用者缺少 Genie Agent 存取權 | 與使用者分享 Agent |
 
-## Lakebase Issues
+## Lakebase 問題
 
-| Symptom | Cause | Fix |
+| 症狀 | 原因 | 修正 |
 |---------|-------|-----|
-| "Failed to list spaces" on first load | Lakebase not attached | Re-run `deploy.sh --update` to auto-attach the postgres resource |
-| Connection timeouts after ~1 hour | Credential refresh failed | Check logs for `generate_database_credential` errors |
-| Tables not created on startup | SP lacks CONNECT or CREATE ON DATABASE | Re-run `deploy.sh --update` to re-create the SP role and grants |
-| Scan results not persisting | Lakebase write failed | Check logs for `Failed to persist scan result` |
-| Agent sessions lost on restart | Lakebase not configured | Without Lakebase, sessions use in-memory storage (ephemeral) |
+| 第一次載入顯示「Failed to list spaces」 | 未連結 Lakebase | 重新執行 `deploy.sh --update` 自動連結 postgres 資源 |
+| 約 1 小時後連線逾時 | 憑證重新整理失敗 | 檢查記錄中的 `generate_database_credential` 錯誤 |
+| 啟動時未建立資料表 | SP 缺少 CONNECT 或 CREATE ON DATABASE | 重新執行 `deploy.sh --update` 以重新建立 SP role 與 grants |
+| 掃描結果未持久化 | Lakebase 寫入失敗 | 檢查記錄中的 `Failed to persist scan result` |
+| 重新啟動後 Agent Session 遺失 | 未設定 Lakebase | 沒有 Lakebase 時，Session 使用記憶體內儲存（暫時性） |
 
-## GSO / Auto-Optimize Issues
+## GSO／Auto-Optimize 問題
 
-| Symptom | Cause | Fix |
+| 症狀 | 原因 | 修正 |
 |---------|-------|-----|
-| "GSO not configured" in health check | `GSO_JOB_ID` or `GSO_CATALOG` not set | Re-run `./scripts/deploy.sh` (patches `app.yaml` with values from bundle state) |
-| Optimization job never starts | Job doesn't exist or SP can't run it | Check job exists in workspace; verify SP has CAN_MANAGE on job |
-| Job stuck in QUEUED | No available cluster or warehouse | Check cluster policies and warehouse availability |
-| "Baseline Evaluation" fails | Benchmark questions reference inaccessible tables | Grant SP `SELECT` on all referenced schemas |
-| "FEATURE_DISABLED" during preflight | MLflow Prompt Registry not enabled | Contact workspace admin to enable it |
-| Patches generated but accuracy doesn't improve | Optimization strategy exhausted | Run may reach `STALLED` status — review suggestions for manual improvements |
-| `__GSO_*__` values in running app | `deploy.sh` didn't patch `app.yaml` before deploy | Check `GENIE_CATALOG` in `.env.deploy`; re-run deploy |
+| 健康狀態檢查顯示「GSO not configured」 | 未設定 `GSO_JOB_ID` 或 `GSO_CATALOG` | 重新執行 `./scripts/deploy.sh`（以 bundle state 的值修補 `app.yaml`） |
+| 最佳化工作永遠不啟動 | 工作不存在或 SP 無法執行 | 確認工作存在於工作區；驗證 SP 具備工作上的 CAN_MANAGE |
+| 工作卡在 QUEUED | 沒有可用的 cluster 或 warehouse | 檢查 cluster 原則與 warehouse 可用性 |
+| 「Baseline Evaluation」失敗 | 基準問題參照無法存取的資料表 | 對所有參照的 schema 將 `SELECT` 授予 SP |
+| Preflight 期間出現「FEATURE_DISABLED」 | 未啟用 MLflow Prompt Registry | 聯絡工作區管理員啟用它 |
+| 已產生修補程式但準確度沒有提升 | 最佳化策略已耗盡 | 執行可能進入 `STALLED` 狀態——檢閱建議以手動改善 |
+| 執行中的應用程式出現 `__GSO_*__` 值 | `deploy.sh` 在部署前未修補 `app.yaml` | 檢查 `.env.deploy` 中的 `GENIE_CATALOG`；重新執行部署 |
 
-## Debug Commands
+## 偵錯命令
 
 ```bash
 # View app logs
@@ -75,15 +75,15 @@ databricks jobs list-runs --job-id <job-id> --profile <profile>
 databricks apps get <app-name> --profile <profile> | grep service_principal
 ```
 
-## MLflow Tracing
+## MLflow 追蹤
 
 :::note
-`MLFLOW_EXPERIMENT_ID` is workspace-specific. The app validates it at startup and silently disables tracing if the experiment doesn't exist. To enable tracing, create an MLflow experiment and update the value in `app.yaml` before deploying.
+`MLFLOW_EXPERIMENT_ID` 是工作區專屬值。應用程式會在啟動時驗證，若實驗不存在則以無訊息方式停用追蹤。若要啟用追蹤，請建立 MLflow 實驗，並在部署前更新 `app.yaml` 中的值。
 :::
 
-## Related Documentation
+## 相關文件
 
-- [Deployment Guide](/docs/getting-started/deployment-guide) — deploy commands and configuration
-- [Operations Guide](/docs/platform/operations) — monitoring and management
-- [Authentication & Permissions](/docs/platform/authentication) — permission model
-- [Environment Variables](/docs/reference/environment-variables) — full variable reference
+- [部署指南](/docs/getting-started/deployment-guide) — 部署命令與設定
+- [操作指南](/docs/platform/operations) — 監控與管理
+- [驗證與權限](/docs/platform/authentication) — 權限模型
+- [環境變數](/docs/reference/environment-variables) — 完整變數參考

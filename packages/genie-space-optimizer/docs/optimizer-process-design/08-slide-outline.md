@@ -1,54 +1,54 @@
-# 08 — SA Deep-Dive Slide Outline (20 slides)
+# 08 — SA 深潛水幻燈片大綱(20 張幻燈片)
 
-## Purpose
+## 目的
 
-A complete storyboard for a 20-slide SA deep-dive presentation on the Genie Space Optimizer. Each slide is laid out as a one-third text / two-thirds visual layout, with everything needed to either build the slide directly or hand the visual to a designer or LLM image tool.
+一個完整的故事板 一個20度滑坡 SA深潛介紹Genie Space最佳化器。每張幻燈片被設定為三分之一的文字 / 三分之二的視覺佈局, 需要將幻燈片直接建構或將視覺交給設計者或LLM影象工具。
 
-## Storytelling Principles Applied
+## 應用的講故事原則
 
-| Principle | How it shows up in this deck |
+|原則|這甲板上怎麼出現|
 |-----------|------------------------------|
-| **Three-act arc** | Act 1 (Slides 1–4): the stakes. Act 2 (Slides 5–17): the method. Act 3 (Slides 18–20): the proof and resolution. |
-| **Audience as hero** | The SA is the hero who delivers measurable Genie quality to a customer; the optimizer is the mentor/tool. |
-| **What-is vs what-could-be** | Recurring contrast between intuition tuning and evidence-based optimization. |
-| **One idea per slide** | Each slide title is a single declarative claim. |
-| **Visual dominance** | Every slide allocates ~2/3 of canvas to the visual. |
-| **Tension and release** | Problem slides alternate with solution/proof slides to keep momentum. |
-| **Callback motif** | The five-word story — *Measure. Diagnose. Intervene. Prove. Learn.* — returns at key moments. |
+| **三動弧** |第1號法案(幻燈片 1-4)第2號法案(幻燈片 5 - 17):該方法。(幻燈片 18-20):證明和解析.|
+| **觀眾作為英雄** |SA是英雄 誰交付可衡量的Genie質量給客戶; 最佳化器是mentor/tool. |
+| **什麼 -是什麼樣的 -可以是** |直覺調整與循證最佳化之間的經常性對比.|
+| **每個幻燈片一個想法** |每個幻燈片標題都是單一的申報性索賠。|
+| **視覺優勢** |每個幻燈片分配~2/3畫布到視覺。|
+| **緊張和釋放** |問題幻燈片替換solution/proof用於保持動力的幻燈片。|
+| **召回動機** |五字故事——: -.*量度 診斷 干涉 證明 學習*關鍵時刻返回。|
 
-## Slide Format
+## 幻燈片格式
 
-Each slide entry below uses the same fields:
+下面的每個幻燈片條目都使用相同的欄位:
 
-- **Slide Title** — one declarative claim
-- **Subtitle** — supporting line
-- **Slide Text** (1/3 of canvas) — 3–5 short bullets or one short paragraph
-- **Visual Description** (2/3 of canvas) — composition, color, labels, hierarchy
-- **Sample Visual In Markdown** — Mermaid, ASCII, or a wireframe
-- **Speaker Notes** — SA-friendly narration
-- **Story Role** — setup, contrast, method, proof, or resolution
-- **Audience Question Answered**
-- **What-Is / What-Could-Be Contrast**
-- **Transition To Next Slide**
+- **幻燈片標題**- 一項宣告性索賠
+- **字幕**——支線.
+- **幻燈片文字** (1/3畫布)3-5個短子彈或一個短段
+- **視覺描述** (2/3畫布)- 組成、顏色、標籤、等級
+- **影象樣本Markdown** — Mermaid, ASCII,或線框
+- **發言者說明**- 方便南非人的敘述
+- **故事角色**- 設定、對比、方法、證據或解析度
+- **聽眾提問得到答覆**
+- **何為 / 何為可能對比**
+- **向下一張幻燈片過渡**
 
 ---
 
-# Act 1 — The Stakes: From Hope To Measurement
+# 第1幕——《刺客:從希望到衡量》
 
-## Slide 1 — Genie Spaces Have A Trust Problem
+## 幻燈片 1 -Genie空格有信任問題
 
-**Subtitle:** Impressive in demos. Quietly wrong in production.
+**字幕:**令人印象深刻的演示, 生產上安靜錯誤。
 
-**Slide Text:**
-- A Genie Space looks like a chat — but underneath it is a complex routing and SQL-generation system.
-- It can answer 9 questions perfectly and the 10th — the important one — incorrectly.
-- The customer-facing question is not "is it cool?" It's "can we trust it?"
+**幻燈片文字 :**
+- Genie Space看起來像是聊天,但下面是一條複雜的路SQL- 生成系統。
+- 它可以完美地回答9個問題,以及第10個——重要的問題——是不正確的。
+- 顧客面前的問題不是"很酷嗎?" 而是"我們能相信嗎?"
 
-**Visual Description:**
+**視覺描述 :**
 
-> Dark slate full-bleed slide. On the left third, the title and three short bullets. On the right two-thirds, a stylized phone-style chat interface showing three example Genie answers: two with green check marks and one with a glowing red question mark. Beneath the chat, a single lozenge banner: "Trust is the unsolved problem." Use Databricks red-orange for the question-mark glow. Slate background with subtle lakehouse grid.
+> 深色板狀全血滑動。 在左邊的第三個, 標題和三個短子彈。 在右邊的三分之二, 一個結構化的電話式聊天介面, 顯示三個例項 。Genie回答: 2個帶有綠色檢查標記, 1個帶有發光的紅色問號。 在聊天之後, 一個單一的 Lozenge 橫幅 : “ 信任是未解決的問題 ” 。 使用Databricks紅色的橙色為問號發光,帶有微妙湖屋網格的板狀背景.
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 ┌──────────────────────────────────────┐
@@ -61,30 +61,30 @@ Each slide entry below uses the same fields:
         Trust is the unsolved problem.
 ```
 
-**Speaker Notes:** Customers don't adopt Genie because of impressive demos. They adopt it when they trust the answers enough to make business decisions. The moment one important question is silently wrong, trust is broken — and rebuilding it takes much longer than building it. This deck is about how the Genie Space Optimizer turns trust into something measurable.
+**發言者說明:**顧客不收養Genie因為令人印象深刻的演示。當他們相信答案足以做出商業決策時,他們採納了它。當一個重要問題沉默錯誤的時候,信任就被打破了——重建它比建造它需要更長的時間。Genie Space樂觀者將信任轉化為可以衡量的東西.
 
-**Story Role:** Setup.
-**Audience Question Answered:** "Why does this matter to me as an SA?"
-**What-Is / What-Could-Be Contrast:** What is — anecdotal trust. What could be — measured trust.
-**Transition To Next Slide:** "Today, the way most teams build that trust is by tweaking and hoping."
+**故事角色 :**設定.
+**觀眾提問回答:**"為什麼這對我作為一個SA很重要?"
+**何為 / 何為可能對比 :**什麼是——傳聞信任,什麼是——有限度的信任。
+**向下一張幻燈片過渡 :**"今天,大多數球隊建立這種信任的方式就是透過撫摸和希望".
 
 ---
 
-## Slide 2 — The Old Way: Tune By Intuition
+## 幻燈片 2 — 舊路: 透視
 
-**Subtitle:** Edit. Glance. Ship. Hope.
+**字幕:**剪輯、膠片、飛船、希望
 
-**Slide Text:**
-- Manual prompt edits to instructions.
-- A few "golden questions" tested informally.
-- Subjective verdict: "looks better."
-- No record of what changed or why.
+**幻燈片文字 :**
+- 手動提示編輯到指令 。
+- 少數"黃金問題"非正式測試.
+- 主觀判決:"看起來更好".
+- 沒有改變或原因的記錄。
 
-**Visual Description:**
+**視覺描述 :**
 
-> Left third: the bullet list. Right two-thirds: a messy bulletin board with scattered sticky notes saying "tweak instruction," "try q3 question," "looks better?", "ship it Friday." Sticky notes overlap chaotically, no structure. Use muted slate background. A faint clock icon implies elapsed time. Add one red "regression discovered later" sticky in the corner.
+> 左第三: 子彈列表。 右三分之二: 一條雜亂的佈告板, 上面有散亂的貼上字條, 上面寫著“ tweak discription ” , “ try q3 question” , “看起來更好嗎 ” , “ ship it Friday ” 。 貼上字條混亂地重疊, 沒有結構 。 使用變形的板塊背景 。 一個昏暗的時鐘圖示意味著時間已經過去 。 在角落加上一個紅色的“ 後發現的退” 貼上 。
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```mermaid
 flowchart LR
@@ -95,29 +95,29 @@ flowchart LR
     D --> E[Silent regression<br/>discovered later]
 ```
 
-**Speaker Notes:** Be candid about how tuning works today. Most teams use intuition because that's what's available. But intuition leaves no audit trail, doesn't catch interactions between changes, and doesn't tell you *which* edit caused a regression. Set this up as the pain you're going to solve.
+**發言者說明:**坦率地說,今天的調製工作如何進行。大多數團隊都使用直覺,因為這是現有的。但直覺沒有留下審計線索,沒有抓住變化之間的相互作用,也沒有告訴你。*哪個*編輯導致退步 把這個設定為你要解決的疼痛
 
-**Story Role:** Contrast (the "what is").
-**Audience Question Answered:** "How is this done today?"
-**What-Is / What-Could-Be Contrast:** What is — intuition tuning. What could be — measured iteration.
-**Transition To Next Slide:** "There's a different way: treat the Genie Space like a system under test."
+**故事角色 :**對比度("何謂").
+**觀眾提問回答:**"今日如何辦?
+**何為 / 何為可能對比 :**何謂直覺調和,何謂測得迭代.
+**向下一張幻燈片過渡 :**"有別的方法:Genie Space像一個系統正在測試。"
 
 ---
 
-## Slide 3 — The New Way: Treat It Like A System Under Test
+## 幻燈片 3 — 新方式: 把它當作測試下的系統對待
 
-**Subtitle:** Measure. Diagnose. Intervene. Prove. Learn.
+**字幕:**量度 診斷 干涉 證明 學習
 
-**Slide Text:**
-- The Genie Space is the system; benchmarks are the test suite.
-- Every patch is a hypothesis until evidence proves it.
-- Improvement is a number, not a feeling.
+**幻燈片文字 :**
+- 此Genie Space是系統;基準是測試套件。
+- 每個補丁都是假說,直到證據證明為止.
+- 改進是一個數字,而不是一種感覺。
 
-**Visual Description:**
+**視覺描述 :**
 
-> Left third: the bullet list. Right two-thirds: a precision lab-instrument dial. The dial face shows five labels evenly spaced clockwise: Measure (cyan), Diagnose (amber), Intervene (red-orange), Prove (green), Learn (blue). Center of the dial reads "Evidence, not intuition." Slate background, subtle radial gradient toward the dial.
+> 左第三: 子彈列表。 右三分之二: 精確的實驗室裝置撥號。 撥號面顯示5個標籤, 順時針位置均勻: 度量(青紅)診斷(琥珀)中間(紅橙色)證明(綠色)學習(藍色)撥號中心讀作"證據而非直覺" 片面背景 細微的射線梯度
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```mermaid
 flowchart LR
@@ -128,62 +128,62 @@ flowchart LR
     L --> M
 ```
 
-**Speaker Notes:** This is the central frame for the whole deck. Five words: Measure, Diagnose, Intervene, Prove, Learn. Anything we add later is a refinement of these five words. Land this firmly — it's the callback we'll return to in Slides 9, 17, and 20.
+**發言者說明:**這是整個甲板的中央框架。五個詞:度量、診斷、干涉、證明、學習。我們稍後新增的任何東西都是對這五個詞的完善。 紮實地降落這個——這是我們在第9、17和20幻燈片中返回的回撥。
 
-**Story Role:** Method (introduction).
-**Audience Question Answered:** "What's the alternative to intuition?"
-**What-Is / What-Could-Be Contrast:** Old — anecdotal. New — scientific.
-**Transition To Next Slide:** "Here's the whole journey on one map."
+**故事角色 :**方法(導言).
+**觀眾提問回答:**"除了直覺還有什麼選擇?"
+**何為 / 何為可能對比 :**老——傳聞,新——科學.
+**向下一張幻燈片過渡 :**"這是整個旅程在一張地圖上。"
 
 ---
 
-## Slide 4 — The Whole Journey In One Picture
+## 幻燈片 4 — 全程在一張圖片中
 
-**Subtitle:** A six-stage Databricks Job from raw space to deployed champion.
+**字幕:**六階段Databricks從原始空間到部署的冠軍
 
-**Slide Text:**
-- One run = one Databricks Job execution.
-- Six tasks. Single responsibility each.
-- Clear handoff between every task.
+**幻燈片文字 :**
+- 單跑=一Databricks工作執行。
+- 六項任務,各負一項責任.
+- 清除每個任務之間的交接。
 
-**Visual Description:**
+**視覺描述 :**
 
-> See [Appendix B — VP-01](appendices/B-visual-prompts.md#vp-01--six-task-pipeline-dag). Six rounded cards in a horizontal pipeline, connected by glowing red-orange arrows. Cards: 1 Preflight, 2 Baseline, 3 Enrichment, 4 Lever Loop, 5 Finalize, 6 Deploy. Each card has an icon and a one-line plain-English output. Slate background, lakehouse grid.
+> 見[附錄B - VP-01](appendices/B-visual-prompts.md#vp-01--six-task-pipeline-dag). 橫向管道中的六張圓形卡片,透過發光紅-橙箭連線. 卡片:1 Preflight, 2 Basure, 3 Enfucy, 4 Lever Loop, 5 Finalize, 6 Explain, 每張卡片都有一個圖示和一個單線的純英語輸出. Slate背景, 湖屋網格.
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```mermaid
 flowchart LR
     P[1 Preflight] --> B[2 Baseline] --> E[3 Enrichment] --> L[4 Lever Loop] --> F[5 Finalize] --> D[6 Deploy]
 ```
 
-**Speaker Notes:** This is the anchor diagram. Tell the audience: "Every concept in the next 16 slides lives somewhere on this pipeline." Walk left to right slowly: setup, measurement, hygiene, science, proof, ship. Tease that we'll spend most of the deck inside Stage 4 (the Lever Loop) because that's where the science happens.
+**發言者說明:**這是錨圖。告訴觀眾:“接下來的16個幻燈片中 每一個概念都生活在這條管道的某個地方。” 向左走得慢:設定、測量、衛生、科學、證據、船隻。我們將在第四階段裡花掉大部分的甲板。(迴圈)因為科學就是在這裡發生的
 
-**Story Role:** Setup (map).
-**Audience Question Answered:** "What does the optimizer actually do?"
-**What-Is / What-Could-Be Contrast:** Old — opaque. New — staged and inspectable.
-**Transition To Next Slide:** "Stage 1 turns the space into something measurable."
+**故事角色 :**設定(地圖).
+**觀眾提問回答:**"最佳化者到底做什麼?"
+**何為 / 何為可能對比 :**老——不透明,新——舞臺和可檢查.
+**向下一張幻燈片過渡 :**"步驟1把空間變成了可以測量的東西".
 
 ---
 
-# Act 2 — The Method: A Controlled Improvement Loop
+# 第2號法案——方法:有控制的改進迴圈
 
-## Slide 5 — Preflight Turns A Space Into An Experiment
+## 幻燈片 5 — 試跑前將空間轉換為實驗
 
-**Subtitle:** Configure the lab before running any test.
+**字幕:**在進行測試前配置實驗室 。
 
-**Slide Text:**
-- Snapshot the space configuration.
-- Resolve every UC dependency it touches.
-- Run the IQ scan for hygiene findings.
-- Generate / refresh benchmarks; split into train + held-out.
-- Initialize the MLflow experiment.
+**幻燈片文字 :**
+- 截圖空間配置 。
+- 解決它碰到的每一個UC相依.
+- 進行智商掃描,以瞭解衛生狀況。
+- 生成/重新整理基準;拆分為列車+被擱置.
+- 初始化MLflow實驗。
 
-**Visual Description:**
+**視覺描述 :**
 
-> Left third: bullet list. Right two-thirds: a stylized lab bench with five labeled instruments arranged left-to-right: a clipboard ("space config snapshot"), a magnifying glass ("UC metadata"), a checklist ("IQ scan"), a stack of papers ("benchmark train + held-out"), and a flask ("MLflow experiment"). Above the bench, a banner: "Make it measurable." Slate background with cyan accents on the instruments.
+> 左第三: 彈片列表。 右三分之二: 帶有5個標有標記的儀器的階梯化實驗室長凳, 左右排列: 剪貼簿("空間配置快照")放大鏡(“UC後設資料”),核對表("智商掃描"),一疊紙("基準列車+擱置")瓶子("MLflow實驗"). 板凳上方,橫幅:"使其可測量" 樂器上帶有青色重音的板狀背景.
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 [ space_config ] [ UC metadata ] [ IQ scan ] [ benchmarks: train | held-out ] [ MLflow experiment ]
@@ -191,29 +191,29 @@ flowchart LR
               "Make it measurable"
 ```
 
-**Speaker Notes:** Preflight is the unsexy stage that everything else depends on. If preflight is half-done, the rest of the run is unreliable. The most important act here is the train/held-out split — that's the wall that protects against overfitting later.
+**發言者說明:**試跑前階段是其他一切所相依的無性階段。如果試跑前階段是半乾,則剩下的執行是不可靠的。這裡最重要的行為是:train/held-out分拆——這就是防止後來過度裝修的牆.
 
-**Story Role:** Method.
-**Audience Question Answered:** "How does the optimizer set up?"
-**Transition To Next Slide:** "Benchmarks are the contract. Let's look at them carefully."
+**故事角色 :**方法問題
+**觀眾提問回答:**"最佳化者如何設定?"
+**向下一張幻燈片過渡 :**"伯奇馬克是合同,我們仔細看看"
 
 ---
 
-## Slide 6 — Benchmarks Are The Ground-Truth Contract
+## 幻燈片6——基準是地對地合同
 
-**Subtitle:** And the train / held-out wall is the most important line in the system.
+**字幕:**而列車/停靠的城牆是系統中最重要的線路.
 
-**Slide Text:**
-- Benchmarks live in Unity Catalog. Versioned. Governed.
-- `train` split powers the lever loop.
-- `held_out` split is untouched until finalize.
-- Leakage between them invalidates every claim of improvement.
+**幻燈片文字 :**
+- 基準Unity Catalog已版本 已規範
+- `train`分制槓桿環。
+- `held_out`拆分直到最後敲定為止。
+- 他們之間的滲漏使所有關於改進的說法無效。
 
-**Visual Description:**
+**視覺描述 :**
 
-> See [Appendix B — VP-07](appendices/B-visual-prompts.md#vp-07--train-vs-held-out-wall). One benchmark splits into two streams; a tall red-orange wall labeled "leakage firewall" stands between them. Train flows to "Lever Loop" (cyan); held-out flows to "Finalize" (amber).
+> 見[附錄B - VP-07](appendices/B-visual-prompts.md#vp-07--train-vs-held-out-wall)。一個基準分為兩個溪流;一個高大的紅橙牆,標註著“漏水防火牆”。(青紅); 被擱置的“ 最終化” 流量(琥珀).
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 [ Versioned benchmark ]
@@ -227,28 +227,28 @@ flowchart LR
         leakage firewall
 ```
 
-**Speaker Notes:** Customers will ask "why two sets?" Answer: because if the optimizer trains and tests on the same questions, it can win the train set by memorizing it, and the customer would have no way to tell. The held-out set is how we honestly answer "does it generalize?"
+**發言者說明:**顧客會問“為什麼是兩組?” 回答:因為如果最佳化型列車和測試相同的問題,它就能贏得透過記憶而設定的列車,而顧客也無從得知。被擱置的列車就是我們如何誠實地回答“把它概括化嗎? ”
 
-**Story Role:** Method (proof setup).
-**Audience Question Answered:** "How do you know the optimizer didn't just memorize?"
-**Transition To Next Slide:** "Before any change, we measure where we are."
+**故事角色 :**方法(證明設定).
+**觀眾提問回答:**"你怎麼知道最佳化者 不只是記憶?"
+**向下一張幻燈片過渡 :**"在任何改變之前,我們測量我們的位置。"
 
 ---
 
-## Slide 7 — Baseline Creates The Starting Line
+## 幻燈片 7 - 基線建立起始線
 
-**Subtitle:** No improvement claim without a starting measurement.
+**字幕:**沒有開始計量,沒有改善索賠。
 
-**Slide Text:**
-- Run the train benchmark through the unmodified space.
-- Score with CODE judges (deterministic) and LLM judges (model-graded).
-- Persist the baseline scoreboard. This is the number every later iteration is compared to.
+**幻燈片文字 :**
+- 透過未修改的空間執行列車基準.
+- 得分為CODE法官(決定性)和LLM法官(模型級).
+- 堅持基準記分牌。 這是以後每次重複的比數 。
 
-**Visual Description:**
+**視覺描述 :**
 
-> Left third: bullets. Right two-thirds: a starting-line track view. A row of small question chips approaches the line, gets evaluated, and lands on a "scoreboard" panel. The scoreboard shows a single big number — "Baseline: 72%" — surrounded by sub-metrics (sql_executes, schema_match, business_intent). Slate background, cyan for evidence elements, amber for the scoreboard frame.
+> 左第三:子彈。右三分之二:一個起始線軌道檢視。一排小問題晶片接近線,得到評價,並降落在“積分板”面板上。記分板顯示一個大數字——“基準:72%”——周圍有次測量。(sql_executes, schema_match, business_intent). 板狀背景,用於證據元素的青色,用於計分板框的琥珀.
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 [ q1 q2 q3 ... qn ] → [ judges: CODE + LLM ] → [ Baseline: 72% ]
@@ -257,29 +257,29 @@ flowchart LR
                                               | intent_match:  72%
 ```
 
-**Speaker Notes:** The baseline isn't just a number — it's the *control group*. Every later "we improved by X%" claim is measured against this scoreboard, not against opinions. If the customer is skeptical about whether the score even started where you say it did, this is the artifact you show them.
+**發言者說明:**基線不僅僅是一個數字,而是*控制組*。以後每一次“我們透過 QQ 改進” 索賠都以這個記分牌衡量,而不是以意見來衡量。如果客戶懷疑該分數是否從你說的開始開始,這就是你展示的文物。
 
-**Story Role:** Method (proof setup).
-**Audience Question Answered:** "Where did the score start?"
-**Transition To Next Slide:** "Before adaptive changes, we add safe context."
+**故事角色 :**方法(證明設定).
+**觀眾提問回答:**"得分從哪裡開始?"
+**向下一張幻燈片過渡 :**"在適應性變化之前,我們新增安全環境".
 
 ---
 
-## Slide 8 — Enrichment Adds Low-Risk Context First
+## 幻燈片 8 — 濃縮 新增低風險背景
 
-**Subtitle:** Lever 0 — proactive metadata before the lever loop's adaptive changes.
+**字幕:** Lever 0——在槓桿迴圈的適應性變化前主動的後設資料.
 
-**Slide Text:**
-- Many failures aren't because Genie is wrong — they're because the space wasn't told enough.
-- Lever 0 inlines existing UC comments, descriptions, tags.
-- Non-behavioral by construction; safe by design.
-- Re-evaluate. The new score is the *effective baseline*.
+**幻燈片文字 :**
+- 很多失敗不是因為Genie這是錯的,因為空間沒有被充分告知。
+- Lever 0插入現有的 UC 註釋、描述和標記。
+- 施工時不行為;設計時安全.
+- 重新評價,新得分是*有效基線*.
 
-**Visual Description:**
+**視覺描述 :**
 
-> Left third: bullets. Right two-thirds: a "before/after" of a single column entry. Before: `dlvr_st_cd` with no description, surrounded by question marks. After: same column with description "Delivery state code (US two-letter postal abbreviation)" and a green check. An arrow labeled "Lever 0 — Enrichment" between the two. Slate background; cyan for the after state.
+> 左第三:子彈,右三分之二:a "before/after單列條目。`dlvr_st_cd`沒有描述, 周圍有問題標記。 後面: 有描述的同一列“ 交付狀態程式碼 ”(美國雙字母郵政縮寫)"還有一張綠色支票 一張標有標記的箭頭"Lever 0——富集" 二者之間 板塊背景; 青色為次態.
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 Before:                        After (post-enrichment):
@@ -289,28 +289,28 @@ Before:                        After (post-enrichment):
 └──────────────────┘           └────────────────────────────────────────┘
 ```
 
-**Speaker Notes:** Tell the story of "Genie didn't know what dlvr_st_cd meant." Most failures look profound but are this simple. Lever 0 doesn't change behavior — it just makes the existing data understandable. Anything Lever 0 fixes is *not* attributed to the lever loop, so the loop never gets credit for hygiene wins.
+**發言者說明:**講述 "Genie不知道為什麼dlvr_st_cd多數失敗看起來是深刻的,但很簡單。Lever 0這並不改變行為——它只是讓現有的資料可以理解。Lever 0修正為*沒有*歸結於槓桿迴圈, 所以迴圈從來沒有獲得信用 衛生獲勝。
 
-**Story Role:** Method.
-**Audience Question Answered:** "Why does this hand off into adaptive changes only later?"
-**Transition To Next Slide:** "Now we enter the scientific core."
+**故事角色 :**方法問題
+**觀眾提問回答:**"為什麼這隻手在稍後才變成適應性的改變?"
+**向下一張幻燈片過渡 :**"現在我們進入科學核心"
 
 ---
 
-## Slide 9 — The Lever Loop Is Where The Optimizer Thinks
+## 幻燈片9 — 最佳化者思考的迴圈所在
 
-**Subtitle:** Each iteration is one controlled experiment.
+**字幕:**每個迭代都是受控制的實驗.
 
-**Slide Text:**
-- Diagnose, plan, intervene, judge, learn.
-- One action group per iteration.
-- Only judged improvements survive.
+**幻燈片文字 :**
+- 診斷,計劃,干預,法官,學習。
+- 每集一個動作組
+- 只有經過判斷的改進才能存活下來。
 
-**Visual Description:**
+**視覺描述 :**
 
-> See [Appendix B — VP-03](appendices/B-visual-prompts.md#vp-03--scientific-flywheel). The five-word flywheel returns: Measure → Diagnose → Intervene → Prove → Learn, with "Evidence, not intuition" at the center. Make this visual visibly *the same* dial from Slide 3 to land the callback motif.
+> 見[附錄B - VP-03](appendices/B-visual-prompts.md#vp-03--scientific-flywheel). 五字飛輪返回: 度量 → 診斷 → Intervene → 證明 → 學習,以"證據而非直覺"為中心.*同樣的*從幻燈片 3 撥號登陸呼叫呼叫。
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```mermaid
 flowchart LR
@@ -321,28 +321,28 @@ flowchart LR
     L --> M
 ```
 
-**Speaker Notes:** This is the callback. Visually, this slide is identical to Slide 3 — the same flywheel — except now the audience knows the journey. The optimizer is the dial. Stage 4 in the pipeline is where this dial spins. The next four slides break this dial apart so we can see what each step does.
+**發言者說明:**這是回撥。從視覺上看,這個幻燈片和Slide 3是完全一樣的——同樣的飛輪,除了現在觀眾知道旅程了。最佳化器是撥號。管道中的第4階段就是這個撥號旋轉的地方。接下來的4個幻燈片將這個撥號打碎,這樣我們可以看到每個步驟都做了什麼。
 
-**Story Role:** Method (callback).
-**Audience Question Answered:** "What is the optimizer actually doing inside the loop?"
-**Transition To Next Slide:** "Diagnose first. The optimizer doesn't guess."
+**故事角色 :**方法(回撥).
+**觀眾提問回答:**"最佳化者在圈內做什麼?"
+**向下一張幻燈片過渡 :**"先辨後辨,最佳化者不猜".
 
 ---
 
-## Slide 10 — RCA Turns Failures Into Hypotheses
+## 幻燈片 10 -RCA轉換失敗為假想
 
-**Subtitle:** Every patch starts from evidence, not from ideation.
+**字幕:**每個補丁都是從證據開始的,而不是從想法開始的.
 
-**Slide Text:**
-- Failed traces become structured RCA rows.
-- Each row names a likely root-cause type and the lever that targets it.
-- Patches without RCA grounding never get to Apply.
+**幻燈片文字 :**
+- 失敗的痕跡變成結構RCA數行.
+- 每行都列出一個可能的根原因型別 以及瞄準它的槓桿
+- 無補丁RCA著陸永遠無法應用。
 
-**Visual Description:**
+**視覺描述 :**
 
-> Left third: bullets. Right two-thirds: a vertical "evidence ledger" view. Each row has columns for Question, Observed SQL (excerpt), Judge verdict, and Hypothesized root cause. Highlight one row in cyan to show it being selected as the cluster anchor. Slate background. Use a faint magnifying-glass watermark to suggest forensic analysis.
+> 左第三: 子彈。 右三分之二: 垂直的“ 證據分類賬” 檢視。 每行都有“ 問題” 欄目 。SQL (節選), 法官裁決, 以及假想的根源。 突出顯示一行青色, 以顯示它被選為星團主播。 Slate 背景 。 使用微弱放大鏡水印來建議法醫學分析 。
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 | Question                       | Observed SQL    | Verdict | Hypothesized root cause   |
@@ -352,28 +352,28 @@ flowchart LR
 | MAU in West Q4?                | count distinct…| ✓       | (passes — for context)    |
 ```
 
-**Speaker Notes:** This is the slide that earns the title "scientific." Every patch the optimizer produces is anchored to a row in this ledger. If a customer asks "why did you propose this change?" — the answer is "because of these failed questions, in this evidence row." It's traceable, debuggable, and arguable.
+**發言者說明:**這是獲得"科學"標題的幻燈片,最佳化器生產的每一個補丁都修正在這個分類賬的一行上。如果一個客戶問“你為什麼提出這個修改?” 答案是“因為這些失敗的問題,在這個證據行中。”它是可追蹤的、可除錯的和可論證的。
 
-**Story Role:** Method (proof of grounding).
-**Audience Question Answered:** "How does the optimizer decide what to try?"
-**Transition To Next Slide:** "It commits to one experiment per iteration."
+**故事角色 :**方法(地基證明).
+**觀眾提問回答:**"最佳化者如何決定如何嘗試?"
+**向下一張幻燈片過渡 :**"它承諾每個週期進行一次試驗"
 
 ---
 
-## Slide 11 — Action Groups Keep The Experiment Focused
+## 幻燈片 11 — 行動小組保持實驗焦點
 
-**Subtitle:** One controlled change per iteration. Causal attribution stays clean.
+**字幕:**每個週期一個可控的變化 原因歸屬保持乾淨
 
-**Slide Text:**
-- Cluster related failures by root-cause signature.
-- Pick *one* highest-impact cluster + lever pairing.
-- Other clusters wait their turn.
+**幻燈片文字 :**
+- 按 root-cause 簽名進行分組相關的失敗 。
+- 選擇*一個*影響最大的叢集+槓桿配對.
+- 其他星團等待它們的轉向。
 
-**Visual Description:**
+**視覺描述 :**
 
-> See [Appendix B — VP-11](appendices/B-visual-prompts.md#vp-11--action-group-one-at-a-time). Tray of failed-question chips on the left; a single isolated cylinder under a magnifying-lens cone of light in the middle; a small trio of patch tiles emerging on the right. Banner above: "One controlled experiment at a time."
+> 見[附錄B - VP-11](appendices/B-visual-prompts.md#vp-11--action-group-one-at-a-time)。托盤 左側的失敗問題晶片; 中間的放大-倍光錐下的一個單獨的圓柱; 右側出現的一小塊補丁瓦。 上面的Banner: "一次一個有控制的實驗" 。
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 Failed questions ───►  [ ONE action group  ]  ───►  patches scoped only to it
@@ -381,32 +381,32 @@ Failed questions ───►  [ ONE action group  ]  ───►  patches scop
                          "Causal attribution stays clean"
 ```
 
-**Speaker Notes:** This is the slide where the audience often objects: "wouldn't it be faster to apply many fixes at once?" Answer firmly: yes, faster — but if the score moves, you can't tell which patch moved it. Optimizing in parallel breaks the experiment. The optimizer trades speed for attribution because attribution is what makes the loop trustworthy.
+**發言者說明:**這是觀眾經常反對的幻燈片:"一次應用許多修正難道不會更快嗎?" 回答:是的,更快——但是如果分數移動,你就不能分辨出是哪個補丁移動了,同時最佳化會打破實驗,最佳化者會用速度來交換歸屬,因為歸屬是使迴圈值得信賴的原因.
 
-**Story Role:** Method (controlled experiment principle).
-**Audience Question Answered:** "Why doesn't it batch many changes?"
-**Transition To Next Slide:** "What does the optimizer actually change? It has six levers."
+**故事角色 :**方法(控制實驗原則).
+**觀眾提問回答:**"為什麼它不批次許多變化?"
+**向下一張幻燈片過渡 :**“最佳化器實際上有什麼變化?它有六個槓桿。”
 
 ---
 
-## Slide 12 — The Six Levers Are The Optimizer's Toolbox
+## 幻燈片 12 — 六列弗是最佳化者的工具箱
 
-**Subtitle:** Six surfaces of the Genie Space configuration. Each fixes a different defect.
+**字幕:**6個表面Genie Space配置。每個都修正了不同的缺陷。
 
-**Slide Text:**
-- L1 Tables & Columns
-- L2 Metric Views
-- L3 Table-Valued Functions
-- L4 Join Specifications
-- L5 Genie Space Instructions
-- L6 SQL Expressions
-- (+ L0 Proactive Enrichment, always-on)
+**幻燈片文字 :**
+- L1 表格和列
+- L2 度量檢視
+- L3 表格變數函式
+- L4 組合規格
+- L5 常規Genie Space說明
+- L6級SQL表示式
+- (+ L0 主動濃縮,始終)
 
-**Visual Description:**
+**視覺描述 :**
 
-> See [Appendix B — VP-06](appendices/B-visual-prompts.md#vp-06--six-lever-hexagon). Six labeled lever nodes arranged in a hexagon around a central "Genie Space score" card. Color-coded by family: L1 + L2 cyan (data understanding), L3 + L4 purple (question routing), L5 + L6 green (answering).
+> 見[附錄B - VP-06](appendices/B-visual-prompts.md#vp-06--six-lever-hexagon)六個標有標籤的槓桿節點以六邊形排列,圍繞一箇中心 "Genie Space分數"牌,由家族編碼的顏色:L1+L2青色(資料理解), L3 + L4 紫色(問題路徑), L5 + L6 綠色(回覆).
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
                   L1 Tables & Columns
@@ -423,27 +423,27 @@ Failed questions ───►  [ ONE action group  ]  ───►  patches scop
                        (purple)
 ```
 
-**Speaker Notes:** The six levers map cleanly to three families: data understanding, question routing, and answering. Whatever the failure pattern, one of these six is almost always the right place to fix it. The next three slides walk each family in turn.
+**發言者說明:**這六根槓桿可以清晰地對映到三個家庭:資料理解、問題路徑和回答。不管失敗模式如何,這六根槓桿中有一個幾乎總是合適的修復地點。接下來的三根幻燈片會依次向每個家庭行走。
 
-**Story Role:** Method (toolbox introduction).
-**Audience Question Answered:** "What can the optimizer change?"
-**Transition To Next Slide:** "Family one — make the data understandable."
+**故事角色 :**方法(工具箱介紹).
+**觀眾提問回答:**"最佳化者能改變什麼?"
+**向下一張幻燈片過渡 :**"家庭一——使資料易懂".
 
 ---
 
-## Slide 13 — Family 1: Make The Data Understandable
+## 幻燈片13 — Family 1: 使資料易懂
 
-**Subtitle:** L1 Tables & Columns • L2 Metric Views
+**字幕:**L1 表格和列 • L2 度量檢視
 
-**Slide Text:**
-- L1 adjusts the table allowlist and column metadata; fixes "wrong-table routing."
-- L2 promotes recurring business questions to governed metric views; fixes "same metric, different SQL each time."
+**幻燈片文字 :**
+- L1 調整表允許列表和列後設資料;修正"錯誤表路由".
+- L2 推動反覆出現的商業問題,以規範度量值;修正“相同的度量,不同的度量值”SQL每次都這樣"
 
-**Visual Description:**
+**視覺描述 :**
 
-> Left third: bullets. Right two-thirds: two stacked panels. Top panel: a table icon → expanded to show two columns gaining synonyms / aliases (cyan check marks). Bottom panel: a frequently-asked question becoming a metric view YAML stub with a `metric: revenue_v1` label, then the same question now answered consistently. Slate background; cyan for both panels.
+> 左第三: 子彈。 右三分之二: 兩個疊疊的面板。 頂部面板: 一個表格圖示 – 擴充套件到顯示兩個列獲得同義詞 / 化名(青色檢查標記)。底板:一個經常問的問題成為衡量標準YAML樹枝`metric: revenue_v1`標籤,然後同一問題現在得到一致的答覆。
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 L1 — Tables & Columns
@@ -453,27 +453,27 @@ L2 — Metric Views
                                 used by 17 questions
 ```
 
-**Speaker Notes:** L2 is often the highest-leverage lever — one metric view can fix dozens of failures at once because many questions ask the same thing in different words. Tell the customer: "If you have a recurring metric question, the optimizer's instinct is to centralize it as a metric view, not to keep regenerating SQL."
+**發言者說明:**L2經常是最高槓杆——一個公尺檢視可以同時解決幾十個故障,因為很多問題用不同的詞來問同樣的事情. 告訴客戶:"如果你有一個反覆出現的公尺問題,最佳化者的本能就是集中它作為公尺檢視,而不是繼續重生.SQL."
 
-**Story Role:** Method (lever family one).
-**Audience Question Answered:** "What does the optimizer do to make the data clearer?"
-**Transition To Next Slide:** "Family two — route questions to the right query shape."
+**故事角色 :**方法(槓桿家族一號).
+**觀眾提問回答:**"最佳化者如何使資料更清晰?".
+**向下一張幻燈片過渡 :**"家庭2——向右查詢形狀的路線問題".
 
 ---
 
-## Slide 14 — Family 2: Route Questions To The Right Shape
+## 幻燈片 14 — Family 2: 路線問題到右側形狀
 
-**Subtitle:** L3 Table-Valued Functions • L4 Join Specifications
+**字幕:**• L4 加入規格
 
-**Slide Text:**
-- L3 encapsulates parameterized SQL patterns ("sales by region from-to") into TVFs.
-- L4 declares preferred join keys and directions to prevent wrong-join cartesian errors.
+**幻燈片文字 :**
+- L3 封裝引數SQL模式("按地區從")進入TVF.
+- L4 宣告首選的結合鍵和方向,以防止錯誤的join Cartesian錯誤.
 
-**Visual Description:**
+**視覺描述 :**
 
-> Left third: bullets. Right two-thirds: two side-by-side panels. Left panel: a TVF box `sales_by_region(region, start, end)` with three slot icons; a question feeds in and a clean result emerges. Right panel: two tables joined by the *correct* key (highlighted cyan) with an alternative wrong key (dimmed). A red-orange "preferred" stamp on the cyan join. Slate background.
+> 左第三:子彈。右三分之二:兩個側面板。左側面板:aTVF選項框`sales_by_region(region, start, end)`帶有三個插槽圖示;一個問題輸入和一個乾淨的結果出現。右面板:兩個表格與*對*鍵(突出顯示青色)帶有其它錯誤的關鍵(陰暗)。紅橙色“首選”印章在青色加盟上。
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 L3 — TVF
@@ -484,27 +484,27 @@ L4 — Join
    customers ─[ email_hash  ]─► orders   ✗ avoid
 ```
 
-**Speaker Notes:** Joins are the highest-risk lever — one wrong join can change every revenue answer. That's why L4 patches go through the strongest regression guardrail. TVFs are the highest-fidelity lever for repeat parameterized patterns: the optimizer notices "we keep seeing this shape" and offers to encapsulate it.
+**發言者說明:**加入是風險最高的槓桿——一個錯誤的加入可以改變每個收入的答案,這就是為什麼L4補丁會透過最強的迴歸護欄. TVF是重複引數化模式的最高真實性槓桿:最佳化者會注意到"我們不斷看到這個形狀",並提出封裝它.
 
-**Story Role:** Method (lever family two).
-**Audience Question Answered:** "How does the optimizer make Genie pick the right query path?"
-**Transition To Next Slide:** "Family three — teach Genie how to answer."
+**故事角色 :**方法(槓桿家庭二).
+**觀眾提問回答:**"最佳化者如何製造Genie選擇正確的查詢路徑?"
+**向下一張幻燈片過渡 :**"家庭三——教書.Genie如何應答".
 
 ---
 
-## Slide 15 — Family 3: Teach How To Answer
+## 幻燈片15——家庭3:如何回答
 
-**Subtitle:** L5 Genie Space Instructions • L6 SQL Expressions
+**字幕:**L5 常規Genie Space• L6SQL表示式
 
-**Slide Text:**
-- L5 edits the instructions block — domain definitions, routing rules, guardrails.
-- L6 curates the SQL example library used as in-context exemplars.
+**幻燈片文字 :**
+- L5編輯指令塊——域名定義,路由規則,護欄.
+- L6 將SQL例項庫用作內文示例。
 
-**Visual Description:**
+**視覺描述 :**
 
-> Left third: bullets. Right two-thirds: a stylized "rulebook" on the left (open page with three numbered rules: domain term, routing, guardrail) and a "recipe card stack" on the right (three SQL example cards). An arrow from each into the central Genie Space card. Slate background; green accent for both panels (this is the "answering" family).
+> 左第三:子彈,右三分之二:左側有條式的"規則手冊"(開放頁,有三種編號規則:域名、路由、護欄)右手邊還有"Recipe牌堆"(3個SQL示例卡)。每個箭頭進入中央Genie Space紙牌。樣式背景;兩面板的綠色口音(這是"回答"家庭).
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 L5 — Instructions                        L6 — SQL Examples
@@ -515,28 +515,28 @@ L5 — Instructions                        L6 — SQL Examples
                         ↓ Genie Space ↓
 ```
 
-**Speaker Notes:** Instructions are the most visible lever — customers often think *only* this lever exists. That's why we save it for last in the family walk: by now the audience knows there are five other ways to fix things, and L5 isn't a hammer for everything. SQL examples (L6) are quietly powerful because LLMs are highly sensitive to exemplars.
+**發言者說明:**指示是最顯眼的槓桿——顧客往往認為*僅限*這就是為什麼我們把它儲存在家庭行走中: 現在觀眾知道還有五種方法可以修復事物, L5不是一切的錘子。SQL例項(L6級)因為LLMs對例項高度敏感,
 
-**Story Role:** Method (lever family three).
-**Audience Question Answered:** "How does the optimizer change Genie's behavior directly?"
-**Transition To Next Slide:** "But changes alone aren't enough. They must earn their way in."
+**故事角色 :**方法(槓桿家族三).
+**觀眾提問回答:**"最佳化者如何改變Genie'直接的行為'?
+**向下一張幻燈片過渡 :**"但光是改變是不夠的,他們必須自己進來"
 
 ---
 
-## Slide 16 — Safety Gates Make The Loop Trustworthy
+## 幻燈片 16 — 安全門讓迴圈可信
 
-**Subtitle:** Many proposals enter. Few survive. Survivors are causally grounded, scoped, and reversible.
+**字幕:**許多建議被採納,生存下來的人寥寥無幾,倖存者是因果根基、範圍大和可逆轉的。
 
-**Slide Text:**
-- Causal grounding • Blast radius • Patch cap.
-- Teaching safety • Leakage firewall • Structural validity.
-- Regression guardrail keeps prior accepted themes intact.
+**幻燈片文字 :**
+- • 爆炸半徑;
+- • 結構有效性。
+- 後退護欄保持先前接受的主題完好無損.
 
-**Visual Description:**
+**視覺描述 :**
 
-> See [Appendix B — VP-05](appendices/B-visual-prompts.md#vp-05--patch-survival-funnel). Wide top of funnel showing many proposal chips. Seven amber gate bands narrowing the funnel. Bottom narrows to "surviving patch set" → re-evaluation → green "Accept" or red "Rollback."
+> 見[附錄B - VP-05](appendices/B-visual-prompts.md#vp-05--patch-survival-funnel),寬的漏斗頂部顯示許多提議晶片. 七個琥珀門波段將漏斗縮小,底部窄到"存活補丁集" → 重新評價 → 綠色"接受"或紅色"旋轉回".
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 Many proposals
@@ -553,28 +553,28 @@ Surviving patches
 Re-evaluation → Accept ✓ or Rollback ✗
 ```
 
-**Speaker Notes:** Gates are how the optimizer earns the right to call itself "safe." Each gate has a single concern and is independent of the others — defense in depth. If a customer asks "what stops a bad patch?", point to this funnel.
+**發言者說明:**蓋茨是最佳化者如何獲得自稱"安全"的權利的,每個閘門都有一個單一的顧慮,並且獨立於其他的——深度防禦,如果一個顧客問"什麼阻止了一個壞的補丁?",就指向這個漏斗.
 
-**Story Role:** Method (safety story).
-**Audience Question Answered:** "What stops a bad patch from shipping?"
-**Transition To Next Slide:** "And the final gate — a single criterion for acceptance."
+**故事角色 :**方法(安全故事).
+**觀眾提問回答:**"什麼阻止了一個糟糕的補丁 航運?"
+**向下一張幻燈片過渡 :**"最後的大門——接受的單一標準".
 
 ---
 
-## Slide 17 — Acceptance Or Rollback Keeps The Optimizer Honest
+## 幻燈片 17 —— 接受或回滾 保持最佳化者誠實
 
-**Subtitle:** A judged gain above the floor is the only path to "kept."
+**字幕:**被評為在地板之上的增益 是唯一的"受罰"之路。
 
-**Slide Text:**
-- Single criterion: post-arbiter accuracy ≥ baseline + min_gain_pp.
-- Yes → snapshot LoggedModel + carry new baseline forward.
-- No → rollback via inverse patch and record the reason.
+**幻燈片文字 :**
+- 單一標準:仲裁人後準確性 + 基線 +min_gain_pp.
+- 是 – 快照記錄模型+ 將新的基準帶往前。
+- 不 ——透過反向補丁回滾並記錄原因.
 
-**Visual Description:**
+**視覺描述 :**
 
-> See [Appendix B — VP-12](appendices/B-visual-prompts.md#vp-12--acceptance--rollback-decision). Decision diamond at the center asking "post-arbiter accuracy ≥ baseline + min_gain_pp?". Left branch (yes) goes to a green-bordered "Accept + LoggedModel snapshot." Right branch (no) goes to a red-bordered "Rollback." Both converge into "Carry baseline forward."
+> 見[附錄B - VP-12](appendices/B-visual-prompts.md#vp-12--acceptance--rollback-decision). 中心處的決定鑽石,詢問“後仲裁人的準確性 + 基線 +min_gain_pp" "左側分支"(對)轉到綠色邊框的“ 接受 + 記錄模式快照 ” 。 右側分支(無)都匯合成了"前進的基線"
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 [ Post-patch scoreboard ]
@@ -588,32 +588,32 @@ Re-evaluation → Accept ✓ or Rollback ✗
         carry baseline
 ```
 
-**Speaker Notes:** This is the slide that explains why you can trust the optimizer. There is *one* number that decides keep-or-rollback. It's not a portfolio of indirect signals; it's the post-arbiter accuracy from the same scorer panel that made the baseline. That's the optimizer's skepticism, made concrete.
+**發言者說明:**此幻燈片解釋了為什麼您可以信任最佳化器。*一個*數字決定了保持或回滾。這不是一個間接訊號組合;而是來自同一計分板的後仲裁者準確度得出了基準。這是最佳化者的懷疑,是混凝土。
 
-**Story Role:** Method (final commitment).
-**Audience Question Answered:** "How does the optimizer decide what to keep?"
-**Transition To Next Slide:** "Now we move to proof and shipping. First — the evidence room."
+**故事角色 :**方法(最後承諾).
+**觀眾提問回答:**"最佳化者如何決定保留什麼?"
+**向下一張幻燈片過渡 :**"現在我們搬去證明和運送。第一,證據室。"
 
 ---
 
-# Act 3 — The Proof: Evidence, Repeatability, Production
+# 第3號法案——證據:證據、可重複性、生產
 
-## Slide 18 — MLflow Is The Evidence Room
+## 幻燈片 18 -MLflow是證據室
 
-**Subtitle:** Every score, trace, judge decision, and snapshot is inspectable.
+**字幕:**每一個分數,追蹤,判斷,和快照都是可以檢查的.
 
-**Slide Text:**
-- Experiments + typed child runs.
-- UC-governed evaluation datasets.
-- Trace-level feedback per question.
-- LoggedModel snapshots per accepted iteration.
-- Phase H postmortem bundle + operator transcript.
+**幻燈片文字 :**
+- 實驗+打字兒童執行.
+- 統一控制管理的評價資料集.
+- 每個問題都有追蹤級反饋.
+- 按接受的迭代記錄模式快照 。
+- Phase H死後捆綁+操作員記錄
 
-**Visual Description:**
+**視覺描述 :**
 
-> See [Appendix B — VP-08](appendices/B-visual-prompts.md#vp-08--mlflow-evidence-room). Investigation board with nine connected cards labeled Experiment, Dataset (UC), `mlflow.genai.evaluate`, CODE judges, LLM judges, Trace + feedback, LoggedModel snapshot, Phase H bundle, operator_transcript.md. Cyan threads between cards; red-orange center label "Every score, trace, judge decision, and snapshot is inspectable."
+> 見[附錄B - VP-08](appendices/B-visual-prompts.md#vp-08--mlflow-evidence-room). 調查委員會,9張貼有“實驗”標籤的卡片,資料集(統一), `mlflow.genai.evaluate`, CODE法官,LLM評委,跟蹤+反饋,日誌模型快照,Phase H捆綁operator_transcript.md,卡片之間的青色線條;紅色-橙色中心標籤"每個分數,追蹤,判斷,和快照都是可以檢查的".
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 [Experiment]──[Dataset (UC)]──[mlflow.genai.evaluate]
@@ -625,29 +625,29 @@ Re-evaluation → Accept ✓ or Rollback ✗
                 [Phase H bundle]
 ```
 
-**Speaker Notes:** When the customer asks "why should I trust this?" — the answer is this slide. Every link in the audit chain is an MLflow artifact. The optimizer doesn't ask anyone to take its word; it produces a file.
+**發言者說明:**當客戶問"我為什麼要相信這個?"——答案就是這個幻燈片。審計鏈中的每一個環節都是一個MLflow文物。最佳化器不要求任何人接受它的話;它產生一個檔案。
 
-**Story Role:** Proof.
-**Audience Question Answered:** "How auditable is the optimization?"
-**Transition To Next Slide:** "Beyond the audit trail, we have to prove generalization."
+**故事角色 :**證得.
+**觀眾提問回答:**"最最佳化有多難審計?"
+**向下一張幻燈片過渡 :**"在審計線索之外,我們必須證明概括。"
 
 ---
 
-## Slide 19 — Finalize Proves It Generalizes And Repeats
+## 幻燈片 19 — 完成 證明 它 概括和重複
 
-**Subtitle:** Held-out evaluation + repeatability passes + human review session.
+**字幕:**擱置評價+可重複性透過+人文審查會議。
 
-**Slide Text:**
-- Held-out questions test that gains weren't memorized.
-- N repeatability passes test that the score is stable.
-- MLflow review session gathers everything for a human sign-off.
-- Champion alias points at the proven version.
+**幻燈片文字 :**
+- 被擱置的問題測試 收益沒有被記住。
+- N可重複性透過測試,認為得分穩定.
+- MLflow複議會收集一切 人類的註冊。
+- 冠軍別名在已驗證的版本中指點.
 
-**Visual Description:**
+**視覺描述 :**
 
-> Two-column layout. Left column "Generalization": held-out evaluation card with a delta indicator (train vs held-out gap). Right column "Stability": three small horizontal score strips (Pass 1, Pass 2, Pass 3) with mean/variance summary. Below both: a single "Review session" card with a green "Champion ✓" stamp. Slate background; green only on the Champion stamp.
+> 兩欄佈局 左欄"通覽":持有帶有三角洲指標的評價卡(列車對停靠空檔)。右欄"穩定":三個小水平分數條(1號通道,2號通道,3號通道)與mean/variance簡表。 兩者下方: 一張帶有綠色“ Champion ” 印章的單張“ 複議會” 牌。 板塊背景; 綠色只印在冠軍章上 。
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 Generalization                Stability (3 passes)
@@ -659,29 +659,29 @@ train:    86%   gap: 2pp ✓    Pass 2: 85%
       Review session  →  Champion ✓
 ```
 
-**Speaker Notes:** Held-out and repeatability are the two non-negotiables before anything ships. Held-out catches overfitting; repeatability catches LLM-judge noise. Together, they make the eventual deploy a low-surprise event.
+**發言者說明:**被擱置和可重複性是任何船隻之前的兩個不可談判因素。LLM他們聯合起來 最終部署一個低驚天事件
 
-**Story Role:** Proof.
-**Audience Question Answered:** "How do I know the gains are real and stable?"
-**Transition To Next Slide:** "And finally — ship the proven configuration, not the latest edit."
+**故事角色 :**證得.
+**觀眾提問回答:**"我怎麼知道收益是真實和穩定的?"
+**向下一張幻燈片過渡 :**"最後——運送經過驗證的配置,而不是最新的編輯".
 
 ---
 
-## Slide 20 — Deploy The Proven Space, Not A Guess
+## 幻燈片 20 — 部署已證實的空間, 不猜測
 
-**Subtitle:** The same artifact that was reviewed is the artifact that ships.
+**字幕:**被審查的同樣文物是船隻的文物.
 
-**Slide Text:**
-- Champion LoggedModel is the immutable carrier.
-- `deploy_check` validates target dependencies and approval — read-only.
-- `deploy_execute` PATCHes the proven configuration to the target Genie Space.
-- Same workspace or cross-workspace; the carrier is identical.
+**幻燈片文字 :**
+- 冠軍LoggedModel是不可改變的航母.
+- `deploy_check`驗證目標相依性和批准性——只讀.
+- `deploy_execute`將已驗證的配置切換到目標Genie Space.
+- 相同的工作空間或交叉工作空間;載體相同.
 
-**Visual Description:**
+**視覺描述 :**
 
-> See [Appendix B — VP-09](appendices/B-visual-prompts.md#vp-09--deploy-bridge). Wide horizontal bridge: source workspace card on left containing "GSO run" + "Champion LoggedModel"; glowing red-orange arch labeled "patch_space_config" in the middle; target workspace card on right. Above the bridge, a small amber gate icon labeled "approval." Below the bridge, a tiny note: "Deploy the proven configuration, not the latest edit."
+> 見[附錄B - VP-09](appendices/B-visual-prompts.md#vp-09--deploy-bridge)寬水平橋:左側的源工作空間卡,內有 "GSO執行“ + “ Champion Logged Model ” ; 發光的紅- 橙色拱形標籤patch_space_config"在中間;目標工作空間卡在右側。在橋面上方,一個小琥珀門圖示標記為"批准"。在橋面下方,一個細小的注:"部署經過驗證的配置,而不是最新的編輯".
 
-**Sample Visual In Markdown:**
+**影象樣本Markdown:**
 
 ```
 [ Source workspace ]
@@ -694,20 +694,20 @@ train:    86%   gap: 2pp ✓    Pass 2: 85%
                           (proven configuration only)
 ```
 
-**Speaker Notes:** Close on the SA takeaway. Three claims to land: (1) **measurable improvement** — the score moved by a number we can defend; (2) **auditable evidence** — every decision is in MLflow; (3) **safe promotion** — the artifact that shipped is the artifact that was reviewed. End with the callback: *Measure. Diagnose. Intervene. Prove. Learn.* That's the optimizer's whole story.
+**發言者說明:**關閉SA外賣。(1) **可衡量的改進**- 得分被我們能捍衛的號碼所移動;(2) **可審計證據**- 每一個決定都在MLflow; (3) **安全晉升**——運出的文物是經過審查的文物.*量度 診斷 干涉 證明 學習*這就是最佳化者的全部故事.
 
-**Story Role:** Resolution.
-**Audience Question Answered:** "How do I tell my customer this is safe to ship?"
-**Transition To Next Slide:** (None — this is the closing slide.)
+**故事角色 :**決議。
+**觀眾提問回答:**"我該怎麼告訴我的客戶 這船是安全的?"
+**向下一張幻燈片過渡 :** (無——這是閉幕幻燈片。)
 
 ---
 
-## Closing Beat (Optional Bonus)
+## 關閉跳動(可選獎金)
 
-If you have an extra 30 seconds, end with the five-word banner from [Appendix B — VP-14](appendices/B-visual-prompts.md#vp-14--five-word-story-banner). Hold the slide quietly and let the words land:
+如果你還有30秒, 結束的五字旗從[附錄B - VP-14](appendices/B-visual-prompts.md#vp-14--five-word-story-banner)靜靜地握住幻燈片,讓文字落下:
 
-> **Measure. Diagnose. Intervene. Prove. Learn.**
+> **量度 診斷 干涉 證明 學習**
 
-## Reusable Visual Library
+## 可重新使用的視覺庫
 
-All 15 visual prompts behind these slides live in [Appendix B — Visual Prompts](appendices/B-visual-prompts.md). Use them when you need a higher-fidelity rendering than the in-slide markdown previews above.
+這些幻燈片後面的15個視覺提示都住在[附錄B——視覺提示](appendices/B-visual-prompts.md)。當您需要比上面的滑坡下標記預覽更真實的渲染時使用它們。

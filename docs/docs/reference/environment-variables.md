@@ -1,78 +1,78 @@
 ---
 sidebar_position: 2
-description: "Full reference for app.yaml and .env.deploy variables."
+description: "app.yaml 與 .env.deploy 變數的完整參考。"
 ---
 
-# Environment Variables
+# 環境變數
 
-## App Environment Variables (`app.yaml`)
+## 應用程式環境變數（`app.yaml`）
 
-These variables are defined in `app.yaml` and injected into the app runtime. Placeholder values (e.g., `__GSO_CATALOG__`) are patched by `deploy.sh` before deployment.
+這些變數定義於 `app.yaml`，並注入應用程式執行階段。placeholder 值（例如 `__GSO_CATALOG__`）會在部署前由 `deploy.sh` 修補。
 
-### MLflow Tracing
+### MLflow 追蹤
 
-| Variable | Value | Description |
+| 變數 | 值 | 說明 |
 |----------|-------|-------------|
-| `MLFLOW_TRACKING_URI` | `databricks` | MLflow tracking server (Databricks workspace) |
-| `MLFLOW_REGISTRY_URI` | `databricks-uc` | MLflow model registry (Unity Catalog) |
-| `MLFLOW_EXPERIMENT_ID` | `__MLFLOW_EXPERIMENT_ID__` | Experiment for tracing LLM calls. Workspace-specific; validated at startup, cleared if invalid |
+| `MLFLOW_TRACKING_URI` | `databricks` | MLflow tracking server（Databricks 工作區） |
+| `MLFLOW_REGISTRY_URI` | `databricks-uc` | MLflow model registry（Unity Catalog） |
+| `MLFLOW_EXPERIMENT_ID` | `__MLFLOW_EXPERIMENT_ID__` | 追蹤 LLM 呼叫的實驗。工作區專屬；於啟動時驗證，無效時清除 |
 
-### LLM Model
+### LLM 模型
 
-| Variable | Value | Description |
+| 變數 | 值 | 說明 |
 |----------|-------|-------------|
-| `LLM_MODEL` | `__LLM_MODEL__` | Databricks model serving endpoint for analysis and the create agent. Default: `databricks-claude-sonnet-4-6` |
+| `LLM_MODEL` | `__LLM_MODEL__` | 用於分析與 Create Agent 的 Databricks model serving 端點。預設：`databricks-claude-sonnet-4-6` |
 
 ### SQL Warehouse
 
-| Variable | Source | Description |
+| 變數 | 來源 | 說明 |
 |----------|--------|-------------|
-| `SQL_WAREHOUSE_ID` | `valueFrom: sql-warehouse` | SQL Warehouse ID, pulled from the app resource named `sql-warehouse` |
+| `SQL_WAREHOUSE_ID` | `valueFrom: sql-warehouse` | SQL Warehouse ID，從名為 `sql-warehouse` 的應用程式資源取得 |
 
-### Genie Agent Configuration
+### Genie Agent 設定
 
-| Variable | Value | Description |
+| 變數 | 值 | 說明 |
 |----------|-------|-------------|
-| `GENIE_TARGET_DIRECTORY` | `/Shared/` | Where new Genie Agents are created. Override to a specific folder if needed |
+| `GENIE_TARGET_DIRECTORY` | `/Shared/` | 新 Genie Agent 的建立位置；需要時可覆寫為特定資料夾 |
 
-### Local Development
+### 本機開發
 
-| Variable | Value | Description |
+| 變數 | 值 | 說明 |
 |----------|-------|-------------|
-| `DEV_USER_EMAIL` | (empty) | User email for local dev auth. Only used when running outside Databricks Apps |
+| `DEV_USER_EMAIL` |（空白）| 本機開發驗證的使用者電子郵件。僅在 Databricks Apps 外執行時使用 |
 
 ### Lakebase PostgreSQL
 
-| Variable | Source | Description |
+| 變數 | 來源 | 說明 |
 |----------|--------|-------------|
-| `LAKEBASE_HOST` | `valueFrom: postgres` | Hostname, injected from the `postgres` app resource |
-| `LAKEBASE_PORT` | `5432` | PostgreSQL port |
-| `LAKEBASE_DATABASE` | `databricks_postgres` | Database name (standard Lakebase default) |
-| `LAKEBASE_INSTANCE_NAME` | `__LAKEBASE_INSTANCE__` | Lakebase Autoscaling project name (patched by deploy script) |
+| `LAKEBASE_HOST` | `valueFrom: postgres` | 主機名稱，從 `postgres` 應用程式資源注入 |
+| `LAKEBASE_PORT` | `5432` | PostgreSQL 連接埠 |
+| `LAKEBASE_DATABASE` | `databricks_postgres` | 資料庫名稱（Lakebase 標準預設值） |
+| `LAKEBASE_INSTANCE_NAME` | `__LAKEBASE_INSTANCE__` | Lakebase Autoscaling 專案名稱（由部署指令碼修補） |
 
-### Auto-Optimize (GSO Engine)
+### Auto-Optimize（GSO 引擎）
 
-| Variable | Source | Description |
+| 變數 | 來源 | 說明 |
 |----------|--------|-------------|
-| `GSO_CATALOG` | `__GSO_CATALOG__` | Unity Catalog for optimizer state tables. Patched from `.env.deploy` |
-| `GSO_SCHEMA` | `genie_space_optimizer` | Schema within the catalog for GSO tables (fixed name) |
-| `GSO_JOB_ID` | `__GSO_JOB_ID__` | Databricks Job ID for the optimization DAG. Patched from bundle deploy state |
-| `GSO_WAREHOUSE_ID` | `valueFrom: sql-warehouse` | SQL Warehouse for GSO queries |
+| `GSO_CATALOG` | `__GSO_CATALOG__` | 最佳化器狀態資料表使用的 Unity Catalog。從 `.env.deploy` 修補 |
+| `GSO_SCHEMA` | `genie_space_optimizer` | catalog 內的 GSO 資料表 schema（固定名稱） |
+| `GSO_JOB_ID` | `__GSO_JOB_ID__` | 最佳化 DAG 的 Databricks Job ID。從 bundle 部署狀態修補 |
+| `GSO_WAREHOUSE_ID` | `valueFrom: sql-warehouse` | GSO 查詢使用的 SQL Warehouse |
 
-## Deploy Configuration Variables (`.env.deploy`)
+## 部署設定變數（`.env.deploy`）
 
-These variables are used by `deploy.sh` and `install.sh` at deploy time. They are **not** injected into the app runtime directly — instead, deploy scripts use them to patch `app.yaml` placeholders and configure resources.
+這些變數會在部署時由 `deploy.sh` 與 `install.sh` 使用。它們**不會**直接注入應用程式執行階段——部署指令碼會使用它們修補 `app.yaml` placeholder 並設定資源。
 
-| Variable | Required | Default | Description |
+| 變數 | 必要 | 預設值 | 說明 |
 |----------|----------|---------|-------------|
-| `GENIE_WAREHOUSE_ID` | Yes | — | SQL Warehouse ID (hex string from warehouse URL or detail page) |
-| `GENIE_CATALOG` | Yes | — | Unity Catalog name (you need CREATE SCHEMA permission) |
-| `GENIE_APP_NAME` | No | `genie-workbench` | Databricks App name (must be unique in your workspace) |
-| `GENIE_DEPLOY_PROFILE` | No | `DEFAULT` | Databricks CLI profile name |
-| `GENIE_LLM_MODEL` | No | `databricks-claude-sonnet-4-6` | LLM serving endpoint for analysis |
-| `GENIE_LAKEBASE_INSTANCE` | No | `<app-name>` | Lakebase Autoscaling project name (auto-provisioned by deploy) |
+| `GENIE_WAREHOUSE_ID` | 是 | — | SQL Warehouse ID（warehouse URL 或詳細資料頁中的十六進位字串） |
+| `GENIE_CATALOG` | 是 | — | Unity Catalog 名稱（需要 CREATE SCHEMA 權限） |
+| `GENIE_APP_NAME` | 否 | `genie-workbench` | Databricks App 名稱（在工作區中必須唯一） |
+| `GENIE_DEPLOY_PROFILE` | 否 | `DEFAULT` | Databricks CLI profile 名稱 |
+| `GENIE_LLM_MODEL` | 否 | `databricks-claude-sonnet-4-6` | 分析使用的 LLM serving 端點 |
+| `GENIE_LAKEBASE_INSTANCE` | 否 | `<app-name>` | Lakebase Autoscaling 專案名稱（由部署自動佈建） |
 
-## How Variables Flow
+## 變數流程
 
 ```mermaid
 flowchart LR
@@ -81,13 +81,13 @@ flowchart LR
     deployed --> runtime["App Runtime<br/>env vars injected"]
 ```
 
-1. `install.sh` collects values and writes `.env.deploy`
-2. `deploy.sh` reads `.env.deploy` and patches `__PLACEHOLDER__` strings in `app.yaml`
-3. `databricks apps deploy` uploads the patched `app.yaml`
-4. The Databricks Apps platform injects env vars into the running container
-5. `valueFrom` variables (e.g., `LAKEBASE_HOST`, `SQL_WAREHOUSE_ID`) are resolved from app resources at runtime
+1. `install.sh` 收集值並寫入 `.env.deploy`
+2. `deploy.sh` 讀取 `.env.deploy`，並修補 `app.yaml` 中的 `__PLACEHOLDER__` 字串
+3. `databricks apps deploy` 上傳修補後的 `app.yaml`
+4. Databricks Apps 平台將環境變數注入執行中的容器
+5. `valueFrom` 變數（例如 `LAKEBASE_HOST`、`SQL_WAREHOUSE_ID`）會在執行階段從應用程式資源解析
 
-## Related Documentation
+## 相關文件
 
-- [Deployment Guide](/docs/getting-started/deployment-guide) — deploy workflow and configuration
-- [Operations Guide](/docs/platform/operations) — MLflow and Lakebase management
+- [部署指南](/docs/getting-started/deployment-guide) — 部署工作流程與設定
+- [操作指南](/docs/platform/operations) — MLflow 與 Lakebase 管理

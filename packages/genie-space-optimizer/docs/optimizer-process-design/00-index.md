@@ -1,45 +1,51 @@
-# Genie Space Optimizer — Process Design Documentation
+# Genie Space 最佳化器——流程設計文件
 
-## Overview
+## 概覽
 
-The Genie Space Optimizer (GSO) is a benchmark-driven, evidence-grounded improvement loop for Databricks Genie Spaces. It treats a Genie Space as a **system under test**: it measures it against a benchmark, diagnoses why specific questions fail, applies bounded interventions, re-evaluates against the same benchmark, and only keeps changes that demonstrably improve the score.
+Genie Space 最佳化器（GSO）是以基準為驅動、以證據為根據的 Databricks Genie
+Space 改善迴圈。它將 Genie Space 視為**受測系統**：以基準進行測量，診斷
+特定問題失敗的原因，套用有界的介入措施，以相同基準重新評估，並只保留
+能以明確證據改善分數的變更。
 
-> **Core Principle**
-> The optimizer does not guess. It runs an experiment. Every accepted change is justified by post-patch evidence; every rejected change is rolled back.
+> **核心原則**
+> 最佳化器不猜測，而是執行實驗。每項接受的變更都必須由修補後的證據
+> 證明合理；每項拒絕的變更都會回滾。
 
-This documentation set explains the optimizer through two complementary lenses:
+本文件集從兩個互補的角度說明最佳化器：
 
-1. **The Process Lens** — the six-task DAG that runs in production: Preflight → Baseline → Enrichment → Lever Loop → Finalize → Deploy.
-2. **The Scientific Lens** — the optimizer's mentality of iterative, judged, repeatable improvement, anchored in MLflow as the evidence layer.
+1. **流程視角**——在正式環境執行的六任務 DAG：Preflight → Baseline →
+   Enrichment → Lever Loop → Finalize → Deploy。
+2. **科學視角**——最佳化器反覆、經裁判評估且可重現地改善的思維方式，
+   並以 MLflow 作為證據層。
 
-## Document Index
+## 文件索引
 
-| # | Document | Description |
+| # | 文件 | 說明 |
 |---|----------|-------------|
-| 01 | [Optimizer Mental Model](01-optimizer-mental-model.md) | Why the optimizer is a scientific experiment, not a prompt-tweaker |
-| 02 | [The Six-Task DAG](02-six-task-dag.md) | The Databricks Job pipeline: Preflight → Baseline → Enrichment → Lever Loop → Finalize → Deploy |
-| 03 | [Preflight, Benchmark, Enrichment](03-preflight-benchmark-enrichment.md) | How a raw Genie Space becomes a measurable experimental system |
-| 04 | [Lever Loop and the RCA Process Spine](04-lever-loop-rca-process-spine.md) | The 11-stage iteration tape that powers every improvement attempt |
-| 05 | [The Six Optimization Levers](05-six-optimization-levers.md) | Tables, Metric Views, TVFs, Joins, Instructions, SQL Expressions — what each lever changes |
-| 06 | [Finalize, Repeatability, Deploy](06-finalize-repeatability-deploy.md) | Held-out checks, repeatability passes, and cross-workspace promotion |
-| 07 | [MLflow Observability and Judges](07-mlflow-observability-and-judges.md) | The evidence room: experiments, datasets, traces, judges, artifacts, snapshots |
-| 08 | [Slide Outline (SA Deep Dive)](08-slide-outline.md) | 20-slide presentation storyboard with visual generation prompts |
+| 01 | [最佳化器心智模型](01-optimizer-mental-model.md) | 為什麼最佳化器是科學實驗，而不是調整提示詞的工具 |
+| 02 | [六任務 DAG](02-six-task-dag.md) | Databricks Job 管道：Preflight → Baseline → Enrichment → Lever Loop → Finalize → Deploy |
+| 03 | [Preflight、Benchmark、Enrichment](03-preflight-benchmark-enrichment.md) | 原始 Genie Space 如何成為可測量的實驗系統 |
+| 04 | [Lever Loop 與 RCA 流程主幹](04-lever-loop-rca-process-spine.md) | 驅動每次改善嘗試的 11 階段迭代軌跡 |
+| 05 | [六個最佳化槓桿](05-six-optimization-levers.md) | Tables、Metric Views、TVFs、Joins、Instructions、SQL Expressions——各槓桿會改變什麼 |
+| 06 | [Finalize、Repeatability、Deploy](06-finalize-repeatability-deploy.md) | 保留集檢查、可重現性通過，以及跨工作區提升 |
+| 07 | [MLflow 可觀測性與裁判](07-mlflow-observability-and-judges.md) | 證據室：實驗、資料集、追蹤、裁判、成果與快照 |
+| 08 | [投影片大綱（SA 深入探討）](08-slide-outline.md) | 附視覺生成提示的 20 張投影片故事板 |
 
-## Interactive Visualization
+## 互動視覺化
 
-| File | Description |
+| 檔案 | 說明 |
 |------|-------------|
-| [interactive-optimizer-visualization.html](interactive-optimizer-visualization.html) | Standalone interactive microsite — open in any browser |
+| [interactive-optimizer-visualization.html](interactive-optimizer-visualization.html) | 可獨立運作的互動微型網站——可在任何瀏覽器中開啟 |
 
-## Appendices
+## 附錄
 
-| # | Document | Description |
+| # | 文件 | 說明 |
 |---|----------|-------------|
-| A | [Code Map](appendices/A-code-map.md) | Source-of-truth files for every concept in this doc set |
-| B | [Visual Prompts](appendices/B-visual-prompts.md) | Reusable visual descriptions for designers and LLM image tools |
-| C | [References](appendices/C-references.md) | Internal docs, code anchors, MLflow and Databricks references |
+| A | [程式碼地圖](appendices/A-code-map.md) | 本文件集每個概念的來源檔案 |
+| B | [視覺提示](appendices/B-visual-prompts.md) | 可供設計師與 LLM 影像工具重複使用的視覺描述 |
+| C | [參考資料](appendices/C-references.md) | 內部文件、程式碼錨點、MLflow 與 Databricks 參考資料 |
 
-## The Optimizer In One Picture
+## 一張圖看懂最佳化器
 
 ```mermaid
 flowchart LR
@@ -59,48 +65,48 @@ flowchart LR
     class H end
 ```
 
-## Quick Reading Paths
+## 快速閱讀路徑
 
-| You are a... | Start here | Then read |
+| 你是…… | 從這裡開始 | 接著閱讀 |
 |---|---|---|
-| **SA preparing a customer pitch** | [01 Mental Model](01-optimizer-mental-model.md) | [08 Slide Outline](08-slide-outline.md), [interactive HTML](interactive-optimizer-visualization.html) |
-| **Engineer onboarding to GSO** | [02 Six-Task DAG](02-six-task-dag.md) | [04 Lever Loop](04-lever-loop-rca-process-spine.md), [Appendix A](appendices/A-code-map.md) |
-| **Operator debugging a run** | [04 Process Spine](04-lever-loop-rca-process-spine.md) | [07 MLflow Evidence](07-mlflow-observability-and-judges.md) |
-| **PM/leader explaining the science** | [01 Mental Model](01-optimizer-mental-model.md) | [07 MLflow Evidence](07-mlflow-observability-and-judges.md), [06 Finalize/Deploy](06-finalize-repeatability-deploy.md) |
-| **Designer building visuals** | [Appendix B Visual Prompts](appendices/B-visual-prompts.md) | [08 Slide Outline](08-slide-outline.md) |
+| **準備客戶提案的 SA** | [01 心智模型](01-optimizer-mental-model.md) | [08 投影片大綱](08-slide-outline.md)、[互動 HTML](interactive-optimizer-visualization.html) |
+| **正在加入 GSO 的工程師** | [02 六任務 DAG](02-six-task-dag.md) | [04 Lever Loop](04-lever-loop-rca-process-spine.md)、[附錄 A](appendices/A-code-map.md) |
+| **正在除錯執行作業的操作員** | [04 流程主幹](04-lever-loop-rca-process-spine.md) | [07 MLflow 證據](07-mlflow-observability-and-judges.md) |
+| **向他人解釋科學方法的 PM／主管** | [01 心智模型](01-optimizer-mental-model.md) | [07 MLflow 證據](07-mlflow-observability-and-judges.md)、[06 Finalize／Deploy](06-finalize-repeatability-deploy.md) |
+| **製作視覺素材的設計師** | [附錄 B 視覺提示](appendices/B-visual-prompts.md) | [08 投影片大綱](08-slide-outline.md) |
 
-## The Five-Word Story
+## 五字故事
 
-> **Measure. Diagnose. Intervene. Prove. Learn.**
+> **測量。診斷。介入。證明。學習。**
 
-Every concept in this documentation set is a refinement of these five words.
+本文件集中的每個概念，都是對這五個詞的深化。
 
-## Best Practices Showcased
+## 展示的最佳實務
 
-| # | Best Practice | Implementation | Document |
+| # | 最佳實務 | 實作方式 | 文件 |
 |---|---------------|----------------|----------|
-| 1 | Treat AI quality as measurable | Benchmark with judges and traces | [01](01-optimizer-mental-model.md), [07](07-mlflow-observability-and-judges.md) |
-| 2 | Hold out a generalization set | Train vs `held_out` split, finalize evaluation | [03](03-preflight-benchmark-enrichment.md), [06](06-finalize-repeatability-deploy.md) |
-| 3 | Make every patch a hypothesis | RCA evidence → action group → proposal | [04](04-lever-loop-rca-process-spine.md) |
-| 4 | Reject improvements that don't survive judgment | `decide_acceptance` with gain floor | [04](04-lever-loop-rca-process-spine.md) |
-| 5 | Version the system, not just the model | LoggedModel snapshots per iteration | [07](07-mlflow-observability-and-judges.md) |
-| 6 | Promote only proven configurations | Cross-env deploy of UC registered model | [06](06-finalize-repeatability-deploy.md) |
-| 7 | Make the trace the audit trail | `operator_transcript.md`, decision records, Phase H bundle | [04](04-lever-loop-rca-process-spine.md), [07](07-mlflow-observability-and-judges.md) |
+| 1 | 將 AI 品質視為可測量的 | 使用裁判與追蹤進行基準測試 | [01](01-optimizer-mental-model.md)、[07](07-mlflow-observability-and-judges.md) |
+| 2 | 保留泛化資料集 | `train` 與 `held_out` 分割、Finalize 評估 | [03](03-preflight-benchmark-enrichment.md)、[06](06-finalize-repeatability-deploy.md) |
+| 3 | 讓每個修補程式都成為假設 | RCA 證據 → 行動群組 → 提案 | [04](04-lever-loop-rca-process-spine.md) |
+| 4 | 拒絕無法通過裁判的改善 | 具增益下限的 `decide_acceptance` | [04](04-lever-loop-rca-process-spine.md) |
+| 5 | 讓系統版本化，而不只是模型 | 每次迭代記錄的 LoggedModel 快照 | [07](07-mlflow-observability-and-judges.md) |
+| 6 | 只提升已證明的設定 | 跨環境部署 UC 註冊模型 | [06](06-finalize-repeatability-deploy.md) |
+| 7 | 讓追蹤成為稽核軌跡 | `operator_transcript.md`、決策記錄、Phase H 套件 | [04](04-lever-loop-rca-process-spine.md)、[07](07-mlflow-observability-and-judges.md) |
 
-## Key Statistics
+## 關鍵統計
 
-| Metric | Value |
+| 指標 | 值 |
 |--------|-------|
-| Job tasks (Databricks DAG) | 6 (preflight, baseline, enrichment, lever_loop, finalize, deploy) |
-| Process spine stages (per iteration) | 11 |
-| Optimizer levers (selectable) | 6 (+ Lever 0 Proactive Enrichment, always-on) |
-| LLM judges in the default panel | 6 |
-| CODE judges in the default panel | 3 |
-| Repeatability passes in finalize | 3 (default) |
-| Documents in this set | 8 + 3 appendices + 1 interactive HTML |
+| Job 任務（Databricks DAG） | 6（preflight、baseline、enrichment、lever_loop、finalize、deploy） |
+| 流程主幹階段（每次迭代） | 11 |
+| 最佳化槓桿（可選） | 6（另有始終啟用的 Lever 0 Proactive Enrichment） |
+| 預設面板中的 LLM 裁判 | 6 |
+| 預設面板中的 CODE 裁判 | 3 |
+| Finalize 中的可重現性通過 | 3（預設） |
+| 本文件集的文件數 | 8 + 3 個附錄 + 1 個互動 HTML |
 
-## Related Documentation
+## 相關文件
 
-- Repo-root [docs/archives/07-auto-optimize.md](../../../../docs/archives/07-auto-optimize.md) — operator-level overview
-- Package [AGENTS.md](../../AGENTS.md) — engineering invariants (Bug #1–#4)
-- Plan archive in [packages/genie-space-optimizer/docs/](..) — historical plans and run postmortems
+- 儲存庫根目錄的 [docs/archives/07-auto-optimize.md](../../../../docs/archives/07-auto-optimize.md)——操作員層級概覽
+- 套件 [AGENTS.md](../../AGENTS.md)——工程不變量（Bug #1–#4）
+- [packages/genie-space-optimizer/docs/](..) 中的計畫封存——歷史計畫與執行後檢討

@@ -1,12 +1,12 @@
-# AGENTS.md — genie-space-optimizer
+# AGENTS.md——精靈-太空最佳化器
 
-The `genie-space-optimizer` (GSO) package is the Auto-Optimize engine for Genie Workbench.
-It is a self-contained FastAPI + React app that runs as both a Databricks App and a
-Databricks Job (the benchmark-driven optimization pipeline).
+此`genie-space-optimizer` (GSO)套件是Auto-Optimize用於Genie Workbench.
+這是自成一體的FastAPI + React以兩種方式執行的應用程式Databricks應用和a
+Databricks任務(基準驅動最佳化管道).
 
-For top-level project context see the root `AGENTS.md` and `README.md`.
+頂層專案脈絡參見根`AGENTS.md`和`README.md`.
 
-## Build Commands
+## 建置命令
 
 ### Python
 
@@ -16,19 +16,19 @@ uv build                          # Build the distributable wheel
 uv run pytest                     # Run tests
 ```
 
-### Frontend
+### 前端
 
 ```bash
 npm ci                            # Install from package-lock.json (strict)
 npm run build                     # Production build
 ```
 
-> This package standardizes on **npm** (matches the repo-wide convention
-> used by `frontend/` and `scripts/build.sh`). An older Bun lockfile was
-> removed in PR #79. Don't reintroduce one — either add new dependencies
-> via `npm install --save-exact` or open a discussion first.
+> 此套件在**npm** (匹配全域性公約
+> 用於`frontend/`和`scripts/build.sh`)老年人Bun鎖定檔案是
+> 已刪除#79. 不重新引入一個——也新增新的相依關係
+> 透過`npm install --save-exact`或者先開始討論
 
-## Package Layout
+## 套件佈局
 
 ```
 src/genie_space_optimizer/
@@ -36,48 +36,50 @@ src/genie_space_optimizer/
   optimization/         # Benchmark-driven optimization pipeline (6 stages)
   jobs/                 # Databricks Job notebooks/tasks
   ui/                   # React frontend (Vite + npm)
-  genie_optimizer_skills/ # Excluded from type-checking (see pyproject.toml)
 ```
 
-## Shared Modules (imported by the Workbench backend)
+代理技能儲存在專案一級`.claude/skills/`目錄而非
+Python套件。
 
-`common/prompt_registry.py` is the single source of truth for the MLflow
-Prompt Registry probe used by both `/permissions` (read) and preflight
-(write). Two invariants live here:
+## 共享模組(由 Workbench 後端匯入)
 
-1. **Probe–workload parity.** The read probe MUST call the same MLflow
-   SDK symbol the job uses (`mlflow.genai.search_prompts`). Do NOT call
-   `WorkspaceClient.api_client.do("GET", "/api/2.0/mlflow/...")`. When
-   Databricks moves the endpoint, MLflow ships the fix and our probe
-   tracks it automatically.
-2. **Closed-world classifier.** Any `error_code` we haven't explicitly
-   mapped becomes `reason=vendor_bug / actionable_by=platform`. Adding a
-   new code is a one-line entry in `_classify_exception` (or the
-   `_VENDOR_BUG_CODES` / `_SCOPE_CODES` frozensets) + a matching branch
-   in `PermissionAlert.tsx` + a test. See the runbook in the root
-   `AGENTS.md` ("Runbook — new Prompt Registry error code appears in
-   prod").
+`common/prompt_registry.py`是唯一真實來源,MLflow
+Prompt Registry雙方使用的探測器`/permissions` (讀)試跑前
+(寫入)有兩個不變量位於此處:
 
-## Key Differences from Root Package
+1. **探測 - 工作量均等 。**讀取探針MUST呼叫相同的MLflow
+   SDK符號(`mlflow.genai.search_prompts`)執行 。不要呼叫
+   `WorkspaceClient.api_client.do("GET", "/api/2.0/mlflow/...")`時
+   Databricks移動端點,MLflow我們的探測器
+自動追蹤
+2. **封閉世界分類器.**任意`error_code`我們還沒明白
+對映為`reason=vendor_bug / actionable_by=platform`新增一個
+新程式碼是一個單行條目`_classify_exception` (或
+   `_VENDOR_BUG_CODES` / `_SCOPE_CODES`凍結集合)+ 匹配分支
+輸入`PermissionAlert.tsx`+ 測試。 參見根中的執行本
+   `AGENTS.md` ("執行本——新.Prompt Registry錯誤程式碼出現在
+prod).
 
-- Uses **Bun** (not npm) for the frontend
-- Python deps resolved from `https://pypi-proxy.dev.databricks.com/simple/` (internal
-  Databricks PyPI proxy), not raw PyPI — this reduces (but does not eliminate) supply
-  chain risk
-- Dynamic versioning via `uv-dynamic-versioning` (reads from git tags)
-- The `_metadata.py` file is generated at build time and gitignored — it is produced
-  by the bundle's `artifacts.default.build` step and then picked up by sync
+## 根包的關鍵差異
 
-## Dependency Security Policy
+- 用途**Bun** (沒有npm)用於前端
+- Python解析從`https://pypi-proxy.dev.databricks.com/simple/` (內部
+  Databricks PyPI代理伺服器),不是生的PyPI- 這減少了(但不刪除)供應
+連鎖風險
+- 動態版本透過`uv-dynamic-versioning` (從 git 標記讀取)
+- 此`_metadata.py`檔案是在建置時生成的,並且被 gitignored — 它被生成
+由捆綁`artifacts.default.build`步驟,然後同步獲取
 
-All direct dependencies are pinned to exact versions. Lock files must be
-committed. Both root and GSO pyproject files share a hard rule: `mlflow`
-must resolve to the same version across the workspace (today: `3.11.1`).
+## 相依性安全政策
 
-GSO is a uv workspace member; the authoritative lock is the root
-`uv.lock`. There is no separate `packages/genie-space-optimizer/uv.lock`.
+所有直接的相依關係都被修正在準確的版本中。 鎖定檔案必須是
+二、結 論GSOpyproject 檔案共享一個硬規則 :`mlflow`
+整個工作區必須解決同一版本(現今:`3.11.1`).
 
-**To update a Python dependency:**
+GSO是 uv 工作空間成員; 權威鎖定為根
+`uv.lock`。沒有單獨的`packages/genie-space-optimizer/uv.lock`.
+
+**更新Python相依性 :**
 
 ```bash
 # 1. Bump the exact version in packages/genie-space-optimizer/pyproject.toml
@@ -87,7 +89,7 @@ uv lock --upgrade-package <package-name>
 git add packages/genie-space-optimizer/pyproject.toml uv.lock
 ```
 
-**To update an npm dependency:**
+**更新npm相依性 :**
 
 ```bash
 cd packages/genie-space-optimizer
@@ -95,205 +97,205 @@ npm install <package>@<exact-version> --save-exact
 git add package.json package-lock.json
 ```
 
-**`npm ci` must succeed without `--legacy-peer-deps`.** When a peer-dep
-conflict surfaces, fix the manifest by bumping the runtime-pinned
-package to a version inside the peer-dep range — do not reach for the
-escape-hatch flag.
+**`npm ci`必須成功而不`--legacy-peer-deps`.**當對等點時
+衝突表面,透過撞到執行時標定的狀態來修正狀態
+套件到對等點範圍內的版本 —— 不為
+逃生的旗幟。
 
-## Testing
+## 測試
 
 ```bash
 uv run pytest                           # Python unit tests (pyproject.toml)
 npx vitest run                          # UI helper unit tests (vitest.config.ts)
 ```
 
-### Auto-Optimize invariant tests (Bug #1, #2, #3, #4)
+### Auto-Optimize變化性測試(Bug #1, #2, #3, #4)
 
-Four customer-visible contracts are protected by dedicated tests. See the
-root `AGENTS.md` section "Auto-Optimize Invariants" for the full contract.
-Before touching any of these files, run the corresponding tests:
+4份客戶可見合同受到專門測試的保護。
+根號`AGENTS.md`" 節Auto-Optimize變化無常者"全合同.
+在觸及其中任何檔案之前, 進行相應的測試 :
 
-| Contract | Implementation files | Tests |
+合同 執行檔案 測試
 |---|---|---|
-| **Bug #1** — Prompt Registry gate | `common/prompt_registry.py`, `backend/routes/trigger.py`, `jobs/run_preflight.py`, `optimization/preflight.py` | `tests/unit/test_prompt_registry_probe.py` |
-| **Bug #2** — `evaluated_count` denominator | `optimization/evaluation.py` (`ArbiterAdjustedResult`), `optimization/ddl.py`, `optimization/state.py` (`write_iteration`), `backend/routes/runs.py` (`_resolve_eval_counts`) | `tests/unit/test_arbiter_adjusted_accuracy.py`, `tests/unit/test_iteration_api_contract.py`, `tests/unit/test_write_iteration_schema.py` |
-| **Bug #3** — Stable exclusion reason codes | `optimization/evaluation.py` (`EXCLUSION_*` constants + `RowExclusion`), `ui/lib/transparency-api.ts` (`ExclusionReasonCode`), `ui/lib/exclusions.ts` (`humanizeExclusionReason`) | `tests/unit/test_arbiter_adjusted_accuracy.py::test_exclusions_carry_stable_reason_codes`, `src/genie_space_optimizer/ui/lib/exclusions.test.ts` |
-| **Bug #4** — Benchmark leakage firewall | `optimization/leakage.py`, `optimization/afs.py` (P2), `optimization/optimizer.py` (`_DEPRECATED_mine_benchmark_example_sqls_verbatim`, `_resolve_lever5_llm_result`, `_BUG4_COUNTERS`), `optimization/harness.py` (`_apply_proactive_example_sqls`, `_seed_new_sql_snippets`, `_merge_bug4_counters`), `common/genie_client.py` (`publish_benchmarks_to_genie_space`) | `tests/unit/test_leakage_firewall.py` |
+| **Bug #1** — Prompt Registry關卡`common/prompt_registry.py`, `backend/routes/trigger.py`, `jobs/run_preflight.py`, `optimization/preflight.py` | `tests/unit/test_prompt_registry_probe.py` |
+| **Bug #2** — `evaluated_count`頁 次`optimization/evaluation.py` (`ArbiterAdjustedResult`), `optimization/ddl.py`, `optimization/state.py` (`write_iteration`), `backend/routes/runs.py` (`_resolve_eval_counts`) | `tests/unit/test_arbiter_adjusted_accuracy.py`, `tests/unit/test_iteration_api_contract.py`, `tests/unit/test_write_iteration_schema.py` |
+| **Bug #3**——穩定排除理由程式碼 |.`optimization/evaluation.py` (`EXCLUSION_*`常數 +`RowExclusion`), `ui/lib/transparency-api.ts` (`ExclusionReasonCode`), `ui/lib/exclusions.ts` (`humanizeExclusionReason`) | `tests/unit/test_arbiter_adjusted_accuracy.py::test_exclusions_carry_stable_reason_codes`, `src/genie_space_optimizer/ui/lib/exclusions.test.ts` |
+| **Bug #4**基準洩漏防火牆`optimization/leakage.py`, `optimization/afs.py` (P2), `optimization/optimizer.py` (`_DEPRECATED_mine_benchmark_example_sqls_verbatim`, `_resolve_lever5_llm_result`, `_BUG4_COUNTERS`), `optimization/harness.py` (`_apply_proactive_example_sqls`, `_seed_new_sql_snippets`, `_merge_bug4_counters`), `common/genie_client.py` (`publish_benchmarks_to_genie_space`) | `tests/unit/test_leakage_firewall.py` |
 
-#### Bug #4 — benchmark leakage invariants
+#### Bug #4——基準滲漏變數
 
-The optimizer is evaluated on a held-out benchmark corpus. Historically
-two paths copied those benchmarks' `expected_sql` into the space being
-evaluated, contaminating the training signal and inflating reported
-accuracy:
+最佳化器是在一個擱置的基準書上評估的。
+兩條路徑複製了這些基準'`expected_sql`進入空間
+評估、汙染培訓訊號和誇大報告
+準確性 :
 
-1. Primary: `_mine_benchmark_example_sqls` in `optimization/optimizer.py`
-   iterated benchmarks and emitted `add_example_sql` proposals with the
-   verbatim `expected_sql`. **Closed** — function renamed to
-   `_DEPRECATED_mine_benchmark_example_sqls_verbatim` and gated behind
-   `GSO_ALLOW_VERBATIM_MINING=1`. All call sites removed.
-2. Secondary: `_resolve_lever5_llm_result` forced an `add_example_sql`
-   patch using `representative["question"]` / `representative["expected_sql"]`
-   when the LLM returned `text_instruction` for a SQL-pattern root cause.
-   **Closed** — the verbatim-copy branch now just bumps the
-   `secondary_mining_blocked` counter and falls through to the regular
-   text-instruction path.
+1. 小學:`_mine_benchmark_example_sqls`輸入`optimization/optimizer.py`
+延長基準和排放`add_example_sql`提議
+逐字記錄`expected_sql`. **關閉**— 函式更名為
+   `_DEPRECATED_mine_benchmark_example_sqls_verbatim`被關在門後
+   `GSO_ALLOW_VERBATIM_MINING=1`。所有呼叫站點被移除。
+2. 中學:`_resolve_lever5_llm_result`強制`add_example_sql`
+使用補丁`representative["question"]` / `representative["expected_sql"]`
+當LLM返回`text_instruction`(單位:千美元)SQL- 派特根原因。
+   **關閉**- 影印版的分支現在只是碰了一下
+   `secondary_mining_blocked`倒數倒數
+文字指示路徑。
 
-The firewall in `optimization/leakage.py` is the last-mile guard on every
-write path. Before adding a new path that persists inference-visible
-content:
+防火牆在`optimization/leakage.py`是每條路的最後一英里守衛
+寫入路徑。在新增持續可見推論的新路徑之前
+內容 :
 
-1. Decide whether the new patch type should be in `_PATCH_TEXT_FIELDS`
-   (it should if its text fields can plausibly echo benchmark content).
-2. Wire `is_benchmark_leak(proposal, patch_type, corpus)` at the write
-   boundary. On rejection call `_incr_bug4_counter("firewall_rejections")`
-   and suppress the proposal.
-3. Add a parametrized case to `test_firewall_per_patch_type` in
+1. 決定新補丁型別是否在其中`_PATCH_TEXT_FIELDS`
+   (如果其文字欄位能夠對基準內容進行合理的迴響,則應當如此。).
+2. 電線`is_benchmark_leak(proposal, patch_type, corpus)`在寫入時
+邊界。在拒絕呼叫時`_incr_bug4_counter("firewall_rejections")`
+並壓制提案。
+3. 新增一個引數化的大小寫到`test_firewall_per_patch_type`輸入
    `tests/unit/test_leakage_firewall.py`.
 
-The full test suite covers: canonicalized-SQL fingerprint matches,
-n-gram near-verbatim catches, per-patch-type shape dispatch,
-empty-corpus safety, the deprecated-mining runtime error, the closed
-secondary-mining path, and the `publish_benchmarks_to_genie_space` merge
-+ dedup + `[auto-optimize]` tagging + example-sql mirror guard.
+全套測試套裝包括: 寬度 -SQL指紋匹配,
+n克近紫外線漁獲量,每帕克型形狀傳送量,
+空公司安全, 已腐爛的開採執行時間錯誤, 關閉
+二級採礦路徑,以及`publish_benchmarks_to_genie_space`合併
++ 離線+`[auto-optimize]`標記 + 示例- sql 映象守護。
 
-**When adding a new exclusion reason code:**
-1. Add the constant in `optimization/evaluation.py` (Python)
-2. Extend `ExclusionReasonCode` union in `ui/lib/transparency-api.ts` (TS)
-3. Add a `case` in `humanizeExclusionReason` in `ui/lib/exclusions.ts`
-4. Add coverage to `test_arbiter_adjusted_accuracy.py` and `exclusions.test.ts`
-5. The server and UI must ship the new code in the same PR — otherwise old
-   clients render a raw snake_case string (acceptable fallback, not ideal).
+**新增新的排除理由程式碼時:**
+1. 新增常數到`optimization/evaluation.py` (Python)
+2. 擴充套件`ExclusionReasonCode`工會`ui/lib/transparency-api.ts` (TS 翻譯)
+3. 新增一個`case`輸入`humanizeExclusionReason`輸入`ui/lib/exclusions.ts`
+4. 新增覆蓋到`test_arbiter_adjusted_accuracy.py`和`exclusions.test.ts`
+5. 伺服器和UI必須在相同的公關中運送新程式碼,否則將陳舊
+客戶生成原始snake_case字串(可接受倒置,不理想).
 
-**When adding a new iteration-count field:**
-1. Add the column to `optimization/ddl.py` AND `_migrate_add_columns` in `state.py`
-2. Plumb through `write_iteration()`
-3. Extend `_resolve_eval_counts()` in `backend/routes/runs.py`
-4. Mirror on both Pydantic (`backend/models.py`) and TS (`ui/lib/transparency-api.ts`) models
-5. Add a test in `test_write_iteration_schema.py` AND `test_iteration_api_contract.py`
+**新增新的重複計數字段時 :**
+1. 將列新增到`optimization/ddl.py` AND `_migrate_add_columns`輸入`state.py`
+2. 管道透過`write_iteration()`
+3. 擴充套件`_resolve_eval_counts()`輸入`backend/routes/runs.py`
+4. 兩臺Pydantic 上的映象(`backend/models.py`)電話和電話(`ui/lib/transparency-api.ts`)模型
+5. 新增測試到`test_write_iteration_schema.py` AND `test_iteration_api_contract.py`
 
-## IQ Scan Integration (Epic #179)
+## IQ Scan整合(Epic #179)
 
-The Optimizer consumes IQ Scan signals at two phases of a run and persists a
-pair of snapshots for post-hoc delta analysis. Implementation lives in
-`iq_scan/` (pure scoring) and `optimization/scan_snapshots.py` (UC Delta
-persistence). The backend `scanner` service now delegates to
-`iq_scan.scoring.calculate_score` to avoid cross-package coupling.
+樂觀者消費IQ Scan在執行的兩個階段發出訊號
+用於Hoc三角洲分析的一對快照。
+`iq_scan/` (純評分)和`optimization/scan_snapshots.py` (統一Delta
+永續性)後端`scanner`現時服務
+`iq_scan.scoring.calculate_score`避免交叉組合
 
-### Preflight sub-step — `preflight_run_iq_scan`
+### 試跑前分步驟——`preflight_run_iq_scan`
 
-Inserted between `preflight_fetch_config` and `preflight_collect_uc_metadata`
-in `optimization/preflight.py`. Behavior:
+插入於`preflight_fetch_config`和`preflight_collect_uc_metadata`
+輸入`optimization/preflight.py`。行為:
 
-- **Check 1 (data sources exist) hard-blocks** the run with a user-friendly
-  `RuntimeError` before any UC metadata work is done.
-- **Check 10 (10+ benchmark questions) warn-only.** `MIN_VALID_BENCHMARKS = 5`
-  at `optimization/preflight.py` is the authoritative post-validation gate;
-  synthetic benchmark generation still tops up fresh spaces.
-- Writes `phase='preflight'` to `genie_opt_scan_snapshots` BEFORE the
-  hard-block so failed preflights are auditable.
-- Computes `recommended_levers` = union of the CTA-supplied lever list
-  (from the "Fix with Optimization" deep-link) and levers implied by
-  failing/warning checks via `SCAN_CHECK_TO_LEVERS` in
+- **Check 1 (存在資料來源)硬塊**用方便使用者的執行
+  `RuntimeError`在完成任何UC後設資料工作之前。
+- **Check 10 (10+基準問題)僅警告。** `MIN_VALID_BENCHMARKS = 5`
+時間`optimization/preflight.py`是認證後的權威大門;
+合成基準生成仍然充斥著新鮮空間.
+- 寫入`phase='preflight'`改為`genie_opt_scan_snapshots` BEFORE聯合國
+硬塊,所以失敗的試跑前可以審計。
+- 計算`recommended_levers`=聯邦CTA- 供應槓桿清單
+  (從“Fix with Optimation”的深鏈)和由下列因素暗示的槓桿:
+  failing/warning檢查透過`SCAN_CHECK_TO_LEVERS`輸入
   `common/config.py`.
 
-### Strategist signals (four narrow categories)
+### 戰略訊號(4個狹義類別)
 
-The strategist sees a condensed summary — not the full 12-check result — via
-`iq_scan_findings` in `_build_context_data`:
+戰略家看到一個壓縮摘要——而不是完整的12檢查結果——透過
+`iq_scan_findings`輸入`_build_context_data`:
 
-1. `score` / `maturity` — readiness headline
-2. `ceilings` — space-wide warnings (data-source count > 12, entity-matching
-   approaching the 120/space cap, text-instruction length)
-3. `rls_tables` — tables flagged as RLS-governed (entity matching is
-   silently disabled on these, so the strategist should prefer other levers)
-4. `coverage_gaps` — short list of failing check findings
-5. `recommended_levers` — lever IDs implied by failing/warning checks
+1. `score` / `maturity`- 準備頭條
+2. `ceilings`——全空間預警.(資料來源數 > 12,實體比對
+接近目標120/space蓋,文字提示長度)
+3. `rls_tables`- 表標為:RLS-管理著(實體匹配為
+所以戰略家應該更喜歡其他槓桿)
+4. `coverage_gaps`- 檢查結果失敗的簡短清單
+5. `recommended_levers`- 由下列因素暗示的槓桿身份:failing/warning檢查
 
-IQ scan findings are **prompt context, not proposals** — the Bug #4 benchmark
-leakage firewall does not apply.
+IQ掃描結果為**快速上下文,而不是提議**- 此Bug #4基準
+滲漏防火牆不適用。
 
-### Ranking tiebreaker — `rank_clusters`
+### 領帶斷裂器`rank_clusters`
 
-`optimization/optimizer.py::rank_clusters` accepts an optional
-`recommended_levers: set[int] | None`. When two clusters have impact scores
-within `_RANK_TIEBREAK_THRESHOLD = 1.0`, the cluster whose implied lever
-(derived via `_map_to_lever`) overlaps with `recommended_levers` wins.
-Absolute ranking by impact score is preserved outside the threshold.
+`optimization/optimizer.py::rank_clusters`接受可選的
+`recommended_levers: set[int] | None`當兩個叢集有影響分數時
+內部`_RANK_TIEBREAK_THRESHOLD = 1.0`,其隱含槓桿的叢集
+(透過`_map_to_lever`)與`recommended_levers`贏了。
+按撞擊得分排列的絕對排名保留在閾值之外.
 
-### Postflight hook
+### 試跑後鉤
 
-`run_postflight_scan` in `optimization/scan_snapshots.py` fires immediately
-before each terminal status write in `harness.py` (CONVERGED, STALLED,
-MAX_ITERATIONS). Soft-failing: every exception is caught and logged so a
-failed scan never blocks the terminal status write. Writes
-`phase='postflight'` keyed on `(run_id, phase)` so retries are idempotent.
+`run_postflight_scan`輸入`optimization/scan_snapshots.py`立即開火
+在每一個終端狀態寫入之前`harness.py` (CONVERGED, STALLED,
+MAX_ITERATIONS)柔軟的:每個例外都被抓住並記錄下來
+掃描失敗, 絕不阻斷終端狀態寫入 。 寫入
+`phase='postflight'`已鍵入`(run_id, phase)`重試是獨斷專行的
 
-### Feature flags + rollout
+### 特性旗+推出
 
-Two env vars gate the integration:
+兩座城門的融合:
 
-| Flag | Scope | Default |
+|旗 | 範圍 | 預設 |
 |---|---|---|
-| `GSO_ENABLE_IQ_SCAN_PREFLIGHT` | Preflight sub-step + postflight hook | `false` |
-| `GSO_ENABLE_IQ_SCAN_STRATEGIST` | Strategist context block + tiebreaker | `false` |
+| `GSO_ENABLE_IQ_SCAN_PREFLIGHT`+ 試跑前分步驟+試跑後鉤 + 試跑後鉤`false` |
+| `GSO_ENABLE_IQ_SCAN_STRATEGIST`戰略上下文塊 + 斷結器 + QQ`false` |
 
-Both parse the same truthy shape as the rest of the package
-(`{"1","true","yes","on"}`, case-insensitive). Postflight deliberately shares
-the preflight flag — a postflight row without a matching preflight row would
-break the delta view.
+兩者分析出與套件其他部分相同的真實形狀
+(`{"1","true","yes","on"}`,對大小寫不敏感). 試跑後有意分享
+試跑前旗幟——試跑後無相應試跑前旗幟的行將
+打破三角洲風景.
 
-**Four-release rollout sequence:**
+**四發售序列:**
 
-1. **Release N.** All 7 PRs merged. Both flags default `false`. Behavior
-   identical to today. Unit and parity tests verify no regression.
-2. **Release N+1.** `GSO_ENABLE_IQ_SCAN_PREFLIGHT=true` by default after
-   observing scan latency (`PREFLIGHT_IQ_SCAN_COMPLETE` stage timing) for
-   ≥1 week. At this point preflight Check 1 hard-blocks and the snapshot
-   table starts filling with preflight+postflight pairs. Strategist flag
-   stays off — the Strategist LLM still sees the same 13 context blocks as
-   today.
-3. **Release N+2.** `GSO_ENABLE_IQ_SCAN_STRATEGIST=true` by default after
-   A/B comparing strategist lever-selection accuracy with and without the
-   new context block + tiebreaker. The 14th context block (`iq_scan_findings`)
-   becomes part of the strategist prompt and the tiebreaker activates.
-4. **Release N+3.** Remove both flags entirely. `calculate_score` runs
-   unconditionally on every run.
+1. **Release N.**所有7個公關合並,兩面旗都預設`false`行為
+單位和對等測試不會驗證迴歸
+2. **Release N+1.** `GSO_ENABLE_IQ_SCAN_PREFLIGHT=true`預設值
+觀察掃描延遲(`PREFLIGHT_IQ_SCAN_COMPLETE`階段時間)(單位:千美元)
+1周 此時試跑前Check 1硬塊和快照
+表格開始填充試跑前+後試跑對。
+遠離戰略家LLM仍然看到同樣的13個上下文塊
+今時.
+3. **Release N+2.** `GSO_ENABLE_IQ_SCAN_STRATEGIST=true`預設值
+   A/B比較策略性槓桿選擇精度和
+新建上下文塊 + 斷線符 。 第14 個上下文塊(`iq_scan_findings`)
+成為戰略家即時和斷結器啟用的一部分。
+4. **Release N+3.**完全刪除兩面旗幟 。`calculate_score`執行
+無條件在每跑。
 
-### Files owning the contract
+### 擁有合同的檔案
 
-| File | Role |
+QQ 檔案 角色 QQ
 |---|---|
-| `iq_scan/scoring.py` | Pure scoring — shared with backend scanner via delegation |
+| `iq_scan/scoring.py`• 純評分——透過代表團與後端掃描器共享
 | `common/config.py` | `SCAN_CHECK_TO_LEVERS`, `TABLE_SCAN_SNAPSHOTS` |
-| `optimization/scan_snapshots.py` | UC Delta writer + postflight helper |
-| `optimization/preflight.py` | `preflight_run_iq_scan` sub-step |
-| `optimization/optimizer.py` | `_format_iq_scan_findings`, `_build_context_data` hook, `rank_clusters` tiebreaker |
-| `optimization/harness.py` | Plumbs `iq_scan_recommended_levers` + `iq_scan_summary` through `_run_preflight` → `_run_lever_loop`; fires postflight hook |
-| `optimization/applier.py` | `_table_has_rls` / `_column_has_rls` — skips entity matching on RLS-governed tables so the scan's RLS warning matches the applier's actual behavior |
+| `optimization/scan_snapshots.py`*                                   Delta寫入器 + 試跑後幫助器 {}
+| `optimization/preflight.py` | `preflight_run_iq_scan`子步驟
+| `optimization/optimizer.py` | `_format_iq_scan_findings`, `_build_context_data`鉤子`rank_clusters`平手決勝
+| `optimization/harness.py`* * * * 管道`iq_scan_recommended_levers` + `iq_scan_summary`結束`_run_preflight` → `_run_lever_loop`; 試跑後起火鉤QQ
+| `optimization/applier.py` | `_table_has_rls` / `_column_has_rls`——跳過實體匹配RLS- 管理著桌子,所以掃描RLS警告與應用程式的實際行為相匹配 QQ
 
-### Out of scope for this package (tracked by other teams)
+### 本套裝範圍之外(其他小組跟蹤)
 
-- Frontend Fix-Agent UI removal and the "Fix with Optimization" CTA
-  (owned by the frontend team; GSO only exposes the backend contract).
-- Run-detail pre/post IQ delta widget (GSO guarantees two rows per run;
-  the widget itself is a frontend deliverable).
-- Repo-root `docs/` audit (the flat docs are now archived under `docs/archives/`;
-  the former `06-fix-agent.md` was removed when the Fix Agent left the UI).
-- End-to-end validation in `tests/test_e2e_deployed.py`.
+- 前端修補代理UI刪除和“有最佳化效果”CTA
+  (由前端團隊擁有;GSO只曝光後端合同).
+- 執行細節pre/postIQ 三角形部件(GSO保證每跑兩行;
+部件本身是一個前端可交付).
+- 迴轉根`docs/`審計(平面檔案現在存檔於`docs/archives/`;
+一、導 言`06-fix-agent.md`當Fix Agent離開UI).
+- 端到端校驗在`tests/test_e2e_deployed.py`.
 
-### Evaluation hang defense (default ON)
+### 評價掛防(預設 ON)
 
-| Variable | Default | Purpose |
+* 變數 * 預設 * 目的 *
 |---|---|---|
-| `GENIE_SPACE_OPTIMIZER_EVAL_LLM_TIMEOUT_SECONDS` | `600` | Per-request HTTP timeout passed to OpenAI judge calls. |
-| `GENIE_SPACE_OPTIMIZER_EVAL_ADAPTIVE_CONCURRENCY` | `true` | Enables the per-attempt concurrency tier ladder (8 → 3 → 1 scorer workers). |
-| `GENIE_SPACE_OPTIMIZER_EVAL_SCORER_WORKERS_ATTEMPT_{1,2,3}` | `8`, `3`, `1` | Override individual tiers if needed. |
-| `GENIE_SPACE_OPTIMIZER_EVAL_DATA_WORKERS_ATTEMPT_{1,2,3}` | `1`, `1`, `1` | Override per-attempt data workers. |
-| `GENIE_SPACE_OPTIMIZER_EVAL_WATCHDOG_ENABLED` | `true` | Wraps `mlflow.genai.evaluate` in a deadline watchdog. |
-| `GENIE_SPACE_OPTIMIZER_EVAL_WATCHDOG_PER_CALL_BUDGET_SECONDS` | `90` | Per row × scorer budget feeding the deadline computation. |
-| `GENIE_SPACE_OPTIMIZER_EVAL_WATCHDOG_FLOOR_SECONDS` | `600` | Minimum watchdog deadline (10 minutes). |
-| `GENIE_SPACE_OPTIMIZER_EVAL_WATCHDOG_CAP_SECONDS` | `7200` | Maximum watchdog deadline (2 hours). |
-| `GENIE_SPACE_OPTIMIZER_EVAL_DISABLE_LITELLM_RETRIES` | `true` | Sets `LITELLM_NUM_RETRIES=0` during eval to prevent stacking on top of MLflow retries. |
+| `GENIE_SPACE_OPTIMIZER_EVAL_LLM_TIMEOUT_SECONDS` | `600`按請求HTTP超時到OpenAI法官打電話來
+| `GENIE_SPACE_OPTIMIZER_EVAL_ADAPTIVE_CONCURRENCY` | `true`QQ 啟用每端貨幣級階梯(8 = 3 = 1名計分員). |
+| `GENIE_SPACE_OPTIMIZER_EVAL_SCORER_WORKERS_ATTEMPT_{1,2,3}` | `8`, `3`, `1`· 必要時超越個別等級。
+| `GENIE_SPACE_OPTIMIZER_EVAL_DATA_WORKERS_ATTEMPT_{1,2,3}` | `1`, `1`, `1`覆蓋任意資料工人。
+| `GENIE_SPACE_OPTIMIZER_EVAL_WATCHDOG_ENABLED` | `true`環繞`mlflow.genai.evaluate`在最後期限監督。
+| `GENIE_SPACE_OPTIMIZER_EVAL_WATCHDOG_PER_CALL_BUDGET_SECONDS` | `90`每行×記分機預算輸入截止計算.
+| `GENIE_SPACE_OPTIMIZER_EVAL_WATCHDOG_FLOOR_SECONDS` | `600`* 最低監督期限(10分鐘). |
+| `GENIE_SPACE_OPTIMIZER_EVAL_WATCHDOG_CAP_SECONDS` | `7200`最大監督期限(2小時). |
+| `GENIE_SPACE_OPTIMIZER_EVAL_DISABLE_LITELLM_RETRIES` | `true`QQ 設定`LITELLM_NUM_RETRIES=0`在 val 期間防止堆疊到頂部MLflow重試。
 
-All defaults are production-on. Disable individually only when reproducing or debugging a specific issue locally.
+所有預設為 Production- on。 僅在本地複製或除錯特定問題時單獨禁用 。

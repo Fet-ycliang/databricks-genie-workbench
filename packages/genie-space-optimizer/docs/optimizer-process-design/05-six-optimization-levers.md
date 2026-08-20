@@ -1,15 +1,15 @@
-# 05 — The Six Optimization Levers
+# 05 — 六大最佳化列弗
 
-## Purpose
+## 目的
 
-This document explains the six levers the optimizer can pull to improve a Genie Space, plus the always-on **Lever 0 — Proactive Enrichment** that runs in task 3 of the DAG. Each lever has a different *kind* of patch it can produce, a different defect it addresses, and a different risk profile that the safety gates must defend against.
+此文件解釋最佳化器可以拉動的六個槓桿來改進一個Genie Space,加上永遠**Lever 0——主動濃縮.**任務3DAG。每個槓桿都不同*型別*安全門必須防守不同的隱患
 
-> **Mental frame**
-> The levers are not a menu of "AI tricks." They are six surfaces on the Genie Space configuration that, when adjusted with evidence, demonstrably change accuracy.
+> **心理框架**
+> 槓桿不是"AI詭計"的選單 它們是六面體Genie Space配置,在根據證據進行調整時,可以明顯地改變準確性。
 
-The canonical lever names live in `LEVER_NAMES` in [`common/config.py`](../../src/genie_space_optimizer/common/config.py).
+峽谷的槓桿名稱`LEVER_NAMES`輸入[`common/config.py`](../../src/genie_space_optimizer/common/config.py).
 
-## Lever Map At A Glance
+## 亮點地圖
 
 ```mermaid
 flowchart TB
@@ -42,164 +42,164 @@ flowchart TB
     class SPACE center
 ```
 
-The levers naturally cluster into three families:
+槓桿自然會組合成三個家庭:
 
-| Family | Levers | What it does |
+|家屬|列弗爾|它會做什麼|
 |--------|--------|-------------|
-| **Make data understandable** | L1 Tables & Columns, L2 Metric Views | Clarify *what the data means* |
-| **Route questions to the right shape** | L3 TVFs, L4 Joins | Make the *correct query path* obvious |
-| **Teach how to answer** | L5 Instructions, L6 SQL Expressions | Provide *reusable answer patterns* |
+| **使資料易懂** |L1 表格和列, L2 度量檢視|澄清*資料的含義* |
+| **向右方向提問** |L3 TVFs, L4 組合|做一個*正確的查詢路徑*明顯|
+| **教我如何回答問題** |L5指令,L6SQL表示式|提供*可重複使用的答案模式* |
 
-Lever 0 sits outside this taxonomy because it is a **task** (Enrichment) rather than a lever-loop intervention.
+Lever 0坐在這個分類之外,因為它是一個**任務** (濃縮)而不是操縱桿干預
 
-## Lever 0 — Proactive Enrichment (always-on)
+## Lever 0——主動濃縮.(永遠)
 
-**Purpose:** Inline UC metadata that the space doesn't yet know about, so the LLM has the easy wins handed to it before the lever loop starts.
+**目的:**內建空間尚不知道的UC後設資料,所以LLM在拉桿迴圈開始前 將容易贏的球交給它
 
-**Typical patches:**
+**典型補丁 :**
 
-- Add table descriptions sourced from UC table comments.
-- Add column descriptions and type hints sourced from UC column comments.
-- Surface UC tags (PII, sensitive, deprecated) so the space respects them.
+- 新增來自UC表格註釋的表格描述.
+- 新增來自UC列註釋的列描述和型別提示.
+- 表面 UC 標籤(PII,敏感,貶值)因此空間尊重他們。
 
-**Defects it addresses:**
+**它的地址是:**
 
-- "Genie can't pick the right table" because no description distinguishes two similar ones.
-- "Genie omits a relevant column" because the column has no human-readable comment.
-- "Genie uses a deprecated table" because the deprecation tag wasn't surfaced.
+- "Genie無法選擇正確的表格",因為沒有任何描述區分兩個相似的表.
+- "Genie省略一個相關的欄目",因為欄目沒有人類可讀的評論.
+- "Genie使用折損表",因為折損標記沒有浮出水面.
 
-**Risk profile:** Lowest. Enrichment patches are *non-behavioral* — they add context, they don't change semantics. Lever 0 has its own minimal gate set: the source UC field must exist; the patch cannot conflict with an existing instruction.
+**風險簡介:**最低的濃縮補丁*非行為*——它們加入上下文,不會改變語義.Lever 0擁有自己的最小門設定 : 源 UC 欄位必須存在; 補丁不能與已有指令衝突 。
 
-**Where it runs:** DAG task 3 (Enrichment), not the lever loop. See [02 — The Six-Task DAG](02-six-task-dag.md) and [03 — Preflight, Benchmark, Enrichment](03-preflight-benchmark-enrichment.md).
+**它執行的地方:** DAG任務3(濃縮),而不是槓桿迴圈。[02 — 六大任務DAG](02-six-task-dag.md)和[03 — 試跑前、基準、濃縮](03-preflight-benchmark-enrichment.md).
 
-## Lever 1 — Tables & Columns
+## Lever 1表格和列
 
-**Purpose:** Adjust the table allowlist and per-column metadata used by the space, plus any column-level synonyms or aliases.
+**目的:**調整空格所使用的表格允許列表和每列後設資料,加上任何列級的同義詞或別名.
 
-**Typical patches:**
+**典型補丁 :**
 
-- Add a previously-excluded table when an RCA cluster shows questions consistently routing to a less-fitting table.
-- Add a synonym list to a column whose name is technical but whose business term is well-known (`dlvr_st_cd` → "delivery state code").
-- Mark a column as deprecated to steer Genie away from it.
+- 當一個RCA分組顯示問題一致地通向不太合適的表格。
+- 將同義詞列表新增到其名稱為技術但商業名詞的列中(`dlvr_st_cd`——"交付狀態程式碼".).
+- 將一列標為調值以引導Genie遠離它。
 
-**Defects it addresses:**
+**它的地址是:**
 
-- Wrong-table routing.
-- Column-not-found despite the data existing under a different name.
-- Stale columns being preferred over the supported alternatives.
+- 錯誤的表路由。
+- 儘管有不同名稱下的現有資料,但沒有找到列。
+- 較之支援的備選方案,寧可設定欄。
 
-**Risk profile:** Medium. Adding tables expands blast radius; aliases can collide. The relevant gates are blast radius (limit additions per iteration), regression guardrail (a new alias must not break an accepted theme), and structural validation (allowlist must reference real UC objects).
+**風險簡介:**中度,加表可以擴大爆炸半徑;別名可以碰撞。有關的門是爆炸半徑。(限制每次重複的新增),迴歸護欄(新的別名不能打破一個公認的主題),和結構驗證(允許列表必須引用真實的 UC 物件).
 
-**RCA signal it consumes:** Failure rows where the SQL referenced an unrelated table or where an LLM judge flagged "missing column."
+**RCA它消耗的訊號 :**失敗的行SQL引用一個不相關的表格或其中LLM法官標出了"失蹤專欄"
 
-## Lever 2 — Metric Views
+## Lever 2- 計量檢視
 
-**Purpose:** Define or refine **metric views** — reusable, governed business metrics expressed as YAML with measures and dimensions.
+**目的:**定義或完善**度量檢視**——可重複使用,受管理的業務衡量標準,表示為:YAML有措施和層面。
 
-**Typical patches:**
+**典型補丁 :**
 
-- Promote a frequently-asked aggregation ("monthly active customers in the West region") into a metric view, so Genie can answer it consistently.
-- Refine an existing metric view's dimensions to support a new slicing question.
-- Mark a metric view as the canonical answer for a question family, so Genie doesn't reinvent the SQL each time.
+- 促進經常要求的彙總("西部地區每月活躍顧客")進入一個測量檢視,所以Genie可以始終如一地回答
+- 完善現有度量視角的維度,以支援一個新的切片問題.
+- 標出一個公尺的視角 做一個問題家庭的空洞答案Genie{\fn黑體\fs22\bord1\shad0\3aHBE\4aH00\fscx67\fscy66\2cHFFFFFF\3cH808080}不會重新創造SQL每次都是這樣
 
-**Defects it addresses:**
+**它的地址是:**
 
-- Inconsistent answers to the same business question because the SQL changes between calls.
-- Slow or expensive ad-hoc SQL where a metric view would be cheap and exact.
-- Drift between BI dashboards and Genie answers because they don't share a metric.
+- 同一商業問題的答案不一致,因為SQL呼叫之間的變化。
+- 緩慢或昂貴的臨時cSQL其中的衡量觀點是便宜和準確的。
+- 在BI儀表板和Genie答案是因為他們沒有共同的尺度。
 
-**Risk profile:** Medium. Metric view changes are governed objects; structural gates must validate the YAML before apply. Regression guardrails are critical because a metric view is consumed by many questions.
+**風險簡介:**中度。 度量檢視變化是被規範的物件; 結構門必須驗證YAML後退式護欄至關重要,因為許多問題都佔用了衡量的視野。
 
-**Why it's powerful:** Metric views are the *highest-leverage* lever for question families with stable definitions — they let one patch fix dozens of failure rows simultaneously.
+**為什麼它的力量:**量子檢視是*最高貸款*有穩定定義的提問家庭的槓桿——它們讓一個補丁同時修補幾十個故障行.
 
-## Lever 3 — Table-Valued Functions
+## Lever 3- 表算函式
 
-**Purpose:** Register or refine **TVFs** that encapsulate parameterized SQL patterns (e.g., a `sales_by_region(start_date, end_date, region)` function).
+**目的:**登記或完善**電視機**封裝引數SQL模式(例如,a`sales_by_region(start_date, end_date, region)`函式).
 
-**Typical patches:**
+**典型補丁 :**
 
-- Add a TVF that captures a recurring parameterized query pattern surfaced by the RCA cluster.
-- Add or rename TVF parameters so Genie can match them to natural-language slot fillers.
-- Document the TVF inside the space so Genie's routing prefers it for the right question shapes.
+- 新增一個TVF來捕捉由RCA組合。
+- 新增或重新命名TVF引數Genie可以把它們與自然語言的空檔填充者匹配.
+- 文件TVF在空間裡Genie其路由偏好為正確的問題形狀.
 
-**Defects it addresses:**
+**它的地址是:**
 
-- "Genie regenerates the same complex SQL every time, sometimes incorrectly."
-- Missing parameter binding when the natural language clearly contained the slot.
-- Inconsistent date-range or region-filter semantics across answers.
+- "Genie重生同樣的複合體SQL每次,有時是不正確的。"
+- 當自然語言明確包含槽時,缺少引數繫結.
+- 前後不一致的日期-距離或區域-過濾語義跨越答案.
 
-**Risk profile:** Medium-high. TVFs are real database objects; structural gates check definitions, and applyability gates check that the function is callable in the warehouse before declaring a patch live.
+**風險簡介:**中高. TVF是真實的資料庫物件;結構門檢查定義,可應用性門檢查功能在宣佈補丁直播前在倉庫中呼叫.
 
-## Lever 4 — Join Specifications
+## Lever 4- 加入規格
 
-**Purpose:** Add, refine, or correct **join specifications** between tables in the space.
+**目的:**新增、精煉或正確**加入規格**在空格中的表格之間。
 
-**Typical patches:**
+**典型補丁 :**
 
-- Add a join spec when RCA shows Genie inferring a wrong join key.
-- Mark a join as preferred between two tables that share multiple keys (e.g., prefer `customer_id` over `email_hash`).
-- Add a directional hint when the join is asymmetric (left-only vs many-to-many).
+- 何時新增加入字串RCA顯示Genie推斷出錯誤的結合鍵。
+- 在兩個共享多個關鍵的表格中標為首選項(例如,偏好`customer_id`結束`email_hash`).
+- 當加盟不對稱時新增方向提示(僅左對多).
 
-**Defects it addresses:**
+**它的地址是:**
 
-- Wrong join key picked by the LLM.
-- Cartesian explosion in answers because the join was inferred incorrectly.
-- Inconsistent counts across questions because the join semantics drifted.
+- 錯誤的連線關鍵被選中LLM.
+- 答案中的笛卡爾爆炸是因為加盟被錯誤地推斷.
+- 前後不一地計算問題,因為結合語義漂移.
 
-**Risk profile:** High. Joins change result semantics. Gates here must include strong regression guardrails — a join change that helps revenue questions can silently break churn questions.
+**風險簡介:**高。 加入變化的結果語義。 蓋茨這裡必須包括強大的迴歸護欄 — — 幫助收入問題的加入變化可以無聲地解答問題。
 
-## Lever 5 — Genie Space Instructions
+## Lever 5 — Genie Space說明
 
-**Purpose:** Edit the natural-language instructions block — the GSL near-term schema (`instructions.text_instructions[0].content`) — that Genie reads as a system prompt for the space.
+**目的:**編輯自然語言指令塊——GSL短期計劃(`instructions.text_instructions[0].content`)此...Genie讀作空間的系統提示。
 
-**Typical patches:**
+**典型補丁 :**
 
-- Add a section explaining a domain term ("a 'churned' customer means inactive for ≥ 30 days").
-- Add a routing rule ("for revenue questions, always start from `metric_view.revenue_v1`").
-- Add a guardrail ("never join `users` to `events` on email; use `user_id`").
-- Remove or rewrite a section that's contradicted by a new metric view.
+- 新增一節解釋域名("一個'curned'客戶的意思是 30天不活動").
+- 新增路徑規則("對於收入問題,總是從`metric_view.revenue_v1`").
+- 新增護欄("從來沒有加入`users`改為`events`電子郵件; 使用`user_id`").
+- 刪除或重寫一個與新引數檢視相矛盾的段落.
 
-**Defects it addresses:**
+**它的地址是:**
 
-- Domain terminology being misinterpreted.
-- Genie picking a non-canonical SQL path despite a better one existing.
-- Instructions that are stale, redundant, or self-contradictory.
+- 域名詞被誤解.
+- Genie選擇一個非詞性SQL儘管已有更好的路徑。
+- 訓導既乏味,又多餘,或自相矛盾.
 
-**Risk profile:** Medium-high. Instructions are global — a single edit can affect every question. Teaching-safety gates check for contradictions with existing sections; structural gates validate against the GSL near-term schema; regression guardrails check accepted themes don't break.
+**風險簡介:**中高。 指令是全球性的, 一個單一的編輯可以影響每個問題。 教學- 安全門檢查與現有段落的矛盾; 結構門驗證與GSL近期計劃; 迴歸護欄檢查接受的主題不會斷裂.
 
-**Special note:** Lever 5 must respect the GSL near-term schema documented in `docs/archives/gsl-instruction-schema.md` (in the workbench app). The fix agent and create agent share this contract.
+**特別說明:** Lever 5必須尊重GSL記錄的近期計劃`docs/archives/gsl-instruction-schema.md` (在工作臺應用程式中)修正代理和建立代理共享此合同。
 
-## Lever 6 — SQL Expressions
+## Lever 6 — SQL表示式
 
-**Purpose:** Curate the **SQL example library** that Genie uses as in-context references when generating queries.
+**目的:**關閉**SQL示例庫**此Genie用於生成查詢時作為內文字引用。
 
-**Typical patches:**
+**典型補丁 :**
 
-- Add a worked SQL example for a question family the RCA cluster keeps failing on.
-- Replace a stale SQL example with one that uses the new metric view or TVF.
-- Remove a misleading example that consistently shows up in wrong-pathway failures.
+- 新增一個工作SQL例如,對於提問家庭來說,RCA叢集繼續失敗 。
+- 替換 staleSQL使用新引數檢視的示例,或者TVF.
+- 刪除一個始終出現在錯誤路徑失敗中的誤導性例子。
 
-**Defects it addresses:**
+**它的地址是:**
 
-- Genie regenerating SQL from scratch when a known good pattern exists.
-- Wrong style or wrong window function pattern getting copied across answers.
-- Examples that disagree with the current schema.
+- Genie重新生成SQL當已知的好模式存在時,從頭開始。
+- 錯誤的樣式或錯誤的視窗函式模式會被複制到不同的答案中 。
+- 與當前方案不同的例子。
 
-**Risk profile:** Medium. Examples are influential because LLMs are highly sensitive to in-context exemplars. Structural gates validate SQL syntax and table references; teaching-safety gates check examples don't contradict instructions; regression guardrails confirm prior accepted themes still pass.
+**風險簡介:**中等。 例項具有影響力, 因為 LLMS 對內文例項高度敏感。 結構門驗證SQL語法和表格引用; 教學-安全門檢查例項不會與指令相矛盾; 迴歸守護符確認先前接受的主題仍然透過.
 
-## Lever-To-Defect Cheat Sheet
+## 切換到瑕疵
 
-| If the RCA evidence shows... | Try this lever | Why |
+|如果RCA證據顯示...|試試這個槓桿|為什麼|
 |------------------------------|----------------|------|
-| "Genie used the wrong table" | L1 Tables & Columns | Adjust allowlist or aliases |
-| "Same business metric, different SQL each time" | L2 Metric Views | Centralize the definition |
-| "Same parameterized pattern, fragile SQL" | L3 TVFs | Encapsulate the pattern |
-| "Wrong join key chosen" | L4 Joins | Make the right key explicit |
-| "Domain term misunderstood" or "wrong routing" | L5 Instructions | Teach the space the rule |
-| "Genie reinvents SQL when a good pattern exists" | L6 SQL Expressions | Add the canonical example |
-| "Column has no description; Genie can't tell what it means" | L0 Enrichment | Inline UC metadata |
+| "Genie使用錯誤的表格"|L1 表格和列|調整許可列表或別名|
+|"同樣的商業標準,不同的SQL每次都這樣|L2 度量檢視|集中定義|
+|"同樣的引數化模式,脆弱的SQL" |L3 電視機|封裝圖案|
+|"錯誤加入選中的關鍵"|L4 組合|明確正確的關鍵|
+|"域名誤解"或"錯誤路線"|L5 指令|教給空間規則|
+| "Genie革新SQL當一個好的圖案存在時"|L6級SQL表示式|新增詞條示例|
+|"上校沒有描述;Genie看不出來是什麼意思"|L0 濃縮|內建 UC 後設資料|
 
-## How A Lever Choice Becomes A Patch
+## 自由選擇如何成為補丁
 
 ```mermaid
 flowchart LR
@@ -211,40 +211,40 @@ flowchart LR
     APPLY --> CFG[Updated space_config.json]
 ```
 
-Each lever's proposals flow through `generate_proposals_from_strategy` (in `optimization/optimizer.py`) and the proposal stage in [`optimization/stages/proposals.py`](../../src/genie_space_optimizer/optimization/stages/proposals.py). Each proposal carries the patch operations *and* the rationale (which RCA rows it claims to fix), so the gates can verify causal grounding.
+每個槓桿的建議流經`generate_proposals_from_strategy` (輸入`optimization/optimizer.py`)和提議階段[`optimization/stages/proposals.py`](../../src/genie_space_optimizer/optimization/stages/proposals.py)。每個提案都帶有補丁操作*和*理由說明(哪個RCA它聲稱修補的行),因此大門可以驗證因果擱淺。
 
-## Risk-To-Gate Mapping
+## 風險到目標對映
 
-| Lever | Highest-risk failure mode | Gate that catches it |
+|愛|高風險故障模式|抓住它的門|
 |-------|--------------------------|---------------------|
-| L0 Enrichment | Wrong UC comment propagated as truth | Source verification + structural gate |
-| L1 Tables & Columns | Aliasing collision | Structural gate + regression guardrail |
-| L2 Metric Views | Metric definition disagrees with prior accepted theme | Regression guardrail |
-| L3 TVFs | Function not callable in target warehouse | Applyability gate |
-| L4 Joins | Cartesian explosion or wrong-key drift | Regression guardrail (cross-question impact) |
-| L5 Instructions | Self-contradiction or stale rule | Teaching-safety gate |
-| L6 SQL Expressions | Example contradicts an instruction | Teaching-safety gate + structural validation |
+|L0 濃縮|錯誤的UC 註釋作為真理傳播|原始碼驗證+結構門|
+|L1 表格和列|異地碰撞|結構門+迴歸護欄|
+|L2 度量檢視|計量定義與先前接受的主題不一致|後退護欄|
+|L3 電視機|在目標倉庫中無法呼叫函式|可應用性門|
+|L4 組合|笛卡爾爆炸或錯鍵漂移|後退護欄(跨問題影響) |
+|L5 指令|自相矛盾或陳舊規則|教學安全門|
+|L6級SQL表示式|示例與指令相矛盾|教學-安全門+結構驗證|
 
-Gate logic is centralized in [`optimization/control_plane.py`](../../src/genie_space_optimizer/optimization/control_plane.py) and stage-specific gates under [`optimization/stages/`](../../src/genie_space_optimizer/optimization/stages/).
+門邏輯集中在[`optimization/control_plane.py`](../../src/genie_space_optimizer/optimization/control_plane.py)和舞臺特有大門[`optimization/stages/`](../../src/genie_space_optimizer/optimization/stages/).
 
-## Choosing The Lever Set For A Run
+## 選擇執行的 Lever 設定
 
-A GSO run can be configured to enable a subset of levers (the `lever_set` parameter on the Job). Common configurations:
+GSO執行可以配置以啟用一組槓桿(聯合國`lever_set`任務上的引數)。通用配置:
 
-- **Diagnostic run:** Enrichment + L1 + L5 only — low-risk hygiene + instructions.
-- **Standard run:** All six levers (default).
-- **Aggressive metric refactor:** Enrichment + L2 + L6 — focus on metric views and example library.
-- **Read-only safety check:** Enrichment only, no lever loop iterations.
+- **診斷執行 :**濃縮+L1+L5只——低風險衛生+說明書.
+- **標準執行 :**六把槓桿(預設).
+- **具有侵略性的引數:**濃縮+L2+L6——注重度量衡檢視和例項庫.
+- **僅讀安全檢查 :**只有濃縮,沒有槓桿迴圈迭代。
 
-The lever set is recorded in MLflow tags and referenced in the operator transcript so the run's intent is auditable.
+槓桿裝置記錄在MLflow標記和在操作員記錄中引用,所以執行的意圖是可審計的。
 
-## Common Misreadings (Avoid)
+## 常見誤讀(避免)
 
-- **"More levers = more improvement."** Not necessarily. Each enabled lever expands the strategist's hypothesis space, which can dilute attention. Choose the lever set based on the RCA evidence the customer's space tends to produce.
-- **"Lever 5 is the magic one."** Instructions are powerful but high-blast-radius. Treat L2 (metric views) and L6 (SQL examples) as the *cumulative* levers — they fix many questions per patch and are safer than instruction edits.
-- **"L0 is mandatory and complete."** L0 is always-on, but it only addresses metadata that *exists* in UC. If UC comments are missing or wrong, L0 has nothing to harvest, and other levers must do the work.
+- **"更多槓桿=更多改進".**不一定。每個啟用的槓桿都會擴充套件策略家的假說空間,從而可以稀釋注意力。根據RCA客戶的空間往往會產生證據。
+- **"Lever 5"就是此魔法"**指令很有力,但高射線。(度量檢視)和 L6 資料(SQL例項)作為*累計數*槓桿——它們每個補丁都會解決許多問題,並且比指令編輯安全.
+- **"L0是強制性的和完整的".**L0 總是在操作,但它只處理後設資料*已存在*如果UC的評論缺失或錯誤,L0沒有收穫,其他槓桿必須完成這項工作.
 
-## Next Steps
+## 下一步
 
-- Read [04 — Lever Loop and the RCA Process Spine](04-lever-loop-rca-process-spine.md) for how a chosen lever becomes an applied patch.
-- Read [06 — Finalize, Repeatability, Deploy](06-finalize-repeatability-deploy.md) to see how lever-driven changes are proven and shipped.
+- 讀取[04 — Lever Loop and theRCA程序spine](04-lever-loop-rca-process-spine.md)用於選擇的槓桿如何成為應用補丁。
+- 讀取[06——完成,可重複,部署.](06-finalize-repeatability-deploy.md)以檢視槓桿驅動的變化是如何被證明和運出。

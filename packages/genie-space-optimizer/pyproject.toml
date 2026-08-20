@@ -42,7 +42,6 @@ testpaths = ["tests"]
 [tool.ty.src]
 include = ["src/**"]
 exclude = [
-    "genie_space_optimizer/genie_optimizer_skills/**",
     ".venv/**",
 ]
 
@@ -76,7 +75,7 @@ source = "uv-dynamic-versioning"
 
 [[tool.uv.index]]
 name = "databricks-proxy"
-url = "https://pypi-proxy.dev.databricks.com/simple/"
+url = "https://nexus01p.fareastone.com.tw:8081/repository/pypi-proxy/simple/"
 default = true
 
 [tool.uv-dynamic-versioning]
