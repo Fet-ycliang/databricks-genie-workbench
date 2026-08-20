@@ -1,47 +1,47 @@
 ---
 sidebar_position: 1
-description: "What Genie Workbench is, who it's for, key concepts, and the five-capability workflow."
+description: "Genie Workbench 的用途、目標對象、重要概念與五項能力工作流程。"
 ---
 
-# Introduction
+# 簡介
 
-## What is Genie Workbench?
+## Genie Workbench 是什麼？
 
-Genie Workbench is a developer tool for Databricks Genie Agents — the natural-language-to-SQL interface for business users. It addresses the gap between creating a Genie Agent and having one that reliably produces correct SQL: most agents start with incomplete metadata, missing instructions, and no benchmarks, leading to poor user experiences.
+Genie Workbench 是 Databricks Genie Agent 的開發工具，提供商務使用者自然語言轉 SQL 的介面。它解決了「建立 Genie Agent」與「可靠產生正確 SQL」之間的落差：大多數 Agent 起步時中繼資料不完整、缺少指示且沒有基準測試，因而導致不佳的使用體驗。
 
-Genie Workbench provides five capabilities that form a continuous improvement loop:
+Genie Workbench 提供五項能力，形成持續改善循環：
 
-1. **Create** — An AI agent that walks you from business requirements through data discovery, inspection, and plan generation to a fully configured Genie Agent.
-2. **Score** — A rule-based IQ Scanner that evaluates agent quality across 12 checks and assigns a maturity tier.
-3. **Fix** — An AI agent that reads scan findings and generates targeted JSON patches to fix configuration gaps.
-4. **Optimize** — A benchmark-driven pipeline (Auto-Optimize / GSO) that measures real accuracy, diagnoses failures, and iteratively improves the agent configuration.
-5. **Track** — Persistent history of every scan, optimization run, and configuration change, stored in Lakebase.
+1. **建立** — AI Agent 會從商務需求出發，經過資料探索、檢查與計畫產生，建立完整設定的 Genie Agent。
+2. **評分** — 以規則為基礎的 IQ Scanner，透過 12 項檢查評估 Agent 品質並指派成熟度層級。
+3. **修正** — AI Agent 讀取掃描結果，產生目標明確的 JSON 修補程式，以修正設定缺口。
+4. **最佳化** — 以基準測試驅動的管線（Auto-Optimize / GSO），量測實際準確度、診斷失敗原因，並反覆改善 Agent 設定。
+5. **追蹤** — 將每次掃描、最佳化執行與設定變更的歷史持久化儲存在 Lakebase。
 
-## Target Audience
+## 目標讀者
 
-- **Genie Agent developers** building and maintaining agents for their organizations
-- **Data platform teams** managing quality across multiple Genie Agents
-- **Workspace administrators** deploying and operating the Workbench app
+- **Genie Agent 開發人員** — 為組織建立與維護 Agent
+- **資料平台團隊** — 管理多個 Genie Agent 的品質
+- **工作區管理員** — 部署與操作 Workbench 應用程式
 
-## Key Concepts
+## 重要概念
 
-| Term | Definition |
+| 術語 | 定義 |
 |------|-----------|
-| **Genie Agent** | A Databricks resource (formerly "Genie Space") that lets business users ask data questions in natural language. Configured with tables, instructions, example SQL, and benchmarks. |
-| **`serialized_space`** | The JSON configuration of a Genie Agent, accessed via the Genie Conversation API. Contains `data_sources`, `instructions`, `config`, and `benchmarks` sections. |
-| **IQ Score** | A 0–12 score based on 12 binary checks. Each check evaluates one aspect of agent configuration quality. |
-| **Maturity Tier** | One of three labels derived from the IQ Score: **Not Ready**, **Ready to Optimize**, or **Trusted**. |
-| **Finding** | A specific configuration gap identified by the IQ Scanner (e.g., "No join specifications for multi-table agent"), paired with a recommended next step. |
-| **Benchmark** | A question-answer pair used to measure Genie accuracy. The expected SQL is compared against Genie's generated SQL by specialized judges. |
-| **Lever** | An optimization strategy category in Auto-Optimize. Five lever types: tables/columns, metric views, TVFs, join specs, and instructions/example SQL. |
-| **Patch** | A targeted change to the `serialized_space` configuration, represented as a `field_path` + `new_value` pair. |
-| **OBO (On-Behalf-Of)** | Authentication model where the app acts on behalf of the signed-in user. See [Authentication & Permissions](/docs/platform/authentication). |
-| **SP (Service Principal)** | The app's own identity, used for background jobs and API fallback. See [Authentication & Permissions](/docs/platform/authentication). |
-| **GSO (Genie Space Optimizer)** | The Auto-Optimize engine package that runs the benchmark-driven optimization pipeline. |
+| **Genie Agent** | Databricks 資源（舊稱「Genie Space」），讓商務使用者以自然語言提出資料問題。以資料表、指示、範例 SQL 與基準測試進行設定。 |
+| **`serialized_space`** | Genie Agent 的 JSON 設定，透過 Genie Conversation API 存取。包含 `data_sources`、`instructions`、`config` 與 `benchmarks` 區段。 |
+| **IQ Score** | 根據 12 項二元檢查產生的 0–12 分數；每項檢查評估 Agent 設定品質的一個面向。 |
+| **Maturity Tier** | 由 IQ Score 推導的三種標籤之一：**Not Ready**、**Ready to Optimize** 或 **Trusted**。 |
+| **Finding** | IQ Scanner 識別出的特定設定缺口（例如「多資料表 Agent 沒有 join 規格」），並附上建議的下一步。 |
+| **Benchmark** | 用來量測 Genie 準確度的問答配對。專用評判器會比較預期 SQL 與 Genie 產生的 SQL。 |
+| **Lever** | Auto-Optimize 中的最佳化策略類別。五種 lever 類型：資料表／欄位、metric view、TVF、join 規格，以及指示／範例 SQL。 |
+| **Patch** | 對 `serialized_space` 設定的目標變更，以 `field_path` + `new_value` 配對表示。 |
+| **OBO (On-Behalf-Of)** | 應用程式代表已登入使用者執行操作的驗證模型。請參閱[驗證與權限](/docs/platform/authentication)。 |
+| **SP (Service Principal)** | 應用程式自身的身分，用於背景工作與 API fallback。請參閱[驗證與權限](/docs/platform/authentication)。 |
+| **GSO (Genie Space Optimizer)** | 執行基準測試驅動最佳化管線的 Auto-Optimize 引擎套件。 |
 
-## Feature Workflow
+## 功能工作流程
 
-The features form a lifecycle that can be entered at any point and repeated as the Genie Agent evolves:
+這些功能構成一個生命週期，可在任一點開始，並隨 Genie Agent 演進而重複：
 
 ```mermaid
 flowchart LR
@@ -51,14 +51,14 @@ flowchart LR
     Track -. "re-scan · continuous improvement" .-> Score
 ```
 
-- **Create Agent** builds a new agent from scratch (or updates an existing one).
-- **IQ Scanner** evaluates the agent and produces findings with recommended next steps.
-- **Auto-Optimize** runs a deeper benchmark-driven pipeline for accuracy improvement.
-- **Track** persists all results to Lakebase so you can see progress over time.
-- The cycle repeats: after optimization, re-scan to see the updated score.
+- **Create Agent** 從頭建立新 Agent（或更新現有 Agent）。
+- **IQ Scanner** 評估 Agent，產生結果與建議的下一步。
+- **Auto-Optimize** 執行更深入、由基準測試驅動的管線，以提升準確度。
+- **追蹤** 將所有結果持久化至 Lakebase，讓你查看一段時間內的進展。
+- 循環會重複：最佳化後重新掃描，以查看更新後的分數。
 
-## Next Steps
+## 下一步
 
-- [Architecture Overview](/docs/getting-started/architecture-overview) — understand how the app is built
-- [Authentication & Permissions](/docs/platform/authentication) — understand the security model
-- [Deployment Guide](/docs/getting-started/deployment-guide) — deploy the app to your workspace
+- [架構概觀](/docs/getting-started/architecture-overview) — 了解應用程式的建置方式
+- [驗證與權限](/docs/platform/authentication) — 了解安全性模型
+- [部署指南](/docs/getting-started/deployment-guide) — 將應用程式部署至你的工作區

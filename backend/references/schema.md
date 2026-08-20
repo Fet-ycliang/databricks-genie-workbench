@@ -1,9 +1,9 @@
-# serialized_space JSON Schema (version 2)
+# serialized_space JSON Schema（版本 2）
 
-Reference for `generate_config` and `update_config` tools. The tools handle all mechanical formatting
-(IDs, sorting, SQL splitting). This documents the **output** structure they produce.
+`generate_config` 與 `update_config` 工具的參考資料。這些工具會處理所有機械式格式化
+（ID、排序、SQL 分割）。本文件說明它們產生的**輸出**結構。
 
-## Complete Example
+## 完整範例
 
 ```json
 {
@@ -171,62 +171,62 @@ Reference for `generate_config` and `update_config` tools. The tools handle all 
 }
 ```
 
-## Validation Rules
+## 驗證規則
 
-### IDs
-- All IDs: exactly **32 lowercase hex characters** (UUID without hyphens)
-- Generate with `secrets.token_hex(16)`
-- **Question IDs**: All IDs in `config.sample_questions` and `benchmarks.questions` must be unique across both collections
-- **Instruction IDs**: All IDs across `text_instructions`, `example_question_sqls`, `sql_functions`, `join_specs`, and all `sql_snippets` types must be unique
-- **Column configs**: The combination of `(table_identifier, column_name)` must be unique within the space
+### ID
+- 所有 ID：恰好為 **32 個小寫十六進位字元**（不含連字號的 UUID）
+- 使用 `secrets.token_hex(16)` 產生
+- **問題 ID**：`config.sample_questions` 與 `benchmarks.questions` 中的所有 ID，在兩個集合之間都必須唯一
+- **指示 ID**：`text_instructions`、`example_question_sqls`、`sql_functions`、`join_specs` 及所有 `sql_snippets` 類型中的 ID 都必須唯一
+- **資料行設定**：`(table_identifier, column_name)` 的組合在空間內必須唯一
 
-### Sorting (API rejects unsorted arrays)
-| Collection | Sort key |
+### 排序（API 會拒絕未排序的陣列）
+| 集合 | 排序鍵 |
 |---|---|
-| `data_sources.tables` | `identifier` alphabetically |
-| `data_sources.tables[].column_configs` | `column_name` alphabetically |
-| `data_sources.metric_views` | `identifier` alphabetically |
-| `data_sources.metric_views[].column_configs` | `column_name` alphabetically |
-| `config.sample_questions` | `id` alphabetically |
-| `instructions.text_instructions` | `id` alphabetically |
-| `instructions.example_question_sqls` | `id` alphabetically |
-| `instructions.example_question_sqls[].parameters` | `name` alphabetically |
-| `instructions.sql_functions` | `(id, identifier)` tuple |
-| `instructions.join_specs` | `id` alphabetically |
-| `instructions.sql_snippets.filters` | `id` alphabetically |
-| `instructions.sql_snippets.expressions` | `id` alphabetically |
-| `instructions.sql_snippets.measures` | `id` alphabetically |
-| `benchmarks.questions` | `id` alphabetically |
+| `data_sources.tables` | `identifier` 按字母順序 |
+| `data_sources.tables[].column_configs` | `column_name` 按字母順序 |
+| `data_sources.metric_views` | `identifier` 按字母順序 |
+| `data_sources.metric_views[].column_configs` | `column_name` 按字母順序 |
+| `config.sample_questions` | `id` 按字母順序 |
+| `instructions.text_instructions` | `id` 按字母順序 |
+| `instructions.example_question_sqls` | `id` 按字母順序 |
+| `instructions.example_question_sqls[].parameters` | `name` 按字母順序 |
+| `instructions.sql_functions` | `(id, identifier)` 元組 |
+| `instructions.join_specs` | `id` 按字母順序 |
+| `instructions.sql_snippets.filters` | `id` 按字母順序 |
+| `instructions.sql_snippets.expressions` | `id` 按字母順序 |
+| `instructions.sql_snippets.measures` | `id` 按字母順序 |
+| `benchmarks.questions` | `id` 按字母順序 |
 
-### SQL formatting
-- `sql` fields: string arrays, each clause on a separate element with `\n` suffix
-- `sql_snippets` require table-qualified column references: `table_alias.column_name`
-- Filters must NOT include `WHERE` keyword — only the boolean condition
-- `join_specs.sql`: exactly **TWO elements** — (1) backtick-quoted condition `` `alias`.`col` = `alias`.`col` `` (2) `--rt=FROM_RELATIONSHIP_TYPE_...--` relationship annotation. **Without the `--rt=` annotation the API rejects the request** with a protobuf parsing error.
-- `join_specs` required fields: `id`, `left` (object: `identifier` + `alias`), `right` (object: `identifier` + `alias`), `sql` (2 elements). Optional: `comment`, `instruction`. **Omitting `left` or `right` causes a protobuf parsing error.**
+### SQL 格式
+- `sql` 欄位：字串陣列，每個子句各自位於一個元素，並以 `\n` 結尾
+- `sql_snippets` 需要資料表限定的資料行參照：`table_alias.column_name`
+- 篩選器絕不得包含 `WHERE` 關鍵字——只能包含布林條件
+- `join_specs.sql`：恰好 **兩個元素**——(1) 以反引號括住的條件 `` `alias`.`col` = `alias`.`col` ``；(2) `--rt=FROM_RELATIONSHIP_TYPE_...--` 關聯註解。**沒有 `--rt=` 註解時，API 會以 protobuf 剖析錯誤拒絕要求**。
+- `join_specs` 必要欄位：`id`、`left`（物件：`identifier` + `alias`）、`right`（物件：`identifier` + `alias`）、`sql`（2 個元素）。選用欄位：`comment`、`instruction`。**省略 `left` 或 `right` 會造成 protobuf 剖析錯誤。**
 
-### Size limits
-- `version`: Required. Must be `2`.
-- `text_instructions`: Max **1** entry per space. Each content element **must end with `\n`** (the API concatenates without separators — omitting `\n` jams text together). For section vocabulary and format rules (PURPOSE / DISAMBIGUATION / DATA QUALITY NOTES / CONSTRAINTS / summary-behavior), see `docs/archives/gsl-instruction-schema.md`.
-- Max **100** total instructions (each example SQL + each function + 1 for text block).
-- Table identifiers: three-level namespace `catalog.schema.table`.
-- Individual strings: max 25,000 characters.
-- Array items: max 10,000 per array.
-- Benchmark answers: exactly 1 answer per question, format must be `"SQL"`.
+### 大小限制
+- `version`：必要。必須為 `2`。
+- `text_instructions`：每個空間最多 **1** 個項目。每個 content 元素**必須以 `\n` 結尾**（API 會在沒有分隔符的情況下串接；省略 `\n` 會使文字連在一起）。關於區段詞彙與格式規則（PURPOSE / DISAMBIGUATION / DATA QUALITY NOTES / CONSTRAINTS / summary-behavior），請參閱 `docs/archives/gsl-instruction-schema.md`。
+- 總指示最多 **100** 個（每個範例 SQL、每個函式，以及文字區塊各 1 個）。
+- 資料表識別碼：三層命名空間 `catalog.schema.table`。
+- 個別字串：最多 25,000 個字元。
+- 陣列項目：每個陣列最多 10,000 個。
+- 基準測試答案：每個問題恰好 1 個答案，格式必須為 `"SQL"`。
 
-### Prompt matching (column_configs)
-- `enable_format_assistance`: Shows representative values to help Genie understand data formats
-- `enable_entity_matching`: Matches user terms to actual column values (e.g., "NY" → "New York")
-- `get_example_values`: Fetches sample values from the column for context
-- `build_value_dictionary`: Builds a dictionary of distinct values for precise matching
-- `enable_format_assistance` and `enable_entity_matching` are **OFF by default** in the API, but `generate_config` turns them **ON by default** for non-excluded columns
-- `enable_entity_matching` requires `enable_format_assistance` to also be true
-- Set all to `false` when `exclude: true`
+### 提示比對（column_configs）
+- `enable_format_assistance`：顯示代表性值，協助 Genie 了解資料格式
+- `enable_entity_matching`：將使用者用語與實際資料行值比對（例如「NY」→「New York」）
+- `get_example_values`：擷取資料行的範例值作為內容
+- `build_value_dictionary`：建立不同值的字典，以進行精確比對
+- `enable_format_assistance` 與 `enable_entity_matching` 在 API 中預設為 **OFF**，但 `generate_config` 預設會對未排除的資料行將其設為 **ON**
+- `enable_entity_matching` 要求 `enable_format_assistance` 也必須為 true
+- 當 `exclude: true` 時，全部設為 `false`
 
-## Tool Usage Guide
+## 工具使用指南
 
-### Initial creation: `generate_config`
-The LLM provides content; the tool handles formatting (IDs, sorting, SQL splitting).
+### 初始建立：`generate_config`
+LLM 提供內容；工具負責格式化（ID、排序、SQL 分割）。
 ```
 generate_config(
   tables=[{"identifier": "cat.sch.tbl", "description": "...", "column_configs": [...]}],
@@ -237,8 +237,8 @@ generate_config(
 )
 ```
 
-### Post-creation changes: `update_config`
-Patches the existing config in-place — no rebuild, no new IDs, instant.
+### 建立後變更：`update_config`
+直接修補現有設定——不需重新建置、不產生新 ID，立即完成。
 ```
 update_config(actions=[
   {"action": "enable_prompt_matching"},
@@ -246,4 +246,4 @@ update_config(actions=[
   {"action": "add_example_sql", "question": "...", "sql": "SELECT ..."},
 ])
 ```
-Then call `update_space(space_id=...)` to push the changes.
+接著呼叫 `update_space(space_id=...)` 推送變更。

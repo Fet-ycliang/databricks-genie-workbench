@@ -1,59 +1,42 @@
 ---
 sidebar_position: 3
-description: "Shared section vocabulary and format rules for text_instructions content."
+description: "text_instructions 內容共用的區段詞彙與格式規則。"
 ---
 
-# GSL Instruction Schema
+# GSL 指示 Schema
 
-## Why a schema
+## 為何需要 schema
 
-Two agents write `text_instructions`:
+兩個 Agent 會寫入 `text_instructions`：
 
-- **Create Agent** — generates the initial block when a user builds a
-  new Genie Agent.
-- **Optimizer (GSO)** — rewrites the block as part of
-  benchmark-driven optimization.
+- **Create Agent** — 使用者建立新 Genie Agent 時產生初始區塊。
+- **Optimizer（GSO）** — 作為基準測試驅動最佳化的一部分重寫區塊。
 
-Historically each used a different authoring convention, so a Create
-Agent output with `## Terminology` headers could be stripped by an
-optimizer that expected `PURPOSE:` ALL-CAPS headers. This doc is the
-shared vocabulary the Create Agent targets so the output is
-coherent end-to-end. The optimizer migrates to this schema in
-Workbench 0.1 (#91, #173).
+歷來兩者使用不同的撰寫慣例，因此含有 `## Terminology` 標題的 Create Agent 輸出，可能被預期使用 `PURPOSE:` 全大寫標題的最佳化器移除。本文件是 Create Agent 採用的共用詞彙，讓輸出從頭到尾一致。最佳化器會在 Workbench 0.1（#91、#173）遷移至此 schema。
 
-## Section vocabulary
+## 區段詞彙
 
-Five canonical sections. Present them in this order; **omit empty
-sections** — do not leave an empty header.
+五個標準區段。請依此順序呈現；**省略空白區段**——不要留下空標題。
 
-| # | Header | What goes here |
+| # | 標題 | 內容 |
 |---|---|---|
-| 1 | `## PURPOSE` | One or two bullets stating the Genie Agent's scope and audience. |
-| 2 | `## DISAMBIGUATION` | Clarification-question triggers: "When the user asks about X without specifying Y, ask them to clarify Y." Also, term-resolution rules: "'Q1' means calendar Q1 unless the user says 'fiscal Q1'." |
-| 3 | `## DATA QUALITY NOTES` | Caveats about the data the model needs to know: NULL handling, known bad rows, column semantics that aren't in the column description. |
-| 4 | `## CONSTRAINTS` | Hard guardrails: what never to show (PII columns, secrets), what not to do (cross-join, ignore a required filter). |
-| 5 | `## Instructions you must follow when providing summaries` | Summary-customization behavior: rounding rules, mandatory caveats, date-range statements. This header is Databricks's verbatim blessed string — do not paraphrase it. |
+| 1 | `## PURPOSE` | 說明 Genie Agent 範圍與目標讀者的一或兩個項目。 |
+| 2 | `## DISAMBIGUATION` | 澄清問題觸發條件：「使用者詢問 X 但未指定 Y 時，請要求其澄清 Y。」以及術語解析規則：「除非使用者說『fiscal Q1』，否則『Q1』表示 calendar Q1。」 |
+| 3 | `## DATA QUALITY NOTES` | 模型需要知道的資料注意事項：NULL 處理、已知錯誤資料列，以及欄位描述未涵蓋的欄位語意。 |
+| 4 | `## CONSTRAINTS` | 硬性護欄：絕不可顯示的內容（PII 欄位、秘密）、不可執行的操作（cross-join、忽略必要 filter）。 |
+| 5 | `## Instructions you must follow when providing summaries` | 摘要自訂行為：四捨五入規則、必要注意事項與日期範圍陳述。此標題是 Databricks 核准的原文字串——不要改寫。 |
 
-## Format rules
+## 格式規則
 
-- **Markdown `## Header`** for each section.
-- **ALL-CAPS (`## PURPOSE`) or title/sentence case (`## Purpose`) is acceptable.**
-  Prompts and future validators treat them interchangeably. The summary-behavior
-  section stays in sentence case because Databricks docs call that exact string out.
-- **Dash bullets** (`- …`) for each rule. Keep one idea per bullet.
-- **Blank line between sections.**
-- **No SQL inside bullets.** SQL goes in `sql_snippets` (reusable
-  expressions and measures) or `example_question_sqls` (full query
-  patterns). This is the scanner's rule — see `_SQL_IN_TEXT_RE` in
-  `backend/services/scanner.py`.
-- **Keep total content ≤ 2,000 characters** — the IQ Scanner's soft
-  threshold in check #4 (text-instructions length). Longer blocks push
-  out higher-value SQL context in the Genie prompt window.
-- **Each bullet should reference a concrete asset** (table, column,
-  user phrase) or be a specific behavioral rule. Vague guidance ("be
-  helpful", "follow best practices") is an anti-pattern per Databricks.
+- 每個區段使用 **Markdown `## Header`**。
+- **全大寫（`## PURPOSE`）或標題／句首大小寫（`## Purpose`）皆可接受。** Prompt 與未來的驗證器會將兩者視為相同。由於 Databricks 文件明確指定該字串，摘要行為區段維持句首大小寫。
+- 每項規則使用**短橫線項目**（`- …`）。每個項目只保留一個想法。
+- 區段之間保留**空白行**。
+- **項目中不可放 SQL。** SQL 應放在 `sql_snippets`（可重複使用的運算式與 measure）或 `example_question_sqls`（完整查詢模式）中。這是掃描器規則——請參閱 `backend/services/scanner.py` 的 `_SQL_IN_TEXT_RE`。
+- **總內容維持 ≤ 2,000 個字元**——這是 IQ Scanner 檢查 #4（文字指示長度）的軟性門檻。較長的區塊會在 Genie prompt 視窗中擠出價值較高的 SQL 情境。
+- **每個項目都應參照具體資產**（資料表、欄位、使用者用語）或成為明確的行為規則。Databricks 認為模糊指引（「提供協助」、「遵循最佳作法」）是不良模式。
 
-## Verbatim example
+## 原文範例
 
 ```markdown
 ## PURPOSE
@@ -77,47 +60,35 @@ sections** — do not leave an empty header.
 - Always state the date range used in the summary.
 ```
 
-## What does NOT go in `text_instructions`
+## 哪些內容不放入 `text_instructions`
 
-Per https://docs.databricks.com/aws/en/genie/best-practices,
-`text_instructions` is a last resort. The following content belongs in
-other config layers:
+根據 https://docs.databricks.com/aws/en/genie/best-practices，`text_instructions` 是最後手段。下列內容應放在其他設定層：
 
-| Content | Target config layer |
+| 內容 | 目標設定層 |
 |---|---|
-| Metric / filter / expression definitions (e.g. `revenue = SUM(orders.order_amount)`) | `instructions.sql_snippets` (expressions / measures / filters) |
-| Full example queries and multi-step query patterns | `instructions.example_question_sqls` |
-| Join conditions | `instructions.join_specs` |
-| Table / column documentation | table `description` / `column_configs[].description` / `synonyms` |
+| Metric／filter／運算式定義（例如 `revenue = SUM(orders.order_amount)`） | `instructions.sql_snippets`（expressions／measures／filters） |
+| 完整範例查詢與多步驟查詢模式 | `instructions.example_question_sqls` |
+| Join 條件 | `instructions.join_specs` |
+| 資料表／欄位文件 | table `description`／`column_configs[].description`／`synonyms` |
 
-Keep `text_instructions` focused on natural-language guidance that
-Genie cannot infer from the structured config.
+讓 `text_instructions` 專注於 Genie 無法從結構化設定推斷的自然語言指引。
 
-## Agent-specific behavior
+## Agent 專屬行為
 
 ### Create Agent
 
-Emits the section vocabulary above when generating a new Genie Agent. Each
-section is one or more bullets. Output shape stays
-`content: list[str]` during this near-term pass; migration to the
-canonical single-item `[full_text]` shape is tracked in #177
-(Workbench 0.1).
+產生新 Genie Agent 時會輸出上述區段詞彙。每個區段包含一或多個項目。在近期階段，輸出形狀維持 `content: list[str]`；遷移至標準單一項目 `[full_text]` 形狀的工作追蹤於 #177（Workbench 0.1）。
 
-### Optimizer (GSO) — NOT YET MIGRATED
+### Optimizer（GSO）——尚未遷移
 
-GSO currently emits a **wider section vocabulary in ALL-CAPS plain
-text** (see
-`packages/genie-space-optimizer/src/genie_space_optimizer/common/config.py`
-`INSTRUCTION_SECTION_ORDER` / `INSTRUCTION_FORMAT_RULES`).
+GSO 目前會輸出**較寬的全大寫純文字區段詞彙**（請參閱 `packages/genie-space-optimizer/src/genie_space_optimizer/common/config.py` 的 `INSTRUCTION_SECTION_ORDER`／`INSTRUCTION_FORMAT_RULES`）。
 
-Full GSO alignment (Markdown format, narrower vocabulary, content
-routing to `sql_snippets` / `join_specs` / `example_question_sqls`,
-shared Python module) is tracked in epic #173.
+完整 GSO 對齊（Markdown 格式、較窄的詞彙，以及將內容路由至 `sql_snippets`／`join_specs`／`example_question_sqls` 的共用 Python 模組）追蹤於 epic #173。
 
-## References
+## 參考
 
-- Databricks best practices: https://docs.databricks.com/aws/en/genie/best-practices
-- Genie Space serialized schema: https://docs.databricks.com/aws/en/genie/conversation-api#understanding-the-serialized_space-field
-- Near-term epic: #87 (this doc + #89 Create Agent)
-- Full unification epic: #173 (Workbench 0.1)
-- IQ Scanner check this schema supports: `backend/services/scanner.py` check #4 (text-instructions length + SQL-in-text)
+- Databricks 最佳作法：https://docs.databricks.com/aws/en/genie/best-practices
+- Genie Space serialized schema：https://docs.databricks.com/aws/en/genie/conversation-api#understanding-the-serialized_space-field
+- 近期 epic：#87（本文件 + #89 Create Agent）
+- 完整統一 epic：#173（Workbench 0.1）
+- IQ Scanner 支援此 schema 的檢查：`backend/services/scanner.py` 檢查 #4（文字指示長度 + SQL-in-text）

@@ -1,25 +1,25 @@
 ---
-name: Feature Request
-about: Suggest a new feature or improvement for Genie Workbench
+name: 功能要求
+about: 建議 Genie Workbench 的新功能或改進
 labels: enhancement
 ---
 
-## Roadmap Check
+## Roadmap 檢查
 
-- [ ] I've checked the [Genie Workbench Roadmap](https://github.com/orgs/databricks-solutions/projects/10/views/3) and this feature is not already tracked there.
+- [ ] 我已檢查 [Genie Workbench Roadmap](https://github.com/orgs/databricks-solutions/projects/10/views/3)，此功能尚未在其中追蹤。
 
-## Problem / Motivation
+## 問題／動機
 
-A clear description of the problem you're trying to solve or the need this addresses.
+清楚描述您想解決的問題，或此功能要滿足的需求。
 
-## Proposed Solution
+## 建議的解決方案
 
-Describe what you'd like to happen.
+描述您希望發生的情況。
 
-## Alternatives Considered
+## 已考慮的替代方案
 
-Any alternative solutions or workarounds you've thought about.
+請列出您考慮過的替代解決方案或因應方式。
 
-## Additional Context
+## 其他內容
 
-Add any other context, screenshots, or examples here.
+請在此新增其他相關內容、螢幕擷取畫面或範例。

@@ -1,62 +1,62 @@
-# Optimizer Iteration Ledger — Behavioral Hardening Cycles
+# 最佳化迭代程式設計器 — 行為硬化週期
 
-> **Status:** Append-only ledger for the post-merge **behavioral** phase of `fix/gso-lossless-contract-replay-gate` and successor branches. Sibling to [`2026-05-02-phase-a-burndown-log.md`](./2026-05-02-phase-a-burndown-log.md): Phase A burned down structural ledger violations on a fixed corpus; this ledger burns down **optimizer behavior gaps** across a growing real-Genie corpus. The structural roadmap [`2026-05-01-burn-down-to-merge-roadmap.md`](./2026-05-01-burn-down-to-merge-roadmap.md) closed Phases 0 → H. This ledger picks up from there.
+> **狀態 :**合併後僅附加分類賬**行為**階段`fix/gso-lossless-contract-replay-gate`和繼承分支機構的兄弟姐妹[`2026-05-02-phase-a-burndown-log.md`](./2026-05-02-phase-a-burndown-log.md): Phase A燒燬修正資產中的結構分類賬;該分類賬燒燬**最佳化行為漏洞**穿過一個越來越真實的...Genie結構路線圖[`2026-05-01-burn-down-to-merge-roadmap.md`](./2026-05-01-burn-down-to-merge-roadmap.md)關閉階段0 – H。 這個分類賬從那裡接收。
 
-## Goal
+## 目標
 
-Make "are we still making the optimizer better?" a question answerable from this ledger alone, not from intuition. Each cycle:
+讓“我們還能讓最佳化者更好嗎?” 單從這個分類賬中回答問題,而不是直覺。每個週期:
 
-1. Names the inspiration run(s) and the corpus those runs sit in.
-2. Lists the cross-run postmortem **clusters** (patterns that recur).
-3. States one or more **AG hypotheses** — typed fix proposals with explicit RCA citation.
-4. Names the **feature flag(s)** the change ships behind.
-5. Records the **gate** outcome (byte-stable replay + corpus delta + skill accountability).
-6. Appends one row to the [Ledger summary table](#ledger-summary-table-append-only).
+1. 命名啟發執行(編號)和那些奔跑的人坐在一起。
+2. 列出交叉執行的死後**分組** (重現模式).
+3. 一個或多個國家**AG 假設**——打字修正建議,明確RCA引經.
+4. 名稱**特性旗(編號)**改變的船在後面。
+5. 正式記錄**門**結果(位元組穩定重播+實體三角洲+技能問責).
+6. 將一行新增到[編目總表](#ledger-summary-table-append-only).
 
-The shape mirrors the optimizer's own `RCA Evidence → Cluster → Action Group → Proposal → Gate → Applied Patch → Eval Result → Learning` architecture so a meta-cycle reads like a lever-loop iteration. This is intentional: the same discipline that produced trustworthy structural phases produces trustworthy behavioral cycles.
+形狀映象最佳化者自己的`RCA Evidence → Cluster → Action Group → Proposal → Gate → Applied Patch → Eval Result → Learning`架構中,元迴圈的讀法就像一個槓桿-loop迭代。這是有意的:產生可信賴的結構階段的同一學科會產生可信賴的行為週期。
 
-## Operating principles
+## 業務原則
 
-These ride on top of the Architecture / RCA-Grounded Decision Invariant / Observability Contract from `2026-05-01-burn-down-to-merge-roadmap.md`. They specialize that contract for behavioral iteration after Phase H landed.
+這些騎在建築頂部RCA- 變更決定/可觀察性合同`2026-05-01-burn-down-to-merge-roadmap.md`。他們專門進行行為迭代的合同Phase H著陸了
 
-1. **Multi-run corpus.** Cycle 1 starts with one inspiration run by necessity (it establishes the ledger). Every subsequent cycle must run on **≥2** spaces / runs before claiming a forward delta. One-run "wins" stay in the postmortem section; they do not move the corpus baseline.
+1. **多執行體.**第1階段從一個必要的靈感開始(它建立了分類賬)。隨後的每個週期都必須繼續進行**≥2**空格 / 執行前要求向前三角洲。 單執行的“ 贏” 保留在驗屍區; 它們不會移動命案基線 。
 
-2. **One cluster ⇒ one AG hypothesis ⇒ one cycle.** A cluster is a postmortem-finding pattern that recurs across runs. The AG hypothesis is the typed fix proposal that addresses that cluster with explicit RCA citation. A cycle MAY ship multiple AGs targeting **the same cluster** when the fix decomposes naturally (e.g., Cycle 1's six AGs across four clusters). A cycle MAY NOT stack independent clusters into one cycle — that confounds attribution and the ledger row becomes uninterpretable.
+2. **一個AG假設 一個週期**一個叢集是一個反覆重複的驗屍模式。 AG假說是一個打入的修正建議,明確針對該叢集。RCA引文:週期MAY瞄準多個AG的船舶**同一組**當修正物自然地分解的時候,(例如,第1迴圈的6個AG分4組)週期MAY NOT將獨立的叢集堆成一個週期——這個週期混淆了歸屬,分類賬行變得無法解釋.
 
-3. **Feature flags are the ablation discipline.** Every behavioral change ships behind a default-off env-var flag. Replay byte-stability holds with all flags **off** at every commit. Corpus delta is measured with the cycle's flags **on** at the closeout. If a cycle ships ≥2 flags, each flag must have an isolated unit/integration test that exercises only that flag.
+3. **特色旗幟是禁忌紀律.**每個行為改變的船都位於預設關閉的Env-var旗後。**關**用迴圈的旗幟測量 Corpus 三角洲**開啟**如果輪船2旗,每一旗必須有一個孤立的unit/integration測試只練習那面旗幟。
 
-4. **Gates per cycle.** A cycle exits with status `SHIPPED` iff:
-   - **Byte-stable replay** — `tests/replay/test_lever_loop_replay.py::test_run_replay_airline_real_v1_within_burndown_budget` stays at `BURNDOWN_BUDGET = 0` with all flags off, on every per-task commit.
-   - **Corpus delta** — at minimum, the inspiration run's targeted hard-failure resolves on a fresh real-Genie pilot with flags on; **no other corpus run regresses**. From Cycle 2 onward, "corpus" means ≥2 spaces.
-   - **Skill accountability** — the `gso-postmortem` / `gso-lever-loop-run-analysis` skill must surface every typed marker the cycle relies on. If a finding required raw-stdout grepping, that's a skill bug; the corresponding skill-improvement plan ships **before** the optimizer cycle closes out.
+4. **門每迴圈。**有狀態的週期退出`SHIPPED`ưμ㼯A
+   - **位元組穩定重播** — `tests/replay/test_lever_loop_replay.py::test_run_replay_airline_real_v1_within_burndown_budget`留在原點`BURNDOWN_BUDGET = 0`所有旗子都關了,每一次任務都要履行
+   - **公司三角洲**至少,靈感執行的目標 硬失敗解決了新的真實...Genie懸掛旗幟的試跑;**沒有其他實體發生倒退**。從第2迴圈開始,“公司”表示 \\ 2 空格。
+   - **技能問責制**- 此`gso-postmortem` / `gso-lever-loop-run-analysis`技能必須表面顯示週期所相依的每個打入的標記。如果需要原始標記,那就是技能錯誤;相應的技能改進計劃船**在此之前**最佳化週期結束。
 
-5. **Stop-iteration signals.** Pause before opening a new cycle if any of these are true:
-   - Postmortems begin recommending a fix already tried and rejected in a prior cycle.
-   - Recommendations cross a "depth threshold" (e.g., "rewrite the strategist") that belongs in a fresh roadmap section, not a behavioral cycle.
-   - `BURNDOWN_BUDGET` regression on a flags-off run.
-   - Corpus delta is flat or mixed across ≥3 consecutive cycles — the corpus has saturated and a new corpus run on a fresh space is required.
+5. **停止發射訊號。**在開啟新迴圈前暫停, 如果其中任何迴圈屬實 :
+   - 死後開始建議一個在前一個週期中已經嘗試並被拒絕的修正裝置.
+   - 建議跨越“深度門檻”(例如,"重寫戰略家")屬於新的路線圖,而不是行為迴圈。
+   - `BURNDOWN_BUDGET`升旗失敗了
+   - Corpus delta是扁平的或混合的,跨越連續的3個週期——該體積已經飽和,需要一個新的體積在新的空間執行。
 
-6. **Ledger entries are append-only.** A cycle row is never edited after `SHIPPED` / `REVERTED`. Mistakes are corrected by a follow-up cycle that names the prior cycle's row and explains the correction.
+6. **編目條目僅為附件 。**週期行之後從未編輯`SHIPPED` / `REVERTED`。錯誤透過後續週期加以糾正,該週期將上一個週期的行命名並解釋更正。
 
-## Cycle template
+## 迴圈模板
 
-Each cycle creates one section under `## Cycles` using this exact shape (literal copy-paste boilerplate at [`## Appendix — Cycle template (boilerplate)`](#appendix--cycle-template-boilerplate)).
+每個週期在`## Cycles`使用此精確形狀(複製版鍋爐板[`## Appendix — Cycle template (boilerplate)`](#appendix--cycle-template-boilerplate)).
 
-### Section 1: Corpus runs
+### 第1節:公司執行
 
-| `opt_run_id` | Genie Space | Domain | Baseline % | Final % | Target QID(s) | Hard-fail QIDs at termination | Postmortem path |
+| `opt_run_id` | Genie Space |域名|基線%|最終百分比|目標QID(編號) |終止時難倒QID|死後路徑|
 |---|---|---|---|---|---|---|---|
 
-### Section 2: Postmortem clustering — findings that recur
+### 第2節:屍檢分組——重複的調查結果
 
-| Cluster ID | Pattern | Run(s) it appears in | Stage / `decision_type` | Failure bucket | Skill that surfaced it |
+|叢集標識|圖案|執行(編號)它出現在|階段/`decision_type` |失敗的桶|技術,它浮出水面|
 |---|---|---|---|---|---|
 
-Cluster IDs use the form `C-<cycle>-<letter>` so a finding can be cited unambiguously (e.g., `C-1-A`, `C-2-B`).
+叢集標識使用窗體`C-<cycle>-<letter>`因此可以毫不含糊地引用一個結論(例如,`C-1-A`, `C-2-B`).
 
-### Section 3: AG hypothesis(es)
+### 第3節:AG假設(對)
 
-For each AG, one fenced block:
+每個AG,一個柵欄區塊:
 
 ```text
 AG-<cycle>-<letter>: <name>
@@ -69,28 +69,28 @@ AG-<cycle>-<letter>: <name>
   Plan ref: <link to the implementation plan doc + task letter>
 ```
 
-### Section 4: Feature flags introduced this cycle
+### 第4節:本週期採用的特色旗幟
 
-| Flag | Default | Touches | Isolated test |
+|旗幟|預設|觸控|孤立試驗|
 |---|---|---|---|
 
-### Section 5: Gate results
+### 第5節:大門結果
 
-| Gate | Status | Evidence |
+|門|狀態|證據|
 |---|---|---|
 
-Required rows:
-- Byte-stable replay (flags off)
-- Corpus delta (flags on)
-- Skill accountability — one row per typed marker / skill-update plan the cycle depends on.
+所需行數 :
+- 位元組穩定重播(取消旗幟)
+- 公司三角洲(懸掛旗幟)
+- 技能問責制——週期所相依的每打字標記/技能更新計劃一行。
 
-### Section 6: Decision
+### 第6節:決定
 
-`SHIPPED` (flags flipped on, ledger row finalized) / `HOLD` (code landed but flags stay off pending more corpus) / `REVERTED` (cycle aborted; flag scaffolding stays for Cycle N+1).
+`SHIPPED` (旗幟翻轉, 分類賬行已定稿) / `HOLD` (密碼落地了,但旗子在等待更多炸彈) / `REVERTED` (週期中止; N+1 週期的旗幟腳手架保留).
 
-### Section 7: Seeds for next cycle
+### 第7節:下一個週期的種子
 
-Open postmortem clusters that did NOT get a fix this cycle, with their projected next AG. Format:
+死後開啟的星系群NOT獲得此週期的修正, 並帶有其預計的下一個 AG 。 格式 :
 
 ```text
 C-<cycle>-<letter> (seed): <pattern>
@@ -99,46 +99,46 @@ C-<cycle>-<letter> (seed): <pattern>
   Blocking on: <"≥2 corpus runs" / "skill update X" / "depth threshold review">
 ```
 
-## Ledger summary table (append-only)
+## 編目總表(僅限附件)
 
-| Cycle | Date | Inspiration run(s) | Cluster(s) | AG hypothesis(es) | Flag(s) | Plan | Corpus before | Corpus after | Status | Notes |
+|週期|日期|啟發執行(編號) |分組(編號) |AG 假設(對) |旗幟(編號) |計劃|之前的皮膚|之後的塊形|狀態||
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 2026-05-05 | `0ade1a99-9406-4a68-a3bc-8c77be78edcb` | C-1-A, C-1-B, C-1-C, C-1-D | AG-1-A → AG-1-F | `GSO_TARGET_AWARE_ACCEPTANCE`, `GSO_NO_CAUSAL_APPLYABLE_HALT`, `GSO_BUCKET_DRIVEN_AG_SELECTION`, `GSO_RCA_AWARE_PATCH_CAP`, `GSO_LEVER_AWARE_BLAST_RADIUS` | [`2026-05-05-optimizer-control-plane-plan.md`](./2026-05-05-optimizer-control-plane-plan.md) | airline 87.5% baseline → 91.7% final | airline 87.5% → 100.0% on retry attempt `993610879088298` (Cycle 2 corpus) | SHIPPED | Cycle-1 flags carried forward into Cycle 2. Corpus delta confirmed by retry attempt of `2afb0be2`. **2026-05-04 audit (run `833969815458299`):** AG-1-F's `materialize_diagnostic_ag` does not emit a `diagnostic_ag` trunk journey event when the T3 (Cycle 5) RCA-regen path is taken; gs_021 misclassifies as `terminal_unactionable`. Closed by [Cycle 6 F-7](./2026-05-04-cycle-6-shipped-code-defect-sweep-plan.md). |
-| 2 | 2026-05-04 | `2afb0be2-88b6-4832-99aa-c7e78fbc90f7` (initial attempt `1002162264479628`); confirmed on retry attempt `993610879088298` | C-2-A, C-2-B, C-2-C, C-2-D | AG-2-A → AG-2-D | `GSO_INTRA_AG_PROPOSAL_DEDUP`, `GSO_SHARED_CAUSE_BLAST_RADIUS`, `GSO_DOA_SELECTED_PROPOSAL_SIGNATURE`, `GSO_QUESTION_SHAPE_LEVER_PREFERENCE` | [`2026-05-04-cycle-2-optimizer-improvement-plan.md`](./2026-05-04-cycle-2-optimizer-improvement-plan.md) | airline 87.5% (initial attempt: 0 accepted, 5 iters) | airline 87.5% → 95.8% (iter 1) → 100.0% (iter 2), `thresholds_met=true`, 2 of 5 iterations used, 0 rollbacks (retry attempt `993610879088298`) | SHIPPED | Corpus delta of +12.5pp on a single space; cycle-discipline rule of ≥2 corpus runs is **partially satisfied** — second corpus run on a different space is the open follow-up. P2 (Cycle 3) corrects DOA dedup non-injectivity that surfaced in this run's iter-1 inventory. **2026-05-04 audit (run `833969815458299`):** all four mechanisms verified shipped and effective; no Cycle 6 work required. |
-| 3 | 2026-05-04 | `2423b960-16e8-41d4-a0cb-74c563378e05` | C-3-A, C-3-B, C-3-C, C-3-D, C-3-E | P1, P2, P3, P4, P6 | `GSO_REGRESSION_DEBT_INVARIANT`, `GSO_LEVER_QUALIFIED_PATCH_IDS`, `GSO_FORCE_STRUCTURAL_SYNTHESIS_ON_LEVER5_DROP` (P4 + P6 are observability-only, no flag) | [`2026-05-04-evidence-bundle-attempt-aware-plan.md`](./2026-05-04-evidence-bundle-attempt-aware-plan.md), [`2026-05-04-regression-debt-accounting-completeness-plan.md`](./2026-05-04-regression-debt-accounting-completeness-plan.md), [`2026-05-04-patch-identity-normalization-plan.md`](./2026-05-04-patch-identity-normalization-plan.md), [`2026-05-04-typed-proposal-failure-outcomes-plan.md`](./2026-05-04-typed-proposal-failure-outcomes-plan.md), [`2026-05-04-question-shape-structural-synthesis-plan.md`](./2026-05-04-question-shape-structural-synthesis-plan.md) | 7Now 89.5% → 89.5% (5 iters, 0 accepted) | P6 + P1 + P2 SHIPPED (commits `7db2d0f`–`c9ef938`). P3 + P4 still PLANNED. | PARTIALLY SHIPPED | P6, P1, P2 land 2026-05-04 evening. P4 is observability that makes P3 measurable; P3 is the structural-synthesis change. The latest `2afb0be2` retry succeeded **without** P3, so P3 is now a robustness lever for harder corpora rather than a correctness gate for airline. **2026-05-04 audit (run `833969815458299`):** P2 normalization is incomplete — `proposal_generated` decision records still emit bare `proposal_id` (e.g. three different P001 patches across L1/L5/L6 in iter 1), causing N1 lane-key collisions. Closed by [Cycle 6 F-4](./2026-05-04-cycle-6-shipped-code-defect-sweep-plan.md). |
-| 4 | 2026-05-04 | `2afb0be2-88b6-4832-99aa-c7e78fbc90f7` retry attempt `993610879088298` (post-success contract gaps) | C-4-A (journey violations on successful AGs), C-4-B (terminal-success transcript staleness) | AG-4-A (journey contract for accepted-AG transitions), AG-4-B (terminal-success transcript override) | (no behavioral flags — both are observability/contract fixes) | [`2026-05-04-journey-validation-successful-ag-plan.md`](./2026-05-04-journey-validation-successful-ag-plan.md), [`2026-05-04-terminal-success-transcript-override-plan.md`](./2026-05-04-terminal-success-transcript-override-plan.md) | airline retry: 12 journey violations iter 1, 8 iter 2; iter 2 transcript still names `gs_009` as `rca_ungrounded` after `AG2` fixed it | N1 commits `688ef11` + `9b4ebb8`; N2 commits `cbe13a7` + `6349441`; 5 + 4 new unit tests + 1 cross-projection regression test pass; replay byte-stable; airline fixture live regen + skill replay against `2afb0be2` evidence deferred to operator | SHIPPED-PENDING-CORPUS | Both findings sit on the success path: the optimizer reached 100% but the postmortem-quality output was still noisy. Each plan shipped independently; both are observability-only (no behavioral flag). Live airline fixture regen + skill verification against `2afb0be2` flips status to SHIPPED. **2026-05-04 audit (run `833969815458299`):** N1 producer-side dedup for consecutive `soft_signal` trunk events did NOT land — 13 of 18 journey violations are duplicate soft-signal trunks. N2's `_derive_terminal_success` predicate trivially returns `{}` because no `QID_RESOLUTION.RESOLVED` records are emitted at post-patch eval. Closed by [Cycle 6 F-5 + F-3](./2026-05-04-cycle-6-shipped-code-defect-sweep-plan.md). |
-| 5 | 2026-05-04 | `2423b960-16e8-41d4-a0cb-74c563378e05` attempt `587549760880226` (MERGE_GATE_GAP), confirmed by attempt `833969815458299` (READY_TO_MERGE with contract gaps) | C-5-A (no-op iteration budget consumption), C-5-B (causal-drop strategist feedback), C-5-C (diagnostic-AG RCA regeneration), C-5-D (acceptance reason granularity), C-5-E (soft-cluster drift recovery), C-5-F (Repair-Run widget context preservation) | T1 → T6 (process-spine hardening) | `GSO_PRODUCTIVE_ITERATION_BUDGET`, `GSO_CAUSAL_DROP_FEEDBACK_TO_STRATEGIST`, `GSO_DIAGNOSTIC_AG_RCA_REGEN` (T4–T6 observability/reliability, no flag) | [`2026-05-04-cycle-5-process-spine-plan.md`](./2026-05-04-cycle-5-process-spine-plan.md) | 7Now 89.47% (attempt `587549760880226`: 0 accepted, 5 iters, structural drops on iters 2 + 5, empty-proposer on iters 3 + 4) | 7Now 89.47% → 100.0% in one accepted iteration on attempt `833969815458299`; `thresholds_met=true`; control-flow paths verified shipped | PARTIALLY SHIPPED | All six tasks landed code; T2/T4/T6 verified shipped and effective. **2026-05-04 audit (run `833969815458299`):** T1 emit-site idempotency missing — `iteration_budget_consumed` × 2, `soft_cluster_drift_recovered` × 2, `rca_regeneration_triggered` × 2, `rca_regeneration_exhausted` × 2 in the same iteration. T3 `_regenerate_rca_for_cluster` body returns immediately with `attempted_evidence_sources=[]` (helper wired but body empty). T3 does not emit a `diagnostic_ag` trunk journey event so terminal-state classification on RCA-exhausted hard qids is wrong. Closed by [Cycle 6 F-1, F-2, F-7](./2026-05-04-cycle-6-shipped-code-defect-sweep-plan.md). |
-| 6 | 2026-05-04 | `2423b960-16e8-41d4-a0cb-74c563378e05` attempt `833969815458299` (READY_TO_MERGE with contract gaps) | C-6-A (Cycle 5 emit-site duplication), C-6-B (Cycle 5 T3 stub helper), C-6-C (post-eval missing QID_RESOLUTION emits), C-6-D (P2 `proposal_generated` normalization gap), C-6-E (N1 producer-side trunk dedup gap), C-6-F (Phase H bundle hardening: RecursionError + lying manifest + unit-cascade), C-6-G (T3 missing `diagnostic_ag` trunk emit + classifier under-specification — gs_021 case) | F-1 → F-7 (defect fixes; no behavioral flags) | (none — defect sweep, all changes ship behind existing flag scopes or are pure observability) | [`2026-05-04-cycle-6-shipped-code-defect-sweep-plan.md`](./2026-05-04-cycle-6-shipped-code-defect-sweep-plan.md) | 7Now 89.47% → 100.0% (already converged on `833969815458299`; defect fixes do not change optimizer outcome) | terminal-success projected, journey violations reduced from 18 → ≤2, manifest.missing_pieces accurate, gs_021 classified `hard_failure_unresolved`, no duplicate emits, baseline accuracy printed correctly | IN FLIGHT | Audit of run `833969815458299` revealed every Cycle 1-5 plan has shipped code, but five plans (Cycle 5 T1/T3/T5, P2, N1, N2) carry implementation defects. Cycle 6 is the targeted sweep — seven surgical fixes (~30–80 LOC each), TDD-disciplined, byte-stable. gs_021 triage finding: user's `clustered → soft_signal` hypothesis was disproven by evidence (gs_021 has no soft_signal trunk event in this run); the real defect is an adjacent `diagnostic_ag` trunk-emit gap surfaced as F-7. |
-| 7 | 2026-05-04 | `2afb0be2-88b6-4832-99aa-c7e78fbc90f7` (variance source attempt `596465849524605`); fix exemplar attempt `993610879088298` | C-7-A (Lever-6 coverage gap on SQL-shape RCA) | AG-7-A (`_should_force_lever6_proposal` predicate + `_force_lever6_proposal_for_ag` helper wired in `harness.py` immediately after the P3 forced-structural-synthesis block) | `GSO_REQUIRE_LEVER6_FOR_SQL_SHAPE_RCA` (default off; flip default-on after corpus measurement) | [`2026-05-04-cycle-7-lever-6-coverage-sql-shape-plan.md`](./2026-05-04-cycle-7-lever-6-coverage-sql-shape-plan.md) | airline `596465849524605`: 87.5% → 95.8% (5 iters, 1 accepted, `gs_009 missing_filter` hard at termination) | airline target: terminal 100% on a fresh post-enrichment run with flag on; `gs_009` resolved by the forced L6 candidate (matches the `993610879088298` trajectory) | IN FLIGHT | Code lands flag-off independently of Cycle 6 validation. Cycle 6 must be validated before Cycle 7's flag flips on so the corpus measurement is uncontaminated by Cycle 6 defects. T1+T2+T3 are byte-stable replay-safe at `BURNDOWN_BUDGET=0`; T4 is this row. |
+| 1 | 2026-05-05 | `0ade1a99-9406-4a68-a3bc-8c77be78edcb` |C-1-A、C-1-B、C-1-C、C-1-D|AG1-A − AG-1-F| `GSO_TARGET_AWARE_ACCEPTANCE`, `GSO_NO_CAUSAL_APPLYABLE_HALT`, `GSO_BUCKET_DRIVEN_AG_SELECTION`, `GSO_RCA_AWARE_PATCH_CAP`, `GSO_LEVER_AWARE_BLAST_RADIUS` | [`2026-05-05-optimizer-control-plane-plan.md`](./2026-05-05-optimizer-control-plane-plan.md) |航空公司 87.5% 基線=91.7% 最終|87.5%=100.0%的航空公司進行復試`993610879088298` (第2個週期) | SHIPPED |迴圈一旗傳入迴圈二 Corpus三角洲`2afb0be2`. **2026-05-04 審計.(執行`833969815458299`):**AG-1-F級`materialize_diagnostic_ag`不發出一個`diagnostic_ag`T3 時的幹線旅行事件(週期5) RCA- 採用regen路徑;gs_021錯誤分類為`terminal_unactionable`關閉[第六週期F-7](./2026-05-04-cycle-6-shipped-code-defect-sweep-plan.md). |
+| 2 | 2026-05-04 | `2afb0be2-88b6-4832-99aa-c7e78fbc90f7` (初始嘗試`1002162264479628`); 在重試中確認`993610879088298` |C-2-A、C-2-B、C-2-D|AG-2-A − AG-2-D| `GSO_INTRA_AG_PROPOSAL_DEDUP`, `GSO_SHARED_CAUSE_BLAST_RADIUS`, `GSO_DOA_SELECTED_PROPOSAL_SIGNATURE`, `GSO_QUESTION_SHAPE_LEVER_PREFERENCE` | [`2026-05-04-cycle-2-optimizer-improvement-plan.md`](./2026-05-04-cycle-2-optimizer-improvement-plan.md) |航空公司 87.5%(初步嘗試:0項接受,5項) |航空公司: 87.5% — 95.8%(第1號) → 100.0% (斜體 2), `thresholds_met=true`5次重複中的2次,0次回滾(重試嘗試`993610879088298`) | SHIPPED |Corpus delta of +12.5pp on a one space; "%2"的週期紀律規則是**部分滿意**——第二套程式執行在不同的空間上是公開後續.P2 (第3週期)更正DOA脫落非注射性 浮出這個執行的Ister-1庫存。**2026-05-04 審計.(執行`833969815458299`):**所有四個機制均經核實已運出並有效;不需要第6輪工作。|
+| 3 | 2026-05-04 | `2423b960-16e8-41d4-a0cb-74c563378e05` |C-3-A,C-3-B,C-3-C,C-3-D,C-3-E| P1, P2, P3, P4, P6 | `GSO_REGRESSION_DEBT_INVARIANT`, `GSO_LEVER_QUALIFIED_PATCH_IDS`, `GSO_FORCE_STRUCTURAL_SYNTHESIS_ON_LEVER5_DROP` (P4 + P6只能觀察,沒有旗幟) | [`2026-05-04-evidence-bundle-attempt-aware-plan.md`](./2026-05-04-evidence-bundle-attempt-aware-plan.md), [`2026-05-04-regression-debt-accounting-completeness-plan.md`](./2026-05-04-regression-debt-accounting-completeness-plan.md), [`2026-05-04-patch-identity-normalization-plan.md`](./2026-05-04-patch-identity-normalization-plan.md), [`2026-05-04-typed-proposal-failure-outcomes-plan.md`](./2026-05-04-typed-proposal-failure-outcomes-plan.md), [`2026-05-04-question-shape-structural-synthesis-plan.md`](./2026-05-04-question-shape-structural-synthesis-plan.md) |7 現在89.5% — 89.5%(5次提速,0次接受) | P6 + P1 + P2 SHIPPED (承諾`7db2d0f`–`c9ef938`). P3 + P4還在PLANNED. | PARTIALLY SHIPPED | P6, P1, P22026-05-04晚間陸地.P4是一種可觀察性P3可衡量的;P3是結構合成變化。`2afb0be2`重試成功**無** P3這樣P3現在是更強壯的軍團控制桿 而不是航空公司的正確門**2026-05-04 審計.(執行`833969815458299`):** P2正常化尚未完成——`proposal_generated`裁決記錄仍然裸露`proposal_id` (例如三個不同的P001橫跨補丁L1/L5/L6乘數 1)鍵。[第六週期F-4](./2026-05-04-cycle-6-shipped-code-defect-sweep-plan.md). |
+| 4 | 2026-05-04 | `2afb0be2-88b6-4832-99aa-c7e78fbc90f7`重試嘗試`993610879088298` (成功後合同缺口) |C-4-A級(成功AG的行程侵犯)(終端- 成功記錄) |第4-A條(接受-AG過渡的行程合同)(終端- 成功記錄) | (沒有行為旗幟——都是observability/contract修補) | [`2026-05-04-journey-validation-successful-ag-plan.md`](./2026-05-04-journey-validation-successful-ag-plan.md), [`2026-05-04-terminal-success-transcript-override-plan.md`](./2026-05-04-terminal-success-transcript-override-plan.md) |航空公司重試:12次旅行 1,8次旅行 2次旅行 2次旅行記錄仍為姓名`gs_009`作為`rca_ungrounded`之後`AG2`修好它了 修好它了 修好它了 修好它了|N1 承諾`688ef11` + `9b4ebb8`; N2 承諾`cbe13a7` + `6349441`; 5 + 4 新單元測試 + 1 交叉投影迴歸測試透過; 重播位元組穩定; 航空修正活Regen + 技能重播針對`2afb0be2`推遲到操作員處理的證據| SHIPPED-PENDING-CORPUS |兩種發現都走在成功道路上:最佳化器達到了100%,但驗屍質量產出仍然很吵。 每個計劃都是獨立運送的;兩者都是可觀察的。(沒有行為標誌)實時航空修正裝置再生 + 技術驗證`2afb0be2`翻轉狀態到SHIPPED. **2026-05-04 審計.(執行`833969815458299`):**N1 製片方連續退出`soft_signal`幹線事件確實發生了NOT陸地——18次旅行中的13次是重複的軟訊號幹線。`_derive_terminal_success`上游微小回歸`{}`因為沒有`QID_RESOLUTION.RESOLVED`記錄在patch eval後發射。[6期F-5+F-3](./2026-05-04-cycle-6-shipped-code-defect-sweep-plan.md). |
+| 5 | 2026-05-04 | `2423b960-16e8-41d4-a0cb-74c563378e05`嘗試`587549760880226` (MERGE_GATE_GAP),經嘗試確認`833969815458299` (READY_TO_MERGE合同缺口) |C-5-A級(預算消耗)(戰略反饋)(診斷-AGRCA再生)(接受理由顆粒性)(軟叢集漂移恢復)(修復- 執行部件上下文保護) |T1 − T6 電話(程序松硬化) | `GSO_PRODUCTIVE_ITERATION_BUDGET`, `GSO_CAUSAL_DROP_FEEDBACK_TO_STRATEGIST`, `GSO_DIAGNOSTIC_AG_RCA_REGEN` (T4 - T6 電話observability/reliability沒有旗幟) | [`2026-05-04-cycle-5-process-spine-plan.md`](./2026-05-04-cycle-5-process-spine-plan.md) |7 現在89.47%(嘗試`587549760880226`:0接受,5升,結構滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴滴:3+4) |7now 89.47% – 100.0% 在一次嘗試中接受重複`833969815458299`; `thresholds_met=true`; 已核實的控制流程路徑已運出| PARTIALLY SHIPPED |所有6項任務都落地程式碼;T2/T4/T6已核實已發運且有效。**2026-05-04 審計.(執行`833969815458299`):**T1 發射現場的失能性 -`iteration_budget_consumed` × 2, `soft_cluster_drift_recovered` × 2, `rca_regeneration_triggered` × 2, `rca_regeneration_exhausted`× 2 在同一迭代中。 T3`_regenerate_rca_for_cluster`天體隨即返回`attempted_evidence_sources=[]` (幫助器有線但身體為空)T3沒有發出`diagnostic_ag`幹線旅行活動,所以終端狀態分類RCA- 窮盡的硬qid是錯的。[F-1、F-2、F-7週期](./2026-05-04-cycle-6-shipped-code-defect-sweep-plan.md). |
+| 6 | 2026-05-04 | `2423b960-16e8-41d4-a0cb-74c563378e05`嘗試`833969815458299` (READY_TO_MERGE合同缺口) |C-6-A級(迴圈5發射場重複)(迴圈 5 T3 助推器)(郵件後缺失QID_RESOLUTION發射)(P2 `proposal_generated`正常化差距)(N1 生產商端幹線脫落缺口)(Phase H捆綁硬化: 摺疊錯誤 + 躺式顯示 + 單位刻度)(T3 丟失`diagnostic_ag`樹幹發射+分類器規格不足——gs_021大小寫) |(單位:千美元)(缺陷修正; 無行為標記) | (無 —— 缺陷掃描,所有改變船 在現有旗幟瞄準鏡後或純粹可觀察) | [`2026-05-04-cycle-6-shipped-code-defect-sweep-plan.md`](./2026-05-04-cycle-6-shipped-code-defect-sweep-plan.md) |7 現在89.47% — 100.0%(已經匯合到`833969815458299`; 缺陷修正不更改最佳化結果) |預測的端點站成功率,旅行違規次數從18                                                                                                                    manifest.missing_pieces準確,gs_021類別`hard_failure_unresolved`,不重複發射,正確列印基線精度|內FLIGHT |審計執行情況`833969815458299`每一個1 -5迴圈計劃都有程式碼 但有五個計劃(週期5T1/T3/T5, P2, N1, N2 鍵)第6階段是目標明確的掃蕩——7個外科手術(~30–80 LOC每個), TDD- 有紀律,位元組穩定。gs_021分類查詢: 使用者`clustered → soft_signal`假設被證據所否定(gs_021沒有soft_signal此執行中的幹線事件);真正的缺陷是相鄰的`diagnostic_ag`樹幹米缺口為F-7。|
+| 7 | 2026-05-04 | `2afb0be2-88b6-4832-99aa-c7e78fbc90f7` (差異源嘗試`596465849524605`); 修正示例嘗試`993610879088298` |C-7-A級(Lever-6 覆蓋差距SQL-形狀RCA) |第7-A條(`_should_force_lever6_proposal`上游 +`_force_lever6_proposal_for_ag`幫助連線到`harness.py`緊接著P3強迫結構合成區塊) | `GSO_REQUIRE_LEVER6_FOR_SQL_SHAPE_RCA` (預設關閉; 翻轉預設值後計量) | [`2026-05-04-cycle-7-lever-6-coverage-sql-shape-plan.md`](./2026-05-04-cycle-7-lever-6-coverage-sql-shape-plan.md) |航空公司`596465849524605`: 87.5% → 95.8% (5次,1次被錄取`gs_009 missing_filter`難於終止) |航空目標:100%的航站樓在新的濃縮後執行時懸掛國旗;`gs_009`強制L6候選人解決(與`993610879088298`軌跡) |內FLIGHT |程式碼 Lands flag- off 獨立於第 6 迴圈驗證。 第 6 迴圈必須在第 7 迴圈的旗幟翻轉之前進行驗證,以便生物體測量不受第 6 迴圈缺陷的汙染。`BURNDOWN_BUDGET=0`T4就是這行|
 
-## Cycles
+## 迴圈
 
-(Cycle entries appear below in chronological order. Each cycle uses the [Cycle template](#cycle-template).)
+(迴圈條目按時間序列排列如下。[迴圈模板](#cycle-template).)
 
-### Cycle 1 — 2026-05-05 — Control-plane hardening from `0ade1a99`
+### 週期1 - 2026-05-05——控制飛機從`0ade1a99`
 
-**Inspiration:** [`docs/runid_analysis/0ade1a99-9406-4a68-a3bc-8c77be78edcb/postmortem.md`](./runid_analysis/0ade1a99-9406-4a68-a3bc-8c77be78edcb/postmortem.md). The pilot run on the airline space ended at `91.7%` (baseline `87.5%`), stalled below thresholds. The optimizer accepted a non-target-fixing AG on iteration 3 (`AG_COVERAGE_H003`, `target_fixed_qids: none`), then spent iterations 4–5 on broad fallback patches (`add_join_spec`, `update_instruction_section`) that all rolled back. Practical ceiling on this corpus = 95.8% — the `gs_009` and `gs_024` failures are causal-patch-reachable but blocked by four control-plane gaps and the absence of bucket feedback into AG selection.
+**靈感:** [`docs/runid_analysis/0ade1a99-9406-4a68-a3bc-8c77be78edcb/postmortem.md`](./runid_analysis/0ade1a99-9406-4a68-a3bc-8c77be78edcb/postmortem.md)在航空公司的空間上執行的試跑結束於`91.7%` (基線`87.5%`),在閾值以下停滯。最佳化器在重複 3 上接受了非目標修正 AG(`AG_COVERAGE_H003`, `target_fixed_qids: none`),然後將迭代 4-5 用於寬摺疊補丁(`add_join_spec`, `update_instruction_section`)實際最高比率=95.8%`gs_009`和`gs_024`失敗是因果-patch-可達的,但因四個控制飛機缺口和AG選擇中缺少桶反饋而受阻.
 
-**Implementation plan:** [`2026-05-05-optimizer-control-plane-plan.md`](./2026-05-05-optimizer-control-plane-plan.md). Tasks 0 → G; five default-off feature flags scaffolded; gate flip is Task G of that plan.
+**實施計劃:** [`2026-05-05-optimizer-control-plane-plan.md`](./2026-05-05-optimizer-control-plane-plan.md). 任務 0 ~ G; 5 個預設的功能標記腳手架; 門翻是該計劃的任務 G 。
 
-**Corpus discipline note:** Cycle 1 runs on a single space (airline). This is acceptable as the cycle that *establishes the ledger* — it documents the corpus-of-one explicitly so Cycle 2 onward can hold itself to ≥2.
+**公司紀律說明:**第1輪執行在一個空格上(航空公司)。這是可以接受的週期,因為*建立分類賬*它明確記錄了一元,所以第二迴圈可以堅持到二元.
 
-#### Section 1: Corpus runs
+#### 第1節:公司執行
 
-| `opt_run_id` | Genie Space | Domain | Baseline % | Final % | Target QID(s) | Hard-fail QIDs at termination | Postmortem path |
+| `opt_run_id` | Genie Space |域名|基線%|最終百分比|目標QID(編號) |終止時難倒QID|死後路徑|
 |---|---|---|---|---|---|---|---|
-| `0ade1a99-9406-4a68-a3bc-8c77be78edcb` | `01f143dfbeec15a3a0e87ced8662f4ed` | `airline_ticketing_and_fare_analysis` | 87.5% | 91.7% | `gs_009`, `gs_024` | `gs_009`, `gs_024` (both unresolved) | [`runid_analysis/0ade1a99-9406-4a68-a3bc-8c77be78edcb/postmortem.md`](./runid_analysis/0ade1a99-9406-4a68-a3bc-8c77be78edcb/postmortem.md) |
+| `0ade1a99-9406-4a68-a3bc-8c77be78edcb` | `01f143dfbeec15a3a0e87ced8662f4ed` | `airline_ticketing_and_fare_analysis` | 87.5% | 91.7% | `gs_009`, `gs_024` | `gs_009`, `gs_024` (兩者均未解決) | [`runid_analysis/0ade1a99-9406-4a68-a3bc-8c77be78edcb/postmortem.md`](./runid_analysis/0ade1a99-9406-4a68-a3bc-8c77be78edcb/postmortem.md) |
 
-#### Section 2: Postmortem clustering
+#### 第2節:屍體集中
 
-| Cluster ID | Pattern | Run(s) it appears in | Stage / `decision_type` | Failure bucket | Skill that surfaced it |
+|叢集標識|圖案|執行(編號)它出現在|階段/`decision_type` |失敗的桶|技術,它浮出水面|
 |---|---|---|---|---|---|
-| `C-1-A` | Targeted AG accepted on global-accuracy improvement when `target_fixed_qids` is empty AND thresholds remain unmet (iter 3, `AG_COVERAGE_H003`). Canonical `ACCEPTANCE_TARGET_BLIND` example. | `0ade1a99` | `acceptance_decision` / `ACCEPTANCE_DECIDED` | `APPLY_OR_ROLLBACK_GAP` | `gso-postmortem` (with `target_still_hard_qids` derivation gap closed by Plan 2 — see Section 5). |
-| `C-1-B` | Strategist + proposal stage selects broad `add_join_spec` patches when RCA names a specific causal mechanism (`top_10_logic`, `unrequested_filter`). The actual causal patch type is dropped by `blast_radius` because the gradation threshold is uniform across lever types. | `0ade1a99` (iters 3 + 5) | `proposal_generation` / `safety_gates` (`PROPOSAL_GENERATED`, `GATE_DECISION reason=blast_radius`) | `GATE_OR_CAP_GAP` | `gso-postmortem` |
-| `C-1-C` | Diagnostic AGs (`STRATEGIST COVERAGE GAP` with `rca_cards_present=false`) bypass the RCA-groundedness gate. Later iterations apply patches whose `rca_id` was never grounded; the groundedness gate then drops them as `rca_ungrounded` while the AG keeps consuming budget. | `0ade1a99` (iters 1, 4, 5) | `action_group_selection` / `proposal_generation` | `RCA_GAP` | `gso-postmortem` |
-| `C-1-D` | Failure buckets are computed in postmortem only. The strategist's next-iteration AG selection does not consume the prior iteration's `FailureBucket` per qid, so an `EVIDENCE_GAP` qid keeps consuming proposal budget instead of routing to evidence-gathering. Highest-leverage finding per the inline troubleshooting guide. | `0ade1a99` (iters 4–5) | `action_group_selection` | `RCA_GAP` / `TARGETING_GAP` | `gso-postmortem` |
+| `C-1-A` |接受關於全球準確性改進的有針對性的援助小組`target_fixed_qids`為空AND閾值仍未達到(3號`AG_COVERAGE_H003`)條形文字`ACCEPTANCE_TARGET_BLIND`例項。| `0ade1a99` | `acceptance_decision` / `ACCEPTANCE_DECIDED` | `APPLY_OR_ROLLBACK_GAP` | `gso-postmortem` (與`target_still_hard_qids`計劃2縮小了衍生差距——見第5節). |
+| `C-1-B` |戰略+建議階段`add_join_spec`當補丁RCA命名特定的因果機制(`top_10_logic`, `unrequested_filter`)。實際因果補丁型別由`blast_radius`因為各槓桿型別的分級門檻是統一的。| `0ade1a99` (標註 3+5) | `proposal_generation` / `safety_gates` (`PROPOSAL_GENERATED`, `GATE_DECISION reason=blast_radius`) | `GATE_OR_CAP_GAP` | `gso-postmortem` |
+| `C-1-C` |診斷分析組(`STRATEGIST COVERAGE GAP`與`rca_cards_present=false`)繞過RCA後期的迭代適用其`rca_id`永沒有被禁足,而禁足的門,`rca_ungrounded`農業總公司繼續消耗預算。| `0ade1a99` (提子 1, 4, 5) | `action_group_selection` / `proposal_generation` | `RCA_GAP` | `gso-postmortem` |
+| `C-1-D` |失敗的桶只在死後計算。 策略家的下一個輸入 AG 選擇不會消耗先前的重複`FailureBucket`每磅,所以一個`EVIDENCE_GAP`QID不斷消耗提案預算,而不是用於收集證據。根據內線故障排除指南,發現的值最高。| `0ade1a99` (提子 4-5) | `action_group_selection` | `RCA_GAP` / `TARGETING_GAP` | `gso-postmortem` |
 
-#### Section 3: AG hypotheses
+#### 第3節:特設小組假設
 
 ```text
 AG-1-A: Target-aware acceptance
@@ -196,32 +196,32 @@ AG-1-F: Diagnostic-AG RCA inheritance
   Plan ref: 2026-05-05-optimizer-control-plane-plan.md Task F.
 ```
 
-#### Section 4: Feature flags introduced this cycle
+#### 第4節:本週期採用的特色旗幟
 
-| Flag | Default | Touches | Isolated test |
+|旗幟|預設|觸控|孤立試驗|
 |---|---|---|---|
-| `GSO_TARGET_AWARE_ACCEPTANCE` | off | `optimization/control_plane.py:decide_control_plane_acceptance`, `optimization/stages/acceptance.py:decide` | `tests/unit/test_control_plane_target_aware.py` |
-| `GSO_NO_CAUSAL_APPLYABLE_HALT` | off | `optimization/stages/proposals.py:_filter_to_causal_applyable_proposals` | `tests/unit/test_proposals_no_causal_applyable.py` |
-| `GSO_BUCKET_DRIVEN_AG_SELECTION` | off | `optimization/stages/action_groups.py:select`, `optimization/stages/action_groups.py:materialize_diagnostic_ag` | `tests/unit/test_action_groups_bucket_feedback.py`, `tests/unit/test_proposals_rca_inherit.py` |
-| `GSO_RCA_AWARE_PATCH_CAP` | off | `optimization/patch_selection.py` (new), `optimization/stages/proposals.py:select_target_aware_causal_patch_cap` | `tests/unit/test_proposals_rca_inherit.py` |
-| `GSO_LEVER_AWARE_BLAST_RADIUS` | off | `optimization/proposal_grounding.py:patch_blast_radius_is_safe` | `tests/unit/test_blast_radius_lever_aware.py` |
+| `GSO_TARGET_AWARE_ACCEPTANCE` |關| `optimization/control_plane.py:decide_control_plane_acceptance`, `optimization/stages/acceptance.py:decide` | `tests/unit/test_control_plane_target_aware.py` |
+| `GSO_NO_CAUSAL_APPLYABLE_HALT` |關| `optimization/stages/proposals.py:_filter_to_causal_applyable_proposals` | `tests/unit/test_proposals_no_causal_applyable.py` |
+| `GSO_BUCKET_DRIVEN_AG_SELECTION` |關| `optimization/stages/action_groups.py:select`, `optimization/stages/action_groups.py:materialize_diagnostic_ag` | `tests/unit/test_action_groups_bucket_feedback.py`, `tests/unit/test_proposals_rca_inherit.py` |
+| `GSO_RCA_AWARE_PATCH_CAP` |關| `optimization/patch_selection.py` (新設), `optimization/stages/proposals.py:select_target_aware_causal_patch_cap` | `tests/unit/test_proposals_rca_inherit.py` |
+| `GSO_LEVER_AWARE_BLAST_RADIUS` |關| `optimization/proposal_grounding.py:patch_blast_radius_is_safe` | `tests/unit/test_blast_radius_lever_aware.py` |
 
-End-to-end (all flags on): `tests/integration/test_optimizer_flags_end_to_end.py`.
+端對端(所有旗幟都開啟): `tests/integration/test_optimizer_flags_end_to_end.py`.
 
-#### Section 5: Gate results
+#### 第5節:大門結果
 
-| Gate | Status | Evidence |
+|門|狀態|證據|
 |---|---|---|
-| Byte-stable replay (flags off) | TBD per task — must hold at every commit of the implementation plan | `pytest packages/genie-space-optimizer/tests/replay/test_lever_loop_replay.py::test_run_replay_airline_real_v1_within_burndown_budget -xvs` is the regression rail at the end of every plan task. `BURNDOWN_BUDGET = 0` is never raised by this cycle. |
-| Corpus delta (flags on, single space) | TBD at Task G closeout | A fresh airline pilot after Task G flips the flags. Expected observable: iter 3 does NOT accept AG_COVERAGE_H003; the loop either resolves `gs_009` via a causal patch OR halts the AG with `NO_CAUSAL_APPLYABLE` and routes to strategist recovery. `gs_024` follows the same pattern. |
-| Skill accountability — `ACCEPTANCE_TARGET_BLIND` | GAP closed by [`2026-05-05-skills-and-stdout-parser-plan.md`](./2026-05-05-skills-and-stdout-parser-plan.md) Plan 2 Task A | Plan 2 Task A's "Derivation contract for `target_still_hard_qids`" subsection closes the gap: the parser derives target-still-hard QIDs for ACCEPTED iterations from `AG.target_qids − target_fixed_qids` (canonical example = `0ade1a99` iter 3, `AG_COVERAGE_H003`). Without this, the analysis-skill check could never fire on the cycle's own canonical example. |
-| Skill accountability — stdout flush | GAP closed by [`2026-05-05-run-output-contract-stdout-flush-plan.md`](./2026-05-05-run-output-contract-stdout-flush-plan.md) Plan 3 | Plan 3 prints the rendered Phase H transcript as the notebook's last step and converts silent `gso_postmortem_bundle` assembly failures into loud `GSO_BUNDLE_ASSEMBLY_FAILED_V1` markers, so future Cycle-1-style postmortems do not require operators to recover stdout via `databricks jobs export-run`. |
+|位元組穩定重播(取消旗幟) | TBD每項任務——必須堅持執行計劃的每一項承諾| `pytest packages/genie-space-optimizer/tests/replay/test_lever_loop_replay.py::test_run_replay_airline_real_v1_within_burndown_budget -xvs`是每個計劃任務結束時的迴歸軌道。`BURNDOWN_BUDGET = 0`從未被這個迴圈提升。|
+|公司三角洲(懸掛旗幟, 單間) | TBD在任務 G 關閉|在任務G翻轉旗子後, 一個新鮮的航空試跑。 預期可觀測到: 3號航班執行NOT接受AG_COVERAGE_H003; 迴圈或解決`gs_009`透過因果補丁 OR 終止 AG 以`NO_CAUSAL_APPLYABLE`以及戰略恢復的路線`gs_024`遵循同樣的模式。|
+|技能問責制——`ACCEPTANCE_TARGET_BLIND` | GAP關閉[`2026-05-05-skills-and-stdout-parser-plan.md`](./2026-05-05-skills-and-stdout-parser-plan.md)計劃2 任務A|計劃2 任務A的“`target_still_hard_qids`" 小節縮小了差距:解析器生成目標仍堅硬的QID,用於ACCEPTED迭代從`AG.target_qids − target_fixed_qids` (例項 =`0ade1a99`3號`AG_COVERAGE_H003`)。沒有這個,分析技能檢查就永遠無法對迴圈本身的犬類例子開火。|
+|技能問責制——抽水| GAP關閉[`2026-05-05-run-output-contract-stdout-flush-plan.md`](./2026-05-05-run-output-contract-stdout-flush-plan.md)計劃3|3號計劃列印出Phase H作為筆記本的最後一步 並轉換沉默`gso_postmortem_bundle`組裝失敗成響`GSO_BUNDLE_ASSEMBLY_FAILED_V1`標記,所以未來的迴圈-1式的屍檢不需要操作員透過`databricks jobs export-run`. |
 
-#### Section 6: Decision
+#### 第6節:決定
 
-**Cycle 1 status: IN FLIGHT.** Update to `SHIPPED` after Task G of the control-plane plan flips the flags, the airline pilot run produces a non-regressing fixture, and Plans 2 + 3 (skill accountability) merge. Update to `REVERTED` if the corpus delta regresses or any byte-stable replay gate fails.
+**週期 1 狀態: INFLIGHT.**更新至`SHIPPED`在控制飛機計劃任務G翻轉旗子後,航空公司試跑執行產生不倒退修正裝置,計劃2+3(技能問責制)合併。更新到`REVERTED`如果命題三角形退縮 或任何位元組穩定重放門失敗。
 
-#### Section 7: Seeds for next cycle
+#### 第7節:下一個週期的種子
 
 ```text
 C-1-E (seed): Strategist single-AG-per-iteration emission (STRATEGIST COVERAGE GAP repeats every iteration of 0ade1a99).
@@ -237,9 +237,9 @@ C-1-F (seed): Journey-validation violations (21 across 9 QIDs in iter 3 of 0ade1
   Blocking on: ≥2 corpus runs; depth review (this changes the canonical acceptance contract — confirm in roadmap before promoting).
 ```
 
-## Appendix — Cycle template (boilerplate)
+## 附錄-週期模板(鍋爐板)
 
-Paste this block to start a new cycle. Replace `<cycle>` with the cycle number, fill in dates and run IDs, and keep the section headings exactly as written so the table-of-contents anchors stay stable.
+貼上此塊以啟動新週期。 替換`<cycle>`與週期編號,填充日期和執行ID,並保持章節標題的準確寫法,以便內容表主播保持穩定。
 
 ```markdown
 ### Cycle <cycle> — YYYY-MM-DD — <one-line summary>
@@ -289,60 +289,60 @@ End-to-end (all flags on): `tests/integration/test_<cycle>_flags_end_to_end.py`.
 #### Section 7: Seeds for next cycle
 
 ```text
-C-<cycle>-<letter> (seed): <pattern>
-  Run(s) observed: <opt_run_id list>
-  Hypothesis for next cycle: <one sentence>
-  Blocking on: <"≥2 corpus runs" / "skill update X" / "depth threshold review">
+C - 我們...<cycle>-<letter> (種子): <pattern>
+執行(編號)觀察到:<opt_run_id list>
+下一個週期的假設:<one sentence>
+遮蔽在 :<"≥2 corpus runs" / "skill update X" / "depth threshold review">
 ```
 ```
 
-End of doc.
+醫生的結束。
 
 ---
 
-## Cycle 2 — Proposal survival and safety-gate hardening
+## 第2輪——建議生存和安全門加固
 
-#### Section 1: Inspiration runs
+#### 第1節:啟發執行
 
-| Run id | Space | Outcome | Notes |
+|執行 ID|空間|結果||
 |---|---|---|---|
-| `2afb0be2-88b6-4832-99aa-c7e78fbc90f7` | airline (7Now) | 87.5% → 87.5%, 0 accepted AGs across 5 iters | One-run baseline cycle pending a second run |
+| `2afb0be2-88b6-4832-99aa-c7e78fbc90f7` |航空公司(現在7點) |87.5% = 87.5%,5個週期內0個接受的農業總公司|一次執行基線週期等待第二次執行|
 
-#### Section 2: Postmortem clusters
+#### 第2節:屍檢群
 
-1. **Intra-AG body duplicates with mismatched `patch_type`** (iter 1 and iter 3) — `AG_DECOMPOSED_H001` emitted three proposals with identical body text under `lever=5 rewrite_instruction`, `lever=6 add_sql_snippet_filter`, and `lever=6 add_sql_snippet_filter`; today's content_fingerprint includes patch_type so cross-iteration dedup misses them.
-2. **Shared-cause hard failures classified as collateral risk** (iter 1 P001#2, iter 3 P001#1) — `gs_003` was itself hard in `H002`, but blast-radius treated it as a passing dependent and dropped a patch that could have unblocked both `gs_024` and `gs_003`.
-3. **Empty applied-patch DOA signature allowing same-AG retry** (iter 3 / iter 5) — `AG_COVERAGE_H001` ran with identical proposals in both iterations; blast-radius dropped every patch, so the applied-patch DOA signature collapsed to `()` and `_record_dead_on_arrival_signature` deliberately skipped recording, allowing verbatim retry.
-4. **Single-question clusters routed to space-wide lever 6** (iter 2 `AG_COVERAGE_H003`) — `gs_009` (top-N collapse) got a `lever=6 add_sql_snippet_expression` patch that touched every top-N query in the space; blast-radius correctly dropped it but the per-question fix never materialised.
+1. **AG內體與不匹配重複`patch_type`** (1號和3號) — `AG_DECOMPOSED_H001`提出了三項提案,其案文與下文案文相同。`lever=5 rewrite_instruction`, `lever=6 add_sql_snippet_filter`,以及`lever=6 add_sql_snippet_filter`; 今天的電話content_fingerprint包含patch_type所以交叉射擊 關閉他們。
+2. **被歸類為附帶風險的共有原因硬故障** (第1號P0012號,3號P001#1) — `gs_003`自己很難`H002`,但爆破射線 把它當作一個透過相依 並扔下一個補丁 可以解開兩者`gs_024`和`gs_003`.
+3. **空的應用標記DOA允許重試的簽名** (3號/5號) — `AG_COVERAGE_H001`執行時在兩次迭代中都有相同的建議; 爆炸射線投下每個補丁, 所以應用標記DOA簽名崩潰為`()`和`_record_dead_on_arrival_signature`故意跳過錄音,允許進行逐字記錄。
+4. **繞向全空間槓桿的單個問題組 6** (斜體 2`AG_COVERAGE_H003`) — `gs_009` (上 N 崩潰)有個`lever=6 add_sql_snippet_expression`觸控空間中每個頂N查詢的補丁; 爆炸射線正確掉了它, 但每個問題的補丁從未實現 。
 
-#### Section 3: AG hypothesis
+#### 第3節:AG假設
 
-If outside-target qids that are themselves currently-hard route as shared-cause beneficiaries (Task 2), DOA dedup keys on selected proposals (Task 3), intra-AG duplicates collapse (Task 1), and single-question shape RCAs prefer per-question levers (Task 4), then a 7Now/airline run with `H001`+`H002` sharing a `tkt_payment` filter cause should converge in ≤ 3 iterations.
+如果外部目標qid本身是目前作為共同原因的受益方的硬路線(任務2), DOA取消選定提案上的關鍵(任務3),AG內部重複崩潰(任務1),而單問題形狀 RCAs 更喜歡每問題槓桿(任務4),然後是一個7Now/airline執行`H001`+`H002`共享 a`tkt_payment`濾波因應匯合為 3 迭代 。
 
-#### Section 4: Feature flags
+#### 第4節:特色旗幟
 
-| Flag | Default | Disable |
+|旗幟|預設|禁用|
 |---|---|---|
-| `GSO_INTRA_AG_PROPOSAL_DEDUP` | ON | `=0` |
-| `GSO_SHARED_CAUSE_BLAST_RADIUS` | ON | `=0` |
-| `GSO_DOA_SELECTED_PROPOSAL_SIGNATURE` | ON | `=0` |
-| `GSO_QUESTION_SHAPE_LEVER_PREFERENCE` | ON | `=0` |
+| `GSO_INTRA_AG_PROPOSAL_DEDUP` |開啟| `=0` |
+| `GSO_SHARED_CAUSE_BLAST_RADIUS` |開啟| `=0` |
+| `GSO_DOA_SELECTED_PROPOSAL_SIGNATURE` |開啟| `=0` |
+| `GSO_QUESTION_SHAPE_LEVER_PREFERENCE` |開啟| `=0` |
 
-#### Section 5: Gate result
+#### 第5節:大門結果
 
-| Gate | Result | Evidence |
+|門|結果|證據|
 |---|---|---|
-| Byte-stable replay (flags off) | PASS | `pytest tests/replay/test_phase_f_h_wireup_byte_stable.py` after each commit |
-| Full unit + integration sweep | PASS modulo 2 known pre-existing | 3306 passed; same 2 pre-existing failures as prior cycles |
-| Corpus delta (flags on) | TBD — corpus re-run pending | Baseline only; awaiting airline rerun + at least one additional space |
+|位元組穩定重播(取消旗幟) | PASS | `pytest tests/replay/test_phase_f_h_wireup_byte_stable.py`在每次犯罪後|
+|全單位+整合掃描| PASSmodulo 2 已知存在|3306透過;與以往週期相同的2個先前存在的故障|
+|公司三角洲(懸掛旗幟) | TBD- 正在重審|僅基線;等待航空公司重新執行+至少增加一個空間|
 
-#### Section 6: Decision
+#### 第6節:決定
 
-**Cycle 2 status: IN FLIGHT.** All four flag-gated fixes landed default-on with full unit-test coverage. Replay byte-stability is preserved across every commit. The gate result row is blocked on the airline corpus re-run plus one additional space — until those two runs land, the cycle stays IN FLIGHT.
+**第2輪狀態: INFLIGHT.**所有四個標註的修補都登陸了, 並覆蓋了全部單位測試。 在每個任務中都保留了重玩位元組穩定度。 門結果行被遮蔽在航空器重執行上, 外加一個空格 。FLIGHT.
 
-**Follow-up correction:** Cycle 3's run [`2423b960`](runid_analysis/2423b960-16e8-41d4-a0cb-74c563378e05/postmortem.md) iter-1 evidence revealed that AG_DECOMPOSED_H001's CAP RECONCILIATION printed `P001#1, P001#2, P001#2` — two distinct patches under different levers (Lever-1 column-synonym and Lever-5 instruction-section) sharing the same expanded id. That makes Cycle 2 Task 3's `_compute_selected_proposal_signature` non-injective on cross-lever collisions, silently conflating distinct patches in the DOA dedup ledger. The fix is **Cycle 3 plan P2** ([`2026-05-04-patch-identity-normalization-plan.md`](./2026-05-04-patch-identity-normalization-plan.md)) which lever-qualifies the expanded id format to `L{lever}:{parent_id}#{child_index}` (e.g. `L1:P001#2` vs `L5:P001#2`). Cycle 2 corpus re-run **MUST** wait until P2 ships; otherwise the corpus-delta gate measures behavior on a non-injective DOA ledger and the result is uninterpretable.
+**後續更正:**第3輪執行[`2423b960`](runid_analysis/2423b960-16e8-41d4-a0cb-74c563378e05/postmortem.md)證據顯示AG_DECOMPOSED_H001因為CAP RECONCILIATION列印`P001#1, P001#2, P001#2`- 不同槓桿下的兩個不同的補丁(Lever-1列同義詞和Lever-5指令節)共享相同的擴充套件的 ID 。 這使得迴圈 2 任務 3's`_compute_selected_proposal_signature`在交叉式碰撞上無注入性,靜靜地將不同的補丁混為一談DOA破解分類賬 修復是**第3階段計劃P2** ([`2026-05-04-patch-identity-normalization-plan.md`](./2026-05-04-patch-identity-normalization-plan.md))將擴充套件的 id 格式量化為`L{lever}:{parent_id}#{child_index}` (譬如說.`L1:P001#2`數字`L5:P001#2`)迴圈 2 程式重新執行**MUST**等待到P2船舶;否則,實體-德爾塔門測量非注入體的行為DOA分類賬和結果無法解釋。
 
-#### Section 7: Seeds for next cycle
+#### 第7節:下一個週期的種子
 
 ```text
 C-2-A (seed): postmortem rollback-class miscategorization
@@ -356,39 +356,39 @@ C-2-B (seed): F3 strategist coverage gaps with missing RCA cards
   Blocking on: airline corpus re-run on Cycle-2 flags-on path
 ```
 
-### Cycle 3 — 2026-05-04 — Truth-of-state and causal-candidate generation from `2423b960`
+### 週期3 - 2026-05-04 - 真實狀態和因果關係世代`2423b960`
 
-**Inspiration:** [`docs/runid_analysis/2423b960-16e8-41d4-a0cb-74c563378e05/postmortem.md`](./runid_analysis/2423b960-16e8-41d4-a0cb-74c563378e05/postmortem.md). The 7Now-delivery-analytics run on space `01f128aea2c210559cffb663d9c58282` had four lever-loop attempts fail before a successful retry: 2× `soft-cluster currency drift` (the assertion fixed in this branch's prior turn) and 2× `get_run_context: run_id_widget is required`. The successful attempt then exhausted 5 iterations at 89.47% with zero accepted action groups. Acceptance behaved correctly — AG1 regressed two qids and rolled back. The breakdowns are upstream of acceptance: cross-lever patch-id collisions, soft→hard regression accounting silently miscounting `gs_001`, lever-5 structural gate dropping instruction-only proposals for SQL-shape RCAs (`gs_021 missing_filter`) without any synthesis fallback, iter-3/iter-4 emitting `Proposals (0 total)` with no logged drop reason, and iter-5 replaying the same dead AG_COVERAGE_H002 because the DOA dedup didn't catch generator-emitted-then-gate-dropped proposals.
+**靈感:** [`docs/runid_analysis/2423b960-16e8-41d4-a0cb-74c563378e05/postmortem.md`](./runid_analysis/2423b960-16e8-41d4-a0cb-74c563378e05/postmortem.md). 7Now-交付-分析在太空執行`01f128aea2c210559cffb663d9c58282`在成功重試前, 有四次槓桿啟動嘗試失敗 : 2x`soft-cluster currency drift` (本分行前期確定的說法)和 2x 資料`get_run_context: run_id_widget is required`成功嘗試以89.47%的速度用完5次重複,零接受的行動小組。AG1退縮了兩個齊頭並滾回。 分解是接受的上游: 交叉摺疊的補丁式碰撞, 軟的 硬的迴歸 核算 默默的計算錯誤`gs_001`,槓桿-5結構閘門SQL- 形狀RCAs(`gs_021 missing_filter`)沒有合成回落,iter-3/iter-4排放`Proposals (0 total)`沒有記錄的下降原因, 和ITE -5重播 同樣的死AG_COVERAGE_H002因為DOAdadup沒有抓住發電機 接收到的,當時的門投的建議。
 
-**Implementation plans:** Five sibling plans, landing in dependency order.
+**實施計劃:**五個兄弟計劃 依依附序列降落
 
-| Order | Plan | Priority | Independence |
+|序列|計劃|優先權|獨立性|
 |---|---|---|---|
-| 1 | [`2026-05-04-evidence-bundle-attempt-aware-plan.md`](./2026-05-04-evidence-bundle-attempt-aware-plan.md) (P6) | postmortem-skill correctness | independent |
-| 2 | [`2026-05-04-regression-debt-accounting-completeness-plan.md`](./2026-05-04-regression-debt-accounting-completeness-plan.md) (P1) | observability invariant | independent |
-| 3 | [`2026-05-04-patch-identity-normalization-plan.md`](./2026-05-04-patch-identity-normalization-plan.md) (P2) | structural prerequisite for Cycle 2 Task 3 correctness | required-before-rerun |
-| 4 | [`2026-05-04-typed-proposal-failure-outcomes-plan.md`](./2026-05-04-typed-proposal-failure-outcomes-plan.md) (P4) | typed `NO_STRUCTURAL_CANDIDATE` reason supplier | required-before P3 |
-| 5 | [`2026-05-04-question-shape-structural-synthesis-plan.md`](./2026-05-04-question-shape-structural-synthesis-plan.md) (P3) | causal-candidate emission | depends on P1 + P2 + P4 |
+| 1 | [`2026-05-04-evidence-bundle-attempt-aware-plan.md`](./2026-05-04-evidence-bundle-attempt-aware-plan.md) (P6) |死後技能正確性|獨立|
+| 2 | [`2026-05-04-regression-debt-accounting-completeness-plan.md`](./2026-05-04-regression-debt-accounting-completeness-plan.md) (P1) |易變性|獨立|
+| 3 | [`2026-05-04-patch-identity-normalization-plan.md`](./2026-05-04-patch-identity-normalization-plan.md) (P2) |第2週期的結構先決條件|重新執行前需要的|
+| 4 | [`2026-05-04-typed-proposal-failure-outcomes-plan.md`](./2026-05-04-typed-proposal-failure-outcomes-plan.md) (P4) |型別`NO_STRUCTURAL_CANDIDATE`供應商|需求前P3 |
+| 5 | [`2026-05-04-question-shape-structural-synthesis-plan.md`](./2026-05-04-question-shape-structural-synthesis-plan.md) (P3) |因果關係|取決於P1 + P2 + P4 |
 
-**Corpus discipline note:** Cycle 3 starts from a one-run baseline (7Now `2423b960`). The corpus-delta gate at closeout requires the 7Now space + at least one additional space (airline `2afb0be2` re-run is the natural second). Until both spaces re-run with Cycle 3 flags on, this cycle stays PLANNED → IN FLIGHT (no SHIPPED claim possible from one run).
+**公司紀律說明:**第3輪從一個執行基線開始(現在7點`2423b960`)。關閉時的命題-delta門需要7Now空間+至少一個額外空間(航空公司`2afb0be2`再執行是自然的第二)。直到兩個空間重新執行,同時開啟第3週期旗,該週期將保留PLANNED內FLIGHT (無SHIPPED從一次執行中可能提出的索賠).
 
-#### Section 1: Corpus runs
+#### 第1節:公司執行
 
-| `opt_run_id` | Genie Space | Domain | Baseline % | Final % | Target QID(s) | Hard-fail QIDs at termination | Postmortem path |
+| `opt_run_id` | Genie Space |域名|基線%|最終百分比|目標QID(編號) |終止時難倒QID|死後路徑|
 |---|---|---|---|---|---|---|---|
-| `2423b960-16e8-41d4-a0cb-74c563378e05` | `01f128aea2c210559cffb663d9c58282` | `7now_delivery_analytics_space` | 89.47% | 89.47% | `gs_026` (iter 1) | `gs_026` (`H001 plural_top_n_collapse`), `gs_021` (`H002 missing_filter`) | [`runid_analysis/2423b960-16e8-41d4-a0cb-74c563378e05/postmortem.md`](./runid_analysis/2423b960-16e8-41d4-a0cb-74c563378e05/postmortem.md) |
+| `2423b960-16e8-41d4-a0cb-74c563378e05` | `01f128aea2c210559cffb663d9c58282` | `7now_delivery_analytics_space` | 89.47% | 89.47% | `gs_026` (第1號) | `gs_026` (`H001 plural_top_n_collapse`), `gs_021` (`H002 missing_filter`) | [`runid_analysis/2423b960-16e8-41d4-a0cb-74c563378e05/postmortem.md`](./runid_analysis/2423b960-16e8-41d4-a0cb-74c563378e05/postmortem.md) |
 
-#### Section 2: Postmortem clustering
+#### 第2節:屍體集中
 
-| Cluster ID | Pattern | Run(s) it appears in | Stage / `decision_type` | Failure bucket | Skill that surfaced it |
+|叢集標識|圖案|執行(編號)它出現在|階段/`decision_type` |失敗的桶|技術,它浮出水面|
 |---|---|---|---|---|---|
-| `C-3-A` | Cross-lever patch-id collision: two distinct patches under the same parent proposal but different levers (`L1` add_column_synonym + `L5` update_instruction_section) both stamp `expanded_patch_id = "P001#2"`. CAP RECONCILIATION displays `P001#1, P001#2, P001#2` — same string for unrelated patches. Cycle 2 Task 3's DOA selected-proposal signature collapses them, making the dedup non-injective. | `2423b960` (iter 1) | `applier` / `_stamp_expanded_patch_identity` | `INSTRUMENTATION_GAP` | required raw-stdout grep of CAP RECONCILIATION; `gso-postmortem` did not flag it |
-| `C-3-B` | Regression-debt accounting silently drops new-hard qids when `pre_row` is missing or `row_status` disagrees with `hard_failure_qids`. The marker has `soft_to_hard_regressed_qids` and `passing_to_hard_regressed_qids` but no `unknown_to_hard` residual, so no invariant catches the orphan. The `gs_001` soft→hard transition was undercounted in the iter-1 marker. | `2423b960` (iter 1) | `acceptance_decision` / `decide_control_plane_acceptance` | `OBSERVABILITY_GAP` | required cross-checking failed-question count vs marker; `gso-postmortem` did not flag it |
-| `C-3-C` | Lever-5 structural gate correctly drops instruction-only proposals for SQL-shape root causes (`missing_filter`, `plural_top_n_collapse`), but no synthesis fallback fires. The `ordered_list_by_metric` archetype exists at [`archetypes.py:220`](../src/genie_space_optimizer/optimization/archetypes.py) and `run_cluster_driven_synthesis_for_single_cluster` exists at [`cluster_driven_synthesis.py:658`](../src/genie_space_optimizer/optimization/cluster_driven_synthesis.py); the wiring gap is that the harness does not mandatorily invoke synthesis on a structural-gate drop. | `2423b960` (iters 2 + 5), `2afb0be2` (iter 2 `gs_009`) | `proposal_generation_structural_gate` / `lever5_structural_gate_records` | `GATE_OR_CAP_GAP` | `gso-postmortem` (with C-3-D below as the related observability gap) |
-| `C-3-D` | Three distinct "no candidate state" paths collapse into the same display: (a) generator returned 0 proposals (iter 3/4 of `2423b960`), (b) lever-5 gate dropped instruction-only (iters 2/5 of `2423b960`), (c) synthesis attempted-but-no-archetype-matched. Today only (b) emits a structured DecisionRecord (`RCA_UNGROUNDED`, generic). Postmortems must reverse-engineer (a) vs (b) by grepping for the gate's prose log line. | `2423b960` (iters 2-5), `2afb0be2` (iters 3-5) | `proposal_generation` | `OBSERVABILITY_GAP` | `gso-postmortem` (skill-accountability gate fail) |
-| `C-3-E` | Postmortem evidence bundle anchors to the **first** matching `lever_loop` task in `job_run.tasks` — when that task failed (this run's first 4 attempts), the bundle silently misses the analyzable success transcript. Author had to manually export run `611621809299494`. | `2423b960` (4 failed + 1 success attempts) | `tools/evidence_bundle.py` | `INSTRUMENTATION_GAP` | required manual `databricks jobs export-run`; `gso-postmortem` did not flag it |
+| `C-3-A` |交叉摺疊補丁- ID 碰撞: 在同一母提案下有兩個不同的補丁, 但槓桿不同(`L1` add_column_synonym + `L5` update_instruction_section)兩張郵票`expanded_patch_id = "P001#2"`. CAP RECONCILIATION顯示`P001#1, P001#2, P001#2`– 對不相關的補丁使用相同的字串。迴圈 2 任務 3'sDOA選中的建議書簽名會使其崩潰, 使解禁不具有注入性 。| `2423b960` (第1號) | `applier` / `_stamp_expanded_patch_identity` | `INSTRUMENTATION_GAP` |需要的原始鏈巖CAP RECONCILIATION; `gso-postmortem`沒有標記它|
+| `C-3-B` |退縮債務會計在`pre_row`缺少或`row_status`不贊成`hard_failure_qids`標記`soft_to_hard_regressed_qids`和`passing_to_hard_regressed_qids`但是沒有`unknown_to_hard`剩下的,所以沒有無常 抓住孤兒。`gs_001`在Ister-1標記中,軟-硬過渡被低估。| `2423b960` (第1號) | `acceptance_decision` / `decide_control_plane_acceptance` | `OBSERVABILITY_GAP` |需要交叉檢查問題計數與標記;`gso-postmortem`沒有標記它|
+| `C-3-C` |Lever-5 結構閘門正確放下僅限指令的建議SQL- 形成根源(`missing_filter`, `plural_top_n_collapse`),但沒有合成回落火。`ordered_list_by_metric`原型存在於[`archetypes.py:220`](../src/genie_space_optimizer/optimization/archetypes.py)和`run_cluster_driven_synthesis_for_single_cluster`存在於[`cluster_driven_synthesis.py:658`](../src/genie_space_optimizer/optimization/cluster_driven_synthesis.py);電線缺口是,電機在結構門下降時,沒有強制要求合成。| `2423b960` (標註 2+5), `2afb0be2` (斜體 2`gs_009`) | `proposal_generation_structural_gate` / `lever5_structural_gate_records` | `GATE_OR_CAP_GAP` | `gso-postmortem` (C-3-D作為相關可觀察性差距) |
+| `C-3-D` |三條截然不同的"無候選狀態"路徑崩潰成同一顯示:((單位:千美元))發電機退回0份提案(滑鼠3/4`2423b960`), (3個P-4)僅放下指令(提子數2/5`2423b960`), ((c) 聯合國)合成嘗試但無型號匹配。(3個P-4)釋出結構化決定記錄(`RCA_UNGROUNDED`常規). 死後必須進行逆向工程((單位:千美元))數字(3個P-4)由greping為大門的傳言日誌線。| `2423b960` (2 -5號), `2afb0be2` (標註符 3-5) | `proposal_generation` | `OBSERVABILITY_GAP` | `gso-postmortem` (技能問責門失敗) |
+| `C-3-E` |死後的證據 將錨捆在**第一個**匹配`lever_loop`任務`job_run.tasks`- 當任務失敗時(這4次試跑),而捆綁則默默地錯過了可分析的成功記錄。`611621809299494`. | `2423b960` (4次失敗+1次成功嘗試) | `tools/evidence_bundle.py` | `INSTRUMENTATION_GAP` |需要的手冊`databricks jobs export-run`; `gso-postmortem`沒有標記它|
 
-#### Section 3: AG hypotheses
+#### 第3節:特設小組假設
 
 ```text
 P6 (AG-3-E): Evidence-bundle attempt-aware lever_loop selection
@@ -485,34 +485,34 @@ P3 (AG-3-C): Forced structural synthesis on lever-5 drop
   Plan ref: 2026-05-04-question-shape-structural-synthesis-plan.md.
 ```
 
-#### Section 4: Feature flags
+#### 第4節:特色旗幟
 
-| Flag | Default | Disable | Plan |
+|旗幟|預設|禁用|計劃|
 |---|---|---|---|
-| `GSO_REGRESSION_DEBT_INVARIANT` | ON | `=0` | P1 |
-| `GSO_LEVER_QUALIFIED_PATCH_IDS` | ON | `=0` | P2 |
-| `GSO_FORCE_STRUCTURAL_SYNTHESIS_ON_LEVER5_DROP` | ON | `=0` | P3 |
-| (P4 + P6 are observability-only) | — | — | P4, P6 |
+| `GSO_REGRESSION_DEBT_INVARIANT` |開啟| `=0` | P1 |
+| `GSO_LEVER_QUALIFIED_PATCH_IDS` |開啟| `=0` | P2 |
+| `GSO_FORCE_STRUCTURAL_SYNTHESIS_ON_LEVER5_DROP` |開啟| `=0` | P3 |
+| (P4 + P6只有可觀察性) | — | — | P4, P6 |
 
-#### Section 5: Gate result
+#### 第5節:大門結果
 
-| Gate | Result | Evidence |
+|門|結果|證據|
 |---|---|---|
-| Byte-stable replay (flags off) | TBD per task | Each plan's Task N step "Run the replay suite" — must hold 13 passed / 2 skipped after every commit |
-| Full unit + integration sweep | TBD per task | Each plan's Task N step "Run the broader suite" — only pre-existing failures (`test_no_applied_recovery::test_harness_marks_no_applied_bundle_as_dead_on_arrival`, `test_applier_audit::test_harness_prints_applier_decisions_on_skip_eval`) may persist |
-| Skill accountability | P6 (evidence-bundle) closes the C-3-E gap; P4 (typed outcomes) closes the C-3-C and C-3-D gaps. Both must SHIP before P3 and Cycle 2 corpus re-runs are run, otherwise postmortem analysis of the re-runs has the same observability holes. | n/a |
-| Corpus delta (flags on) | TBD — corpus re-run pending on 7Now + airline | Hypothesis: 7Now `2423b960` should converge in ≤ 3 iterations once P3 emits a top-N example_sql for `gs_026` and a missing_filter example_sql for `gs_021`. Airline `2afb0be2` should converge similarly once P3 covers `gs_009` top-N collapse. |
+|位元組穩定重播(取消旗幟) | TBD每個任務|每個計劃的任務N步驟“重播套件執行”——每次執行後必須持有13個透過/2個跳過|
+|全單位+整合掃描| TBD每個任務|每個計劃的任務N步驟"執行更大的套房"——只有先前存在的失敗(`test_no_applied_recovery::test_harness_marks_no_applied_bundle_as_dead_on_arrival`, `test_applier_audit::test_harness_prints_applier_decisions_on_skip_eval`)可能會持續|
+|技能問責制| P6 (證據組合)縮小C-3-E差距;P4 (型別結果)關閉 C-3-C 和 C-3-D 的空白。SHIP在此之前P3和迴圈2體再執行, 否則對再執行的屍檢分析 具有相同的可觀察性孔。| n/a |
+|公司三角洲(懸掛旗幟) | TBD7 Now + airlines 等待執行|假設:現在7點`2423b960`3次迭代中應匯合一次P3發射頂Nexample_sql(單位:千美元)`gs_026`備註amissing_filter example_sql(單位:千美元)`gs_021`2. 航空公司`2afb0be2`{\fn黑體\fs22\bord1\shad0\3aHBE\4aH00\fscx67\fscy66\2cHFFFFFF\3cH808080}應該有一次相似的匯合P3覆蓋`gs_009`頂級倒塌。|
 
-#### Section 6: Decision
+#### 第6節:決定
 
-**Cycle 3 status: PLANNED.** Five sibling plans saved; no implementation has landed. Recommended landing order is P6 → P1 → P2 → P4 → P3 — this respects every dependency:
+**週期 3 狀態 :PLANNED.**拯救了五個兄弟計劃;沒有執行。P6 → P1 → P2 → P4 → P3這尊重每個相依:
 
-- P6 ships first because every subsequent corpus re-run's analysis depends on the bundle anchoring to the right attempt.
-- P1 + P2 are independent observability + structural fixes; either can ship next. P2 is the harder constraint because Cycle 2 corpus re-run **MUST NOT** run before P2 (the DOA ledger is non-injective until then).
-- P4 is the typed-reason-code supplier P3 emits. Without P4, P3's `NO_STRUCTURAL_CANDIDATE` record falls back to a generic reason and the postmortem can't tell it apart from the lever-5 gate drop.
-- P3 is the actual change that produces causal SQL-shape candidates. Lands last; corpus re-run gates open after P3 SHIPS.
+- P6首先,因為每個後續的主體 重新執行的分析 取決於捆綁錨 正確的嘗試。
+- P1 + P2是獨立的可觀察性+結構修補; 要麼是下一個。P2是一個更嚴格的限制, 因為迴圈 2 程式重新執行**MUST NOT**執行前P2 (聯合國DOA在此之前,分類賬是非注射的).
+- P4是打入理由碼的供應商P3發射,沒有P4, P3因為`NO_STRUCTURAL_CANDIDATE`記錄回落到一個通用的理由 死後除了槓桿 -5門的下降,無法分辨出來。
+- P3是產生因果關係的實際變化SQL- 選手,最後一塊土地;P3 SHIPS.
 
-#### Section 7: Seeds for next cycle
+#### 第7節:下一個週期的種子
 
 ```text
 C-3-A-followup (seed): cycle 2 DOA dedup correctness audit
@@ -554,29 +554,29 @@ C-3-D (seed): Phase H assembly degradation persists
   Blocking on: stdout-flush plan implementation.
 ```
 
-### Cycle 7 — 2026-05-04 — Lever-6 coverage for SQL-shape root causes
+### 第7期——2026-05-04——Lever-6覆蓋SQL- 形成根源
 
-**Inspiration:** [`docs/runid_analysis/2afb0be2-88b6-4832-99aa-c7e78fbc90f7/postmortem.md`](./runid_analysis/2afb0be2-88b6-4832-99aa-c7e78fbc90f7/postmortem.md). Two attempts of the same airline space, post-Cycle-2:
+**靈感:** [`docs/runid_analysis/2afb0be2-88b6-4832-99aa-c7e78fbc90f7/postmortem.md`](./runid_analysis/2afb0be2-88b6-4832-99aa-c7e78fbc90f7/postmortem.md)同一航空公司的兩次嘗試,即Cycle-2後:
 
-- Attempt `993610879088298` (retry): converged to 100% in 2 iterations. Iter-1 AG1 carried a Lever-6 `add_sql_snippet_filter`; iter-2 AG2 also emitted L6. `gs_009 missing_filter` was resolved by the L6 candidate.
-- Attempt `596465849524605` (fresh post-enrichment run): exhausted 5 iterations at 95.8%. No iteration's strategist response included any `add_sql_snippet_*` patch. `gs_009 missing_filter` remained hard at termination.
+- 嘗試`993610879088298` (重試): 在兩個迭代中匯合到100%. Iter-1AG1搭載Lever -6`add_sql_snippet_filter`; 斜線-2AG2還排放了L6。`gs_009 missing_filter`由L6候選人解決。
+- 嘗試`596465849524605` (新的濃縮後執行): 以95.8%的強度耗盡了5次重複。`add_sql_snippet_*`補丁。`gs_009 missing_filter`終止合同時仍然很困難。
 
-Both runs hit the same cluster (`H001 gs_009 missing_filter`, `recommended_levers=[3,5,6]`, `root_cause=missing_filter`) with the same RCA. The variance source is the LLM strategist's non-deterministic patch-type choice. Cycle 7 closes the variance by deterministically forcing one Lever-6 candidate when the predicate fires.
+兩跑都撞到了同一個星團(`H001 gs_009 missing_filter`, `recommended_levers=[3,5,6]`, `root_cause=missing_filter`)同樣的RCA。差異源為LLM策略家的非定型補丁型別選擇. 第7迴圈透過確定在上游火災時強制一名Lever-6候選人來關閉差異.
 
-#### Section 1: Corpus runs
+#### 第1節:公司執行
 
-| `opt_run_id` | Genie Space | Domain | Baseline % | Final % | Target QID(s) | Hard-fail QIDs at termination | Postmortem path |
+| `opt_run_id` | Genie Space |域名|基線%|最終百分比|目標QID(編號) |終止時難倒QID|死後路徑|
 |---|---|---|---|---|---|---|---|
-| `2afb0be2-88b6-4832-99aa-c7e78fbc90f7` (`596465849524605`) | airline | airline_ticketing_and_fare_analysis | 87.5% | 95.8% | gs_009 | gs_009 | [`postmortem.md`](./runid_analysis/2afb0be2-88b6-4832-99aa-c7e78fbc90f7/postmortem.md) |
-| `2afb0be2-88b6-4832-99aa-c7e78fbc90f7` (`993610879088298`) | airline | airline_ticketing_and_fare_analysis | 87.5% | 100.0% | gs_009 | (none) | (same; retry attempt) |
+| `2afb0be2-88b6-4832-99aa-c7e78fbc90f7` (`596465849524605`) |航空公司| airline_ticketing_and_fare_analysis | 87.5% | 95.8% | gs_009 | gs_009 | [`postmortem.md`](./runid_analysis/2afb0be2-88b6-4832-99aa-c7e78fbc90f7/postmortem.md) |
+| `2afb0be2-88b6-4832-99aa-c7e78fbc90f7` (`993610879088298`) |航空公司| airline_ticketing_and_fare_analysis | 87.5% | 100.0% | gs_009 | (無) | (相同; 重試嘗試) |
 
-#### Section 2: Postmortem clustering — findings that recur
+#### 第2節:屍檢分組——重複的調查結果
 
-| Cluster ID | Pattern | Run(s) it appears in | Stage / `decision_type` | Failure bucket | Skill that surfaced it |
+|叢集標識|圖案|執行(編號)它出現在|階段/`decision_type` |失敗的桶|技術,它浮出水面|
 |---|---|---|---|---|---|
-| C-7-A | Strategist non-deterministically omits Lever-6 (`add_sql_snippet_*`) for SQL-shape root causes (`missing_filter`, `wrong_aggregation`, etc.) even when the cluster's `recommended_levers` includes `6` and L6 is the recommended fix; produces run-to-run variance on otherwise resolvable hard QIDs. | `596465849524605` (variance source); `993610879088298` (variance fix exemplar) | `Proposal Generation` / `proposal_generated` | `LEVER_COVERAGE_GAP` (new bucket; not yet wired into `failure_bucketing.py` — observability deferred to Cycle 8 if pattern recurs) | `gso-lever-loop-run-analysis` cross-attempt diff |
+|C-7-A級|戰略家非決定性省略 Lever-6(`add_sql_snippet_*`)(單位:千美元)SQL- 形成根源(`missing_filter`, `wrong_aggregation`等 類.)即使是組`recommended_levers`包含`6`L6是推薦的修正;在否則可以解決的硬QID上產生執行中的差異.| `596465849524605` (差異來源); `993610879088298` (差異修正示例) | `Proposal Generation` / `proposal_generated` | `LEVER_COVERAGE_GAP` (新桶; 尚未連線`failure_bucketing.py`如果模式重現,可推遲到第8迴圈。) | `gso-lever-loop-run-analysis`交叉嘗試 diff|
 
-#### Section 3: AG hypothesis(es)
+#### 第3節:AG假設(對)
 
 ```text
 AG-7-A: Force one Lever-6 candidate when SQL-shape AG has no add_sql_snippet_* patch
@@ -589,28 +589,28 @@ AG-7-A: Force one Lever-6 candidate when SQL-shape AG has no add_sql_snippet_* p
   Plan ref: 2026-05-04-cycle-7-lever-6-coverage-sql-shape-plan.md (T1, T2, T3)
 ```
 
-#### Section 4: Feature flags introduced this cycle
+#### 第4節:本週期採用的特色旗幟
 
-| Flag | Default | Touches | Isolated test |
+|旗幟|預設|觸控|孤立試驗|
 |---|---|---|---|
-| `GSO_REQUIRE_LEVER6_FOR_SQL_SHAPE_RCA` | off | `harness._should_force_lever6_proposal`; `harness._force_lever6_proposal_for_ag`; harness per-AG post-aggregation insertion site | `tests/unit/test_cycle_7_force_lever6_predicate.py::test_predicate_false_when_flag_off`, `..._true_when_all_conditions_met` |
+| `GSO_REQUIRE_LEVER6_FOR_SQL_SHAPE_RCA` |關| `harness._should_force_lever6_proposal`; `harness._force_lever6_proposal_for_ag`; 利用每個AG的彙總後插入網站| `tests/unit/test_cycle_7_force_lever6_predicate.py::test_predicate_false_when_flag_off`, `..._true_when_all_conditions_met` |
 
-#### Section 5: Gate results
+#### 第5節:大門結果
 
-| Gate | Status | Evidence |
+|門|狀態|證據|
 |---|---|---|
-| Byte-stable replay (flags off) | PASS at each T1-T3 commit | `pytest packages/genie-space-optimizer/tests/replay/test_lever_loop_replay.py::test_run_replay_airline_real_v1_within_burndown_budget -xvs` at `BURNDOWN_BUDGET=0` (13 active gates green) |
-| Corpus delta (flag on) | PENDING fresh airline pilot post-Cycle-6-validation | airline `596465849524605` post-enrichment retry with `GSO_REQUIRE_LEVER6_FOR_SQL_SHAPE_RCA=1`; expect terminal 100% with `gs_009` resolved by `add_sql_snippet_filter` |
-| Skill accountability — `gso-lever-loop-run-analysis` surfaces `GSO_LEVER6_FORCED_V1` | LANDED at T2 | `parse_lever6_forced_marker` exposed; postmortem template adds a `Lever-6 forced (Cycle 7)` row alongside the existing `Iteration budget (Cycle 5 T1)` row |
+|位元組穩定重播(取消旗幟) | PASS每一T1-T3型| `pytest packages/genie-space-optimizer/tests/replay/test_lever_loop_replay.py::test_run_replay_airline_real_v1_within_burndown_budget -xvs`時間`BURNDOWN_BUDGET=0` (13個綠色有效閘門) |
+|公司三角洲(開啟旗幟) | PENDING新型航空公司試跑Cycle-6認證後|航空公司`596465849524605`濃縮後重試`GSO_REQUIRE_LEVER6_FOR_SQL_SHAPE_RCA=1`; 期望終端100%使用`gs_009`解決`add_sql_snippet_filter` |
+|技能問責制——`gso-lever-loop-run-analysis`表面`GSO_LEVER6_FORCED_V1` | LANDED在 T2 時| `parse_lever6_forced_marker`暴露;死後模板新增a`Lever-6 forced (Cycle 7)`與現有的`Iteration budget (Cycle 5 T1)`線條|
 
-#### Section 6: Decision
+#### 第6節:決定
 
-`HOLD` — Code lands flag-off independently of Cycle 6 validation. Decision flips to `SHIPPED` after:
-1. Cycle 6 validation closes on a fresh real-Genie airline run.
-2. Cycle 7 corpus delta gate passes on a fresh airline run with `GSO_REQUIRE_LEVER6_FOR_SQL_SHAPE_RCA=1`.
-3. `_flag_default_on` migration commits (one-line change to `require_lever6_for_sql_shape_rca_enabled`).
+`HOLD`——除第6輪驗證外,程式碼著陸。`SHIPPED`之後:
+1. 第六輪驗證結束於新的真實...Genie飛機執行。
+2. 7環形三角洲大門透過新航空公司`GSO_REQUIRE_LEVER6_FOR_SQL_SHAPE_RCA=1`.
+3. `_flag_default_on`移民承諾(單行更改為`require_lever6_for_sql_shape_rca_enabled`).
 
-#### Section 7: Seeds for next cycle
+#### 第7節:下一個週期的種子
 
 ```text
 C-7-B (seed): Strategist's AG-emit prompt does not enumerate `recommended_levers` from the cluster.
@@ -626,138 +626,138 @@ C-7-C (seed): Clusterer / RCA root-cause flips for the same QID across iteration
 
 ---
 
-### Cycle 8 (2026-05-05) — Invariant warn-and-degrade policy
+### 週期8(2026-05-05)- 一貫的警告和降級政策
 
-**Trigger run:** `2026-05-05 06:56:03 UTC` lever-loop crash on `airline_ticketing_and_fare_analysis`. ``gs_009`` was quarantined by the pre-loop arbiter (``_run_arbiter_corrections``); during the loop a side-effect patch in a different cluster moved it into the passing set; ``assert_quarantine_attribution_sound`` raised on what is in fact a desirable end state ("a quarantined qid recovered") and crashed the loop.
+**觸發執行 :** `2026-05-05 06:56:03 UTC`啟動槓桿啟動`airline_ticketing_and_fare_analysis`. ``gs_009``被逃難前仲裁人隔離(``_執行_仲裁員_更正``);在環繞過程中,一個不同叢集中的副作用補丁將其移動到過路集中;``assert_quarantine_attribution_sound``提出什麼實際上是理想的結束狀態("一個隔離的qid恢復")並打破了迴圈。
 
-**Plan:** [`2026-05-05-invariant-warn-and-degrade-policy-plan.md`](./2026-05-05-invariant-warn-and-degrade-policy-plan.md).
+**計劃:** [`2026-05-05-invariant-warn-and-degrade-policy-plan.md`](./2026-05-05-invariant-warn-and-degrade-policy-plan.md).
 
-**Goal:** No ``AssertionError`` raised from ``src/genie_space_optimizer/`` should ever crash a production lever-loop run. CI / replay opt into strict behaviour via ``GSO_INVARIANT_STRICT=1`` (or the existing ``GSO_DECISION_EMITTER_STRICT=1``); the production deploy default is **lenient** so a single drift event does not cost the operator a multi-iteration run.
+**目標:**沒有``盜版錯誤``從``src/genie_space_optimizer/``CI / 重播選擇透過``GSO_INVARIANT_STRICT=1`` (或現有的``GSO_DECISION_EMITTER_STRICT=1``); 生產部署預設值**寬大**因此,一個單一的漂移事件不會使操作員花費一次多點輸入執行.
 
-**Architecture**
+**建築**
 
-| Site | Helper | Lenient degradation |
+|站點|幫助|易降解|
 |---|---|---|
-| ``assert_quarantine_attribution_sound`` (``control_plane.py:1007``) | harness ``_enforce_quarantine_attribution_invariant`` | release recovered qids from ``correction_state["quarantined_qids"]`` + emit ``QID_RELEASED_FROM_QUARANTINE`` record + ``GSO_INVARIANT_VIOLATION_V1`` marker |
-| ``assert_regression_debt_partition_complete`` (``control_plane.py:662``) | harness ``_enforce_regression_debt_partition_invariant`` | bookkeeping-only: emit ``REGRESSION_DEBT_PARTITION_INCOMPLETE`` record + marker; acceptance outcome unchanged |
-| ``_assert_cap_conservation`` (``patch_selection.py:145``) | new ``on_violation`` kwarg + ``reconcile_cap_conservation`` pure helper | truncate extras / pad missing with ``decision="dropped" reason="cap_conservation_repaired"``; emit typed record + marker |
-| ``_build_summary_row`` (``evaluation.py``, ``GSO_ASSERT_ROW_CANONICAL=1`` branch) | new ``on_violation`` kwarg routed through policy | log warning + continue with empty rationale; ``GSO_ASSERT_ROW_CANONICAL=1`` AND ``GSO_INVARIANT_STRICT=1`` still raises |
-| ``assert_soft_cluster_currency`` (``control_plane.py:1054``) | already covered upstream by ``cluster_formation_recovery.recover_from_soft_cluster_drift``; no new wrapper needed | (existing recovery preserved) |
+| ``assert_quarantine_attribution_sound`` (``control_plane.py:1007``) |繩子``_執行_檢疫_歸屬_變化`` |釋放從``correction_state["quarantined_qids"]``+ 發射``QID_RELEASED_FROM_QUARANTINE``記錄 +``GSO_INVARIANT_VIOLATION_V1``標記|
+| ``assert_regression_debt_partition_complete`` (``control_plane.py:662``) |繩子``_執行_迴歸_債務_分割槽_變化`` |只記賬: 發售``REGRESSION_DEBT_PARTITION_INCOMPLETE``記錄 + 標記; 接受結果不變|
+| ``_主張_上限_養護`` (``patch_selection.py:145``) |新設``on_violation``寬度+``reconcile_cap_conservation``純助手|切換額外/ 墊缺失``裁決=“已放棄”理由=”cap_conservation_repaired"``; 傳送打入的記錄 + 標記|
+| ``_建置_內容提要_線條`` (``evaluation.py``, ``GSO_ASSERT_ROW_CANONICAL=1``分支) |新設``on_violation``kwarg 透過策略路由|日誌警告+ 以空理由繼續;``GSO_ASSERT_ROW_CANONICAL=1`` AND ``GSO_INVARIANT_STRICT=1``還在籌錢|
+| ``assert_soft_cluster_currency`` (``control_plane.py:1054``) |已覆蓋上游``cluster_formation_recovery.recover_from_soft_cluster_drift``;不需要新套件| (已儲存的回收款) |
 
-**Commits**
+**提交**
 
-- ``37f17b4`` — N4 T1: ``invariant_policy.py`` module + 6 unit tests.
-- ``f89eab3`` — N4 T2+T3: 5 new ``ReasonCode`` values, 4 typed emitter helpers, ``gso_invariant_violation_marker`` + 8 unit tests.
-- ``ca7d4fa`` — N4 T4: ``_enforce_quarantine_attribution_invariant`` + harness wiring at ``harness.py:13699`` + 4 unit tests.
-- ``2221eea`` — N4 T5: ``_enforce_regression_debt_partition_invariant`` + harness wiring at ``harness.py:11195`` + 3 unit tests.
-- ``efcb28c`` — N4 T6+T7: ``reconcile_cap_conservation`` + ``on_violation`` kwarg on ``_assert_cap_conservation`` + 6 unit tests.
-- ``6aba438`` — N4 T8: ``on_violation`` kwarg on ``_build_summary_row`` + 3 unit tests.
+- ``(單位:千美元)``- N4 T1型:``invariant_policy.py``模組+6單元測試。
+- ``f89eab3 (中文(簡體) ).``- N4 T2+T3:5個新的``理由程式碼``值,4個鍵入的發射器幫助器,``gso_invariant_violation_marker``+8單元測試.
+- ``ca7d4fa (法語)``− N4 T4:``_執行_檢疫_歸屬_變化``+ 帶線``harness.py:13699``+4單元測試.
+- ``2221eea (韓語)``- N4 T5型:``_執行_迴歸_債務_分割槽_變化``+ 帶線``harness.py:11195``+3單元測試.
+- ````− N4 T6+T7:``reconcile_cap_conservation`` + ``on_violation``開啟``_主張_上限_養護``+6單元測試.
+- ``6aba438號``- N4 T8型:``on_violation``開啟``_建置_內容提要_線條``+3單元測試.
 
-**Verification**
+**核查**
 
-- 55 passed across the full N4 unit-test suite (``test_invariant_policy``, ``test_quarantine_lenient_release``, ``test_regression_debt_partition_lenient``, ``test_cap_conservation_repair``, ``test_summary_judges_lenient``, ``test_decision_emitters``, ``test_run_analysis_contract``).
-- 13 passed / 2 skipped on ``test_lever_loop_replay`` at ``BURNDOWN_BUDGET=0`` after every commit; replay byte-stability holds because ``run_replay`` walks pre-recorded events and never invokes the new helpers.
+- 55次透過完整的N4單元測試套房(``test_invariant_policy``, ``test_quarantine_lenient_release``, ``test_regression_debt_partition_lenient``, ``test_cap_conservation_repair``, ``test_summary_judges_lenient``, ``test_decision_emitters``, ``test_run_analysis_contract``).
+- 13透過 / 2 跳過``test_lever_loop_replay``時間``BURNDOWN_BUDGET=0``每次犯規後; 重放位元組穩定值, 因為``run_replay``步行預錄事件,從不援引新的幫助者。
 
-**Production-default contract**
+**生產違約合同**
 
-``GSO_INVARIANT_STRICT`` is **off by default** on the production deploy; CI / replay tooling sets it (or ``GSO_DECISION_EMITTER_STRICT``, the existing fallback) to keep the loud failure mode for wiring bugs. Production reviews ``GSO_INVARIANT_VIOLATION_V1`` markers in the postmortem bundle — marker frequency is itself a health signal.
+``GSO_INVARIANT_STRICT``這是**預設關閉**/重播工具設定(或``GSO_DECISION_EMITTER_STRICT``後退時)來保持佈線錯誤的響度故障模式。``GSO_INVARIANT_VIOLATION_V1``死後捆綁中的標記——標記頻率本身就是一種健康訊號.
 
-**Status:** SHIPPED.
-
-
-## Cycle 10 — RCA Grounding & Loop-Control Reliability (2026-05-05)
-
-**Anchor run:** [`1099b152-8655-4f1e-ab43-1240a9400280`](./runid_analysis/1099b152-8655-4f1e-ab43-1240a9400280/postmortem.md)
-
-**Workstreams (all default-on):**
-
-- W1 — `rca_ungrounded_record` wired for unfit-RCA clusters (`GSO_RCA_UNGROUNDED_RECORDS_ENABLED`); wraps `unresolved_rca_records` filtered to clusters where AG was emitted.
-- W2 — AG `Levers ⊇ cluster.recommended_levers` (`GSO_AG_LEVERS_UNION_RECOMMENDED`); `union_ag_levers_with_recommended` helper, wired through `diagnostic_action_group_for_cluster` (which the AG decomposer also uses), plus `build_ag_emit_prompt_clusters_block` for the strategist prompt.
-- W3 — typed outcomes for the Cycle 7 N3 force-Lever-6 silent path (`GSO_LEVER6_FORCE_TYPED_OUTCOMES`); replaces the `harness.py:16135-16146` swallow with `LEVER6_FORCE_LLM_DECLINED` / `LEVER6_FORCE_RAISED` / `PROPOSAL_GENERATION_EMPTY` records via `_emit_force_l6_outcome`.
-- W4 — patch-aware narrow-L6 replacement (`GSO_L6_NARROW_REPLACEMENT_PATCH_AWARE`); `narrow_replacement_diagnosis` partitions filter vs measure/expression and emits `NARROW_NOT_APPLICABLE` at HCRF sites with L5 example_sql fallback.
-- W5 — DOA fingerprint patch-body match (`GSO_DOA_FINGERPRINT_PATCH_BODY_MATCH`); `DoaFingerprintBuffer` indexes both `patch_retry_signature` and `patch_body_fingerprint`, catching `update_instruction_section ↔ rewrite_instruction` shape splits.
-- W6 — plateau guard counts convergence-quarantined hard qids (`GSO_PLATEAU_COUNTS_QUARANTINED`); `compute_current_hard_qids` set-algebra helper folds quarantined qids back into the "still hard" set so the Cycle 9 W2 open-hard guard fires.
-- W7 — single-source proposal-consumed flag (`GSO_PROPOSAL_TRACE_ONE_SOURCE`); `compute_proposal_consumed_flag` pure helper landed for future trace/acceptance-emit migrations (no inline `consumed=...` call-sites exist on HEAD today, so the migration is no-op).
-- W8 — `AG_LEVERS_UNIONED` typed observability for W2; `emit_ag_levers_unioned_if_widened` helper wired at the AG-emit finalize site, reading `_levers_before_union` from the union helper.
-
-**Verification**
-
-- 3613 passed / 1 skipped / 3 xfailed across the full GSO unit-test suite (``pytest tests/unit/ -q``).
-- 13 passed / 2 skipped on ``test_lever_loop_replay`` at ``BURNDOWN_BUDGET=0`` for both flag-off and flag-on configurations — replay byte-stability holds in both directions.
-
-**Production-default contract:** all eight Cycle 10 flags ship default-on. CI/replay tooling sets each `GSO_*=0` to preserve byte-stable legacy paths (PF-3 baseline 13 passed / 2 skipped).
-
-**Corpus delta:** corpus run on the airline space deferred — to be launched from a Databricks workspace post-deploy and documented in a follow-up postmortem under `runid_analysis/<post-cycle-10-run-id>/`.
-
-**Status:** SHIPPED.
+**狀態 :** SHIPPED.
 
 
-## Phase H — Iteration Content Completeness (2026-05-05)
+## 第10期——RCA定位迴圈控制可靠性( L)(2026-05-05)
 
-**Anchor run:** [`1099b152-8655-4f1e-ab43-1240a9400280`](./runid_analysis/1099b152-8655-4f1e-ab43-1240a9400280/postmortem.md)
+**鎖定執行 :** [`1099b152-8655-4f1e-ab43-1240a9400280`](./runid_analysis/1099b152-8655-4f1e-ab43-1240a9400280/postmortem.md)
 
-**Plan:** [`2026-05-05-phase-h-iteration-content-completeness-plan.md`](./2026-05-05-phase-h-iteration-content-completeness-plan.md)
+**工作流程(全部預設值):**
 
-**Defects fixed:**
+- W1 - (英語).`rca_ungrounded_record`被竊聽不合適...RCA分組(`GSO_RCA_UNGROUNDED_RECORDS_ENABLED`); 套件`unresolved_rca_records`過濾到 AG 發射的叢集 。
+- W2 — 非洲集團`Levers ⊇ cluster.recommended_levers` (`GSO_AG_LEVERS_UNION_RECOMMENDED`); `union_ag_levers_with_recommended`幫助, 連線到`diagnostic_action_group_for_cluster` (AG 分解器也使用)外加時`build_ag_emit_prompt_clusters_block`為戰略家的提示。
+- W3 — 迴圈 7 N3 力- Lever-6 無聲路徑的輸入結果(`GSO_LEVER6_FORCE_TYPED_OUTCOMES`); 替換`harness.py:16135-16146`吞進去`LEVER6_FORCE_LLM_DECLINED` / `LEVER6_FORCE_RAISED` / `PROPOSAL_GENERATION_EMPTY`透過`_emit_force_l6_outcome`.
+- W4 — 補丁意識窄 L6 替換(`GSO_L6_NARROW_REPLACEMENT_PATCH_AWARE`); `narrow_replacement_diagnosis`分割槽過濾器對measure/expression傳送`NARROW_NOT_APPLICABLE`時間HCRF有L5的站點example_sql倒車
+- W5 — (英語).DOA指紋補丁體匹配(`GSO_DOA_FINGERPRINT_PATCH_BODY_MATCH`); `DoaFingerprintBuffer`兩項指數`patch_retry_signature`和`patch_body_fingerprint`,捕捉`update_instruction_section ↔ rewrite_instruction`形狀分裂。
+- W6 — 高原守備計數趨同- Quarantined hard qids(`GSO_PLATEAU_COUNTS_QUARANTINED`); `compute_current_hard_qids`設定代數幫助器將隔離的qids折回"仍然堅硬"的設定,所以迴圈9W2開放硬質的崗哨火.
+- W7——單源建議書消費旗.(`GSO_PROPOSAL_TRACE_ONE_SOURCE`); `compute_proposal_consumed_flag`純幫助者登陸未來trace/acceptance-emit移民人數(無內線`consumed=...`電話站點HEAD今天,所以遷移是沒有的).
+- W8 — (英語).`AG_LEVERS_UNIONED`鍵入W2的可觀察性;`emit_ag_levers_unioned_if_widened`在 AG-emit 定稿站點安裝了電線, 讀取`_levers_before_union`從工會幫助者。
 
-- D1 — Iterations missing from operator transcript. Run 1099b152's transcript was 567 bytes (header only) because both rolled-back iterations exited at the content-regression `continue` before the end-of-body content-population block ran. Tasks T1-T7.
-- D2 — Stages 01 / 03 / 06 / 07 not captured to MLflow. Four `_StageCtx` initialisations hard-coded `mlflow_anchor_run_id=None`, so `wrap_with_io_capture` short-circuited. Task T8.
-- D3 — Stage 09 (acceptance) captured input but not output / decisions. `wrap_with_io_capture` skipped output / decisions writes when the wrapped stage raised. Task T9.
+**核查**
 
-**Iteration outcome (`exit_path`)**
+- 3613透過 / 1 跳過 / 3 x 整個失敗GSO單元測試套件(``測試tests/unit/- q (英語).``).
+- 13透過 / 2 跳過``test_lever_loop_replay``時間``BURNDOWN_BUDGET=0``對於旗下和旗上兩種配置——重播位元組穩定性在兩個方向上保持.
 
-`_build_iteration_summary_dict` now exposes a canonical iteration-outcome label as `exit_path`. Values:
+**生產違約合同:**所有八輪10旗艦預設CI/replay每個工具集`GSO_*=0`儲存位元組穩定遺留路徑(PF-3 基線 13透過/ 2 跳過).
 
-- `completed` — iteration ran end-of-body cleanly.
-- `rolled_back` — content-regression rollback (the run-1099b152 path).
-- `applier_failed` — applier raised on at least one patch.
-- `post_grounding_skip` — RCA grounding gate dropped every patch.
-- `proposals_empty` — strategist returned zero proposals for the AG.
-- `ag_identity_skip` — AG collided with the do-not-retry forbidden set.
-- `no_pending_ags_first_pass` — AG was dead-on-arrival; survivors empty.
-- `no_pending_ags_second_pass` — pre-AG snapshot failed; survivors empty.
-- `skipped_no_applied_patches` — all patches dropped at blast-radius gate.
-- `no_actionable_clusters` — no hard / soft clusters remain.
-- `strategy_zero_ags` — strategist returned zero AGs.
-- `in_progress` — pre-stamp stub (set by `_stamp_iteration_stub` immediately after `iteration_counter += 1`); only visible if a future code path skips both `_finalize_iteration_summary` and the end-of-body finalise.
+**公司三角洲:**航空空間上執行的體積Databricks調動後的工作空間和在後屍檢中記錄的情況`runid_analysis/<post-cycle-10-run-id>/`.
 
-The renderer surfaces it as `- exit_path: <value>` in the iteration's summary block.
+**狀態 :** SHIPPED.
 
 
-## Cycle 11 — Honest Loop Pilot (2026-05-05)
+## Phase H重複內容完整性(2026-05-05)
 
-**Anchor runs:** [`1099b152-8655-4f1e-ab43-1240a9400280`](./runid_analysis/1099b152-8655-4f1e-ab43-1240a9400280/postmortem.md) (airline), [`3b050ec5-4032-457f-a785-2d1a3942a097`](./runid_analysis/3b050ec5-4032-457f-a785-2d1a3942a097/postmortem.md) (7NOW)
+**鎖定執行 :** [`1099b152-8655-4f1e-ab43-1240a9400280`](./runid_analysis/1099b152-8655-4f1e-ab43-1240a9400280/postmortem.md)
 
-**Workstreams:**
+**計劃:** [`2026-05-05-phase-h-iteration-content-completeness-plan.md`](./2026-05-05-phase-h-iteration-content-completeness-plan.md)
 
-- T1–T8 (Tasks 1–8): Typed `producer_exception_record` at 19 producer sites across the harness; stage-IO failures land in `manifest.missing_pieces` rather than being silently swallowed. Phase H manifest validates declared paths.
-- T9–T12 (Tasks 9–12): 8-invariant suite (I1–I8) covering Phase B record completeness, lever coherence, acceptance bucket partition, silent-retry guard, replay validity, manifest path equivalence, RCA grounding presence, and plateau input correctness. Suite wired into the iteration epilogue with per-cycle binary decision gate.
-- T13 (Task 13): Strategist AG-emit lever union (`GSO_AG_LEVERS_UNION_RECOMMENDED`) — closes I2 for future runs.
-- T14 (Task 14): Diagnostic AG `missing_filter` → L6 (`GSO_DIAGNOSTIC_AG_MISSING_FILTER_L6`) — closes root-cause for filter-shaped hard clusters.
-- T15 (Task 15): Plateau input from journey ledger after rollback (`GSO_PLATEAU_JOURNEY_LEDGER_SOURCE`) — closes I8 for future runs.
-- T16 (Task 16): Falsification probe doc skeleton landed.
-- T17 (Task 17, this entry): Projection enrichment for `_fixture_to_evidence` + pilot run.
+**已修復的缺陷 :**
 
-**Pilot run — binary outcome:**
+- D1 — 操作員筆錄中缺少重複。 執行 1099b152 的筆錄為 567 位元組(僅頁首)因為兩個回滾迭代在內容迴轉時退出`continue`在最終內容-人口塊執行之前。 Tasks T1-T7.
+- D2 — 階段01 / 03 / 06 / 07 未捕獲至MLflow4個`_StageCtx`硬碼初始化`mlflow_anchor_run_id=None`這樣`wrap_with_io_capture`短路。任務 T8。
+- D3——09階段(接受情況)記錄了投入,但沒有產出/決定。`wrap_with_io_capture`當被包裹的階段升起時跳過輸出/ 決定。 任務 T9 。
 
-The enriched `_fixture_to_evidence` projection derives iteration-level `ags`, `applied_patches`, `acceptance_decision`, `open_hard_cluster_ids`, `rca_cards_present`, `selected_ag_id`, `proposal_count`, and `applied_patch_body_fingerprints` from the fixture's `decision_records` and `strategist_response`. This gives the 8-invariant suite visibility into the actual failure modes the postmortems documented.
+**迭代結果(`exit_path`)**
 
-| Fixture | Violations | Invariant IDs | Detail |
+`_build_iteration_summary_dict`現在暴露出一個犬類迭代-結果標籤`exit_path`。數值:
+
+- `completed`- 迭代是乾淨的
+- `rolled_back`——內容後退回滾.(執行 1099b152 路徑).
+- `applier_failed`- 至少用一個補丁加起來
+- `post_grounding_skip` — RCA著陸門掉了所有補丁
+- `proposals_empty`——戰略家退回AG零提案.
+- `ag_identity_skip`——AG與禁藥套件相撞.
+- `no_pending_ags_first_pass`——AG在抵達時死亡;倖存者空虛.
+- `no_pending_ags_second_pass`—— AG 前快照失敗; 倖存者空 。
+- `skipped_no_applied_patches`所有補丁都落在了輻射門上
+- `no_actionable_clusters`——不再保留硬/軟叢集.
+- `strategy_zero_ags`——戰略家返回零AG.
+- `in_progress`- 印章前結巴(設定`_stamp_iteration_stub`緊接著`iteration_counter += 1`); 只有當未來的程式碼路徑跳過兩者時才可見`_finalize_iteration_summary`和身體的終結。
+
+製造器顯示為`- exit_path: <value>`在重複的彙總塊。
+
+
+## 第11期——誠實迴圈試驗(2026-05-05)
+
+**Anchor 執行 :** [`1099b152-8655-4f1e-ab43-1240a9400280`](./runid_analysis/1099b152-8655-4f1e-ab43-1240a9400280/postmortem.md) (航空公司), [`3b050ec5-4032-457f-a785-2d1a3942a097`](./runid_analysis/3b050ec5-4032-457f-a785-2d1a3942a097/postmortem.md) (7NOW (英語).)
+
+**工作流程 :**
+
+- T1 - T8 電話(任務 1 - 8): 鍵入`producer_exception_record`(a) 在19個生產點上,整個水管;`manifest.missing_pieces`而不是被默默吞沒Phase H顯示驗證已宣告路徑 。
+- T9 - 電話T12 (任務 9 - 12): 8 套間(I1 - I8 (中文(簡體) ).)覆蓋Phase B記錄完整性、槓桿一致性、接受桶分割槽、靜音-重試守護、重播有效性、顯示路徑等同性,RCA修正存在和高原輸入正確性 套件用每個週期的二進位制決定門連線到迭代上
+- T13 (任務13):戰略家AG-emit槓桿聯盟(`GSO_AG_LEVERS_UNION_RECOMMENDED`)——關閉I2未來執行.
+- T14 (任務14): 診斷小組`missing_filter`• L6(`GSO_DIAGNOSTIC_AG_MISSING_FILTER_L6`)——關閉root-因為濾波器形狀的硬叢集.
+- T15 (任務15): 回滾後從行程分類賬中輸入高原(`GSO_PLATEAU_JOURNEY_LEDGER_SOURCE`)——關閉I8未來執行.
+- T16 (任務16): 偽造探測器 doc骨架落地.
+- T17 (任務 17, 本條目): 投影濃縮`_fixture_to_evidence`+試執行.
+
+**試點執行——二進位制結果:**
+
+豐富`_fixture_to_evidence`預測產生的迭代級別`ags`, `applied_patches`, `acceptance_decision`, `open_hard_cluster_ids`, `rca_cards_present`, `selected_ag_id`, `proposal_count`,以及`applied_patch_body_fingerprints`從修正的`decision_records`和`strategist_response`這使8種變化無常的套房在記錄的死後模式中具有可見度。
+
+|修正線|違反|不定身份證明|細節|
 |---|---|---|---|
-| airline (`1099b152`) | 1 | I4 | `same_body_fingerprints_after_rollback`: AG `AG_DECOMPOSED_H004` re-applied identical patch bodies `['P001#1', 'P001#2', 'P001#3']` after a rollback in iter 1 → iter 2 |
-| 7NOW (`3b050ec5`) | 3 | I4 | `consecutive_empty_proposals_same_ag`: AG `AG1` produced 0 proposals in consecutive iteration pairs (2→3, 3→4, 4→5) |
+|航空公司(`1099b152`) | 1 |一級| `same_body_fingerprints_after_rollback``AG_DECOMPOSED_H004`重新應用相同的補丁體`['P001#1', 'P001#2', 'P001#3']`倒轉1~2|
+|7NOW (英語).(`3b050ec5`) | 3 |一級| `consecutive_empty_proposals_same_ag``AG1`連續重複對0份提案(2→3, 3→4, 4→5) |
 
-**Result: Case B — I4 fires on both fixtures.**
+**結果:案件B——兩個修正裝置發生I4火災。**
 
-I4 (`no_silent_retry`) is the invariant that catches both failure modes: identical-body re-application after rollback (airline) and spin-in-place with zero proposals (7NOW). Both were documented in the cross-run postmortems as the primary loop-control failures. The invariants I1, I2, I3, I5, I6, I7, I8 are all green on both fixtures.
+一級(`no_silent_retry`)是捕獲兩種失敗模式的不變數: 倒轉後同一體重新應用(航空公司)和零提案的旋轉位置(7NOW (英語).)兩者在交叉執行的屍檢中被記錄為主要迴圈控制故障,其中不變數I1,I2,I3,I5,I6,I7,I8在兩種修正裝置上都是綠色的.
 
-**Cycle 12 scope (named by this outcome):** I4 — implement a DOA (do-not-retry) guard that detects same-body-fingerprint re-application and consecutive-empty-proposal spin, and either diversifies the proposal or terminates the cluster. The guard must fire before AG selection, not after rollback detection.
+**第12週期範圍(由本結果命名):**I4——執行aDOA (不重試)守護符可以檢測同體-指印重施和連續的空心-建議旋轉,或者對建議進行潛水,或者終止叢集。守護符必須在AG選擇前開火,而不是在回滾檢測後開火。
 
-**Verification**
+**核查**
 
-- 4 passed on `tests/replay/test_invariants_against_fixtures.py` (2 load + 2 pilot diagnostic).
-- 3712 passed / 8 skipped / 3 xfailed on the full `tests/unit tests/replay` suite at `BURNDOWN_BUDGET=0`.
+- 4歲`tests/replay/test_invariants_against_fixtures.py` (2載+2試驗診斷).
+- 3712透過 / 8 跳過 / 3 x 全部失敗`tests/unit tests/replay`套間在`BURNDOWN_BUDGET=0`.
 
-**Status:** SHIPPED (Case B — failing invariant IDs I4 on both fixtures name Cycle 12 scope).
+**狀態 :** SHIPPED (案例B——兩種修正名稱上的不常變的ID I4).
 
-**Status:** SHIPPED.
+**狀態 :** SHIPPED.

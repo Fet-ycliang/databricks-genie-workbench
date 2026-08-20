@@ -1,29 +1,29 @@
 ---
-name: Bug Report
-about: Report a bug to help us improve Genie Workbench
+name: 錯誤回報
+about: 回報錯誤以協助我們改善 Genie Workbench
 labels: bug
 ---
 
-> **This is a public repository.** Do not include customer names, workspace URLs, access tokens, or any customer-identifiable information. If your bug involves a customer environment, report it in **#genie-workbench** on Slack instead.
+> **這是公開 repository。** 請勿包含客戶名稱、工作區 URL、存取權杖或任何可識別客戶的資訊。如果錯誤涉及客戶環境，請改在 Slack 的 **#genie-workbench** 回報。
 
-## Describe the bug
+## 描述錯誤
 
-A clear and concise description of what the bug is.
+清楚且簡潔地描述錯誤內容。
 
-## Steps to reproduce
+## 重現步驟
 
-1. Go to '...'
-2. Click on '...'
-3. See error
+1. 前往 '...'
+2. 按一下 '...'
+3. 查看錯誤
 
-## Expected behavior
+## 預期行為
 
-What you expected to happen.
+描述您預期發生的情況。
 
-## Screenshots
+## 螢幕擷取畫面
 
-If applicable, add screenshots to help explain the problem.
+如適用，請新增螢幕擷取畫面以協助說明問題。
 
-## Additional context
+## 其他內容
 
-Add any other context about the problem here.
+請在此新增問題的其他相關內容。

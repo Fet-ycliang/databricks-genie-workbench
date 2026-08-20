@@ -1,13 +1,13 @@
-# 06 — Finalize, Repeatability, Deploy
+# 06——完成,可重複,部署.
 
-## Purpose
+## 目的
 
-The lever loop produces a *candidate* configuration that beat the train benchmark. Tasks 5 (Finalize) and 6 (Deploy) decide whether that candidate is good enough to ship and, if so, ship it safely to a prod or cross-workspace target.
+槓桿迴圈產生一個*候選人*超過列車基準的配置 。 任務 5(最後敲定)第6條(部署)確定該候選人是否足以運送,如果是的話,將它安全地運送到鋪設或跨工作空間的目標。
 
-> **Mental frame**
-> Finalize is the optimizer's *generalization test*. Deploy is its *promotion gate*. Together they make sure the configuration that ships is the configuration that was proven, not the configuration that was last edited.
+> **心理框架**
+> 完成是最佳化器的*通用化測試*部署是其*升級門*。它們共同確保船舶的配置是被證明的配置,而不是上次編輯的配置。
 
-## The Promotion Pipeline
+## 推廣管道
 
 ```mermaid
 flowchart LR
@@ -37,11 +37,11 @@ flowchart LR
     class CHAMP,DEPLOY,TARGET ship
 ```
 
-## 5. Finalize
+## 5. 定稿
 
-### 5.1 Held-Out Evaluation
+### 5.1 超時評價
 
-The held-out benchmark was carved out at preflight and *never seen* by the lever loop. Finalize runs the candidate config through the held-out questions, scoring with the same CODE + LLM judge panel the train benchmark used.
+在試跑前和*從沒見過*將候選人的配置透過被擱置的問題完成,並使用同樣的評分CODE + LLM法官小組 列車基準使用。
 
 ```mermaid
 flowchart LR
@@ -53,13 +53,13 @@ flowchart LR
     class BENCH wall
 ```
 
-**Why it matters:** A candidate that beat the train set could have *overfit* to the patterns in those specific questions. The held-out set tests whether the gain generalizes. If held-out accuracy is materially worse than train, the candidate is flagged as overfit and the operator decides whether to ship it.
+**為什麼這很重要:**一個擊敗列車的選手*超尺寸*如果被擱置的準確性比火車嚴重差,則候選人被標記為超合身,操作者決定是否發貨。
 
-**Outputs:** `finalize/held_out_scoreboard.json` with per-question verdicts and an overall held-out vs train delta.
+**產出:** `finalize/held_out_scoreboard.json`與每個問題的判決 和總體擱置 與火車三角洲。
 
-### 5.2 Repeatability Passes
+### 5.2 重複通行證
 
-The same candidate config is then run through the train benchmark **N times** (default 3) to test whether the score is *stable* under retries.
+同樣的候選人配置透過列車基準執行**無次數** (預設 3)測試分數是否為*穩定*正在重審中。
 
 ```mermaid
 sequenceDiagram
@@ -76,52 +76,52 @@ sequenceDiagram
     H->>H: compute repeatability metrics<br/>(mean, variance, drift)
 ```
 
-**Why it matters:** LLM-graded scores can be noisy. A candidate whose accuracy swings 8% between runs is not yet trustworthy, even if its mean is high. Repeatability turns variance into a visible metric.
+**為什麼這很重要:** LLM- 分級得分可能很吵。 考生的精確度在執行間波動8%, 即便其平均值很高, 也仍然不可信。 重複性會把差異變成一個可見的衡量標準 。
 
-**Outputs:** `finalize/repeatability_scoreboard.json` with mean, variance, and per-pass deltas. Repeatability scorers are composed via `make_repeatability_scorers` in [`optimization/scorers/__init__.py`](../../src/genie_space_optimizer/optimization/scorers/__init__.py).
+**產出:** `finalize/repeatability_scoreboard.json`重複性計分器透過`make_repeatability_scorers`輸入[`optimization/scorers/__init__.py`](../../src/genie_space_optimizer/optimization/scorers/__init__.py).
 
-### 5.3 MLflow Review Session
+### 5.3 MLflow審查會議
 
-Finalize closes by generating a review session URL — an MLflow GenAI dashboard that gathers, in one place:
+產生審查會議以結束URL- 一個MLflowGenAI儀表板聚集在一個地方:
 
-- Baseline scoreboard.
-- Every accepted iteration's reflection entry.
-- Held-out scoreboard.
-- Repeatability scoreboard.
-- The full per-iteration trace tree.
-- The candidate `space_config.json` diff against the original.
+- 基線記分牌.
+- 每個被接受的迭代反射條目.
+- 被擱置的記分牌。
+- 重複性記分牌.
+- 完全穿透的痕跡樹.
+- 候選人`space_config.json`diff 對原作。
 
-This is the artifact a human reviewer signs off on before deploy.
+這是人類審查員在部署前的標誌
 
-### 5.4 Champion Promotion
+### 5.4 冠軍晉升
 
-If the operator chooses to promote, the candidate config is registered as a **LoggedModel** with an explicit `champion` alias. This makes the configuration:
+如果操作員選擇晉級,候選人配置將登記為**記錄模式**明確`champion`別名。這使得配置:
 
-- Discoverable in Unity Catalog as a registered model.
-- Versioned, so future runs can compare against the prior champion.
-- Reproducible — the registered artifact is exactly what deploys.
+- 可發現於Unity Catalog作為註冊模式。
+- 版本,因此未來執行可以與之前的冠軍進行比較.
+- 可複製——註冊文物正是部署的.
 
-**Source anchors:**
+**源錨 :**
 
-- `_run_finalize` in [`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
-- Repeatability runner: `run_repeatability_evaluation` in [`optimization/evaluation.py`](../../src/genie_space_optimizer/optimization/evaluation.py)
+- `_run_finalize`輸入[`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
+- 可重複性傳動 :`run_repeatability_evaluation`輸入[`optimization/evaluation.py`](../../src/genie_space_optimizer/optimization/evaluation.py)
 
-## 6. Deploy
+## 6. 部署
 
-### 6.1 deploy_check (read-only validation)
+### 6.1 deploy_check (僅讀驗證)
 
-`deploy_check` is the dry-run gate. It validates:
+`deploy_check`是乾燥的門。它驗證:
 
-- The target Genie Space ID resolves and is writable by the optimizer's identity.
-- The target's UC dependencies (catalogs, schemas, tables, metric views) exist and match the champion config's references.
-- The cross-env auth context (workspace token, OBO context if applicable) is valid.
-- An approval record exists for this champion → target pair.
+- 目標Genie SpaceID 解析度,由最佳化者的身份書寫.
+- 目標UC的相依性(目錄、計劃、表格、引數檢視)存在,並匹配冠軍配置的引用。
+- 交叉式驗證上下文(工作空間標誌,OBO上下文(如果適用))無效。
+- 這個冠軍 = 目標配對有批准記錄.
 
-`deploy_check` writes nothing to the target. Its only output is `deploy_check.json` with verdicts per dimension.
+`deploy_check`寫入目標。它唯一的輸出是`deploy_check.json`每個維度都有判決
 
-### 6.2 deploy_execute (the only writing step)
+### 6.2 deploy_execute (唯一的寫步驟)
 
-`deploy_execute` performs the actual Genie API PATCH that promotes the champion config to the target space.
+`deploy_execute`執行實際Genie API PATCH推動冠軍配置到目標空間。
 
 ```mermaid
 flowchart TB
@@ -140,40 +140,40 @@ flowchart TB
     class SRC,BR,PATCH,REC,TGT ship
 ```
 
-**What gets PATCHed:**
+**是什麼讓PATCHED:**
 
-- Table allowlist (Lever 1 changes).
-- Metric view bindings (Lever 2).
-- TVF bindings (Lever 3).
-- Join specifications (Lever 4).
-- Instructions block — GSL near-term schema (Lever 5).
-- SQL example library (Lever 6).
-- Inlined descriptions and tags from Lever 0.
+- 表格許可列表(Lever 1變動).
+- 計量檢視繫結(Lever 2).
+- TVF約束(Lever 3).
+- 加入規格(Lever 4).
+- 指令塊 -GSL短期計劃(Lever 5).
+- SQL示例庫(Lever 6).
+- 來自Lever 0.
 
-**What does not get PATCHed:**
+**是什麼沒有被阻止:**
 
-- Operator-only metadata (titles, owners, sharing settings) is preserved on the target.
-- Anything outside the optimizer's known patch surface is left untouched.
+- 僅限操作的後設資料(標題、所有者、共享設定)被儲存在目標。
+- 在最佳化器已知的補丁表面之外的任何部分都未受影響.
 
-**Outputs:**
+**產出:**
 
-- Target Genie Space updated.
-- `deploy_execute.json` with success state, before/after diff, and a deploy timestamp.
-- An MLflow deployment record linking source run, champion model URI, and target space ID.
+- 目標Genie Space更新。
+- `deploy_execute.json`在成功狀態下,before/afterdiff,和部署時間戳。
+- 一個MLflow連線源執行的部署記錄, 冠軍模式URI,並瞄準空間標識。
 
-**Source anchors:**
+**源錨 :**
 
-- `deploy_check` and `deploy_execute` in [`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
-- Cross-env path: [`jobs/run_cross_env_deploy.py`](../../src/genie_space_optimizer/jobs/run_cross_env_deploy.py)
+- `deploy_check`和`deploy_execute`輸入[`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py)
+- 十字路口:[`jobs/run_cross_env_deploy.py`](../../src/genie_space_optimizer/jobs/run_cross_env_deploy.py)
 
-### 6.3 Same-workspace vs Cross-workspace
+### 6.3 同工作空間與交叉工作空間
 
-Deploy supports two targets:
+部署支援兩個目標:
 
-- **Same workspace, different Genie Space.** Used when the optimizer ran on a "staging" copy of the prod space and the customer wants to promote into the canonical prod space.
-- **Different workspace.** Used when optimization happens in a dev/staging workspace and prod lives elsewhere. The cross-env path resolves auth in both workspaces and uses the registered model artifact as the portable carrier.
+- **相同的工作空間,不同的Genie Space.**當最佳化器執行在prod空間的"Stage"副本上時使用,顧客希望將它推廣到cononic prod空間.
+- **不同的工作空間。**當最佳化發生在 adev/staging工作空間和prod生活於別處。交叉env路徑解決兩個工作空間中的認證,並將註冊的模型文物作為行動態載體。
 
-In both modes, the carrier is the **registered MLflow model** — never a raw file copy. This guarantees the thing deployed is the exact thing that was finalized.
+在兩種模式中,承運人是**登記MLflow模型**從來沒有原始檔案副本,這保證了部署的東西是最後敲定的。
 
 ```mermaid
 flowchart LR
@@ -190,34 +190,34 @@ flowchart LR
     CHAMP -->|patch_space_config| TARGET
 ```
 
-## Approval And Auditability
+## 核准和可審計性
 
-Approval is not a commit message — it's a recorded record. The deploy task verifies the approval is in place before `deploy_execute` does anything writeable. The audit trail for any deploy includes:
+批准不是承諾資訊,而是記錄下來的。部署任務在批准之前進行核查。`deploy_execute`任何部署的審計線索包括:
 
-| Item | Provenance |
+|專案|證明|
 |------|-----------|
-| Train benchmark version | UC table version |
-| Held-out benchmark version | UC table version |
-| Baseline score | MLflow run artifact |
-| Per-iteration scoreboards | MLflow run artifacts |
-| Held-out + repeatability scores | MLflow run artifacts |
-| Champion model URI | MLflow registered model |
-| Approval record | Recorded in deploy bundle |
-| Target space pre/post diff | `deploy_execute.json` |
+|列車基準版本|UC 表格版本|
+|淘汰基準版本|UC 表格版本|
+|基線分數| MLflow執行文物|
+|入球記分牌| MLflow執行文物|
+|延期+可重複分數| MLflow執行文物|
+|冠軍模式URI | MLflow註冊模式|
+|核准記錄|以部署捆綁記錄|
+|目標空間pre/post維夫| `deploy_execute.json` |
 
-Anyone can ask "why did this Genie Space change?" and get a complete answer.
+任何人都可以問 "為什麼這樣做Genie Space並獲得一個完整的答案。
 
-## Failure Recovery
+## 失敗回收
 
-| Failure | What stays clean | Recovery |
+|失敗|什麼保持乾淨|恢復|
 |---------|-----------------|----------|
-| Held-out worse than train (overfit) | Source space and prior champion untouched | Operator chooses to extend lever loop or accept partial gains |
-| Repeatability variance too high | Source space and prior champion untouched | Re-run finalize with a higher repeatability `N`; consider tightening LLM judge prompts |
-| `deploy_check` fails | Target unchanged | Fix target dependency (UC ref, auth, approval) and re-run check |
-| `deploy_execute` partial fail | Target may be in mixed state — the API is fail-fast per patch operation | Re-run `deploy_execute`; idempotent for already-applied patches |
-| Cross-env auth lapse | Target unchanged | Refresh tokens and re-run |
+|比火車還糟的被擱置(超尺寸) |原始碼空格和上一個冠軍|運算子選擇延伸槓桿迴圈或接受部分收益|
+|可重複性差異太大|原始碼空格和上一個冠軍|以更高的可重複性重新執行完成`N`;考慮收緊LLM法官提示|
+| `deploy_check`失敗|目標不變|解決目標相依性(UC 參考、認證、批准)並重新執行檢查|
+| `deploy_execute`部分失敗|目標可能處於混合狀態——API每個補丁操作失敗快速|重新執行`deploy_execute`; 已應用補丁的同位素|
+|交叉驗證錯誤|目標不變|重新整理符號並重執行|
 
-## Operator's Cheat Sheet
+## 操作員的欺騙表
 
 ```
 Held-out:      proves it generalizes
@@ -228,13 +228,13 @@ deploy_check:  validates target without writing
 deploy_execute: PATCHes the proven config to the target
 ```
 
-## Common Misreadings (Avoid)
+## 常見誤讀(避免)
 
-- **"Finalize is just another evaluation."** It is the *generalization* evaluation, intentionally on questions the optimizer never used.
-- **"The champion is the latest config."** No: the champion is the *promoted* config, which is the candidate that survived finalize. Latest ≠ champion.
-- **"Cross-env deploy is risky because the workspaces are different."** The cross-env path uses the registered model as the carrier and `deploy_check` validates target deps before writing. The risk surface is bounded.
+- **"最終化只是另一個評價".**這是*常規化*評測,有意針對從未使用過最佳化器的問題.
+- **"冠軍是最新的配置".**不,冠軍是*晉升*即是最後敲定的候選人 最新QQ冠軍
+- **"Cross-env部署是危險的,因為工作空間不同".**橫跨env路徑使用註冊模型作為載體和`deploy_check`寫入前驗證目標阻隔。 危險表面被限制 。
 
-## Next Steps
+## 下一步
 
-- Read [07 — MLflow Observability and Judges](07-mlflow-observability-and-judges.md) for the artifact and trace stack that backs the audit trail.
-- Read [01 — Optimizer Mental Model](01-optimizer-mental-model.md) for the framing to use with stakeholders before showing them the deploy story.
+- 讀取[07 — MLflow觀察和法官](07-mlflow-observability-and-judges.md)用於儲存審計線索的 文物和追蹤堆疊
+- 讀取[01 — 最佳化精神模型](01-optimizer-mental-model.md)在向利益攸關方展示部署故事之前,框架與利益攸關方一起使用。

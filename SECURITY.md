@@ -1,6 +1,5 @@
-# Security Policy
+# 安全性政策
 
-## Reporting a Vulnerability
+## 回報漏洞
 
-Please email bugbounty@databricks.com to report any security vulnerabilities. We will acknowledge receipt of your vulnerability and strive to send you regular updates about our progress. If you're curious about the status of your disclosure please feel free to email us again.
-
+如要回報任何安全性漏洞，請寄送電子郵件至 bugbounty@databricks.com。我們會確認收到您的漏洞回報，並盡力定期向您更新處理進度。如果您想了解揭露內容的處理狀態，歡迎再次寄信給我們。

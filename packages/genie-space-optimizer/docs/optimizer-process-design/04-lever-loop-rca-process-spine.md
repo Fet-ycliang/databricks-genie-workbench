@@ -1,15 +1,15 @@
-# 04 — Lever Loop and the RCA Process Spine
+# 04 — Lever Loop and theRCA程序spine
 
-## Purpose
+## 目的
 
-The lever loop is where the optimizer *thinks*. This document explains the canonical 11-stage **process spine** that runs inside every iteration of the loop, why each stage exists, and what artifact it produces.
+槓桿迴圈是最佳化器所在*以為*該檔案解釋了第11階段**過程脊椎**迴圈的每個迴圈, 為什麼每個階段都存在, 以及它產生的什麼文物。
 
-> **One-line frame**
-> One iteration of the lever loop is one controlled experiment: hypothesis → intervention → judged measurement → kept or rolled back → recorded for future iterations.
+> **單行框**
+> 槓桿迴圈的一個迭代是一個有控制的實驗:假設 – 干預 – 判斷測量 – 保留或回滾 – 記錄用於未來的迭代.
 
-The 11 stages come from `PROCESS_STAGE_ORDER` in [`optimization/run_output_contract.py`](../../src/genie_space_optimizer/optimization/run_output_contract.py). The internal stage registry that powers each stage's pre/post artifact contract is `STAGES` in [`optimization/stages/_registry.py`](../../src/genie_space_optimizer/optimization/stages/_registry.py).
+這11個階段來自`PROCESS_STAGE_ORDER`輸入[`optimization/run_output_contract.py`](../../src/genie_space_optimizer/optimization/run_output_contract.py)2. 授權每個階段的內部階段登記冊pre/post文物合同為`STAGES`輸入[`optimization/stages/_registry.py`](../../src/genie_space_optimizer/optimization/stages/_registry.py).
 
-## The Process Spine
+## spine程序
 
 ```mermaid
 flowchart TB
@@ -37,30 +37,30 @@ flowchart TB
     class S10,S11 learn
 ```
 
-## Stage 1 — Evaluation State
+## 第一階段——評價國
 
-**Plain language:** "What's the current scoreboard, and what changed since last iteration?"
+**普通語言 :**"現在的記分牌是什麼,自從上次重複之後又有什麼變化?"
 
-**Why it exists:** Every later stage needs the current pass/fail by question, the per-judge verdicts, and the deltas from the carried baseline. Stage 1 freezes that view at the top of the iteration so RCA and clustering operate on a stable snapshot.
+**為什麼它存在:**以後每個階段都需要電流pass/fail第一階段凍結了在迭代頂端的視線,RCA組合在穩定的快照上
 
-**Inputs:** Carried baseline scoreboard, prior iteration scoreboard (if any).
+**輸入 :**承載基準記分牌,在重複記分牌之前(如果有的話).
 
-**Outputs:** `evaluation_state.json` with per-question verdicts, judge breakdown, and movement deltas.
+**產出:** `evaluation_state.json`和運動三角洲。
 
-**Source:** Stage helpers under [`optimization/stages/`](../../src/genie_space_optimizer/optimization/stages/).
+**資料來源:**階段助手[`optimization/stages/`](../../src/genie_space_optimizer/optimization/stages/).
 
-## Stage 2 — RCA Evidence
+## 第2階段——RCA證據
 
-**Plain language:** "Why did each failing question fail?"
+**普通語言 :**"為什麼每個失敗的問題都失敗了?"
 
-**Why it exists:** Without a structured account of *why*, every patch is a guess. Stage 2 walks each failing trace, pulls the SQL, the column references, the join paths, the matched instructions, and the judge verdicts, and writes a structured row into the **RCA ledger**.
+**為什麼它存在:**沒有結構化賬戶*為什麼*,每個補丁都是猜測。SQL,列引用, 連線路徑, 匹配指令, 和法官的判決, 並寫一個結構化行**RCA分類賬**.
 
-**Outputs:**
+**產出:**
 
-- `rca_ledger.json` — structured failure rows: question, observed SQL, observed result, judge verdicts, hypothesized root cause type (missing column synonym, wrong metric view, instruction gap, etc.).
-- `rca_execution_plan.json` — derived from the ledger via `build_rca_execution_plans`, this is a prioritized plan of which root causes to address and which lever each one maps to.
+- `rca_ledger.json`結構化故障行:問題,觀察SQL,觀測結果,判斷結果,假設的根因型別(缺少列同義詞、錯誤的度量檢視、指令漏洞等。).
+- `rca_execution_plan.json`- 透過分類賬得出`build_rca_execution_plans`,這是一個優先計劃,其根本原因需要解決,並且每個地圖都要加以利用。
 
-**Source:** `build_rca_ledger` in [`optimization/rca.py`](../../src/genie_space_optimizer/optimization/rca.py); `build_rca_execution_plans` in [`optimization/rca_execution.py`](../../src/genie_space_optimizer/optimization/rca_execution.py).
+**資料來源:** `build_rca_ledger`輸入[`optimization/rca.py`](../../src/genie_space_optimizer/optimization/rca.py); `build_rca_execution_plans`輸入[`optimization/rca_execution.py`](../../src/genie_space_optimizer/optimization/rca_execution.py).
 
 ```mermaid
 flowchart LR
@@ -70,43 +70,43 @@ flowchart LR
     ROW --> PLAN[Execution plan:<br/>root cause → lever]
 ```
 
-## Stage 3 — Cluster Formation
+## 第3階段——叢集形成
 
-**Plain language:** "Group similar failures so the optimizer can fix many at once."
+**普通語言 :**"將相似的失敗組合在一起,這樣最佳化器就可以同時修復許多".
 
-**Why it exists:** Treating each failed question as its own bespoke fix is expensive and often duplicative. Stage 3 clusters the RCA rows by root cause signature so a single patch can address a *theme* of failures.
+**為什麼它存在:**將每個失敗的問題當作自己的問題解決是昂貴的,常常是重複的。RCA按根排列的行引起簽名,所以單個補丁可以處理*主題*失敗。
 
-**Outputs:** `clusters.json` — clusters of failures with shared root cause and lever recommendation, ranked by impact (failures resolved per patch).
+**產出:** `clusters.json`- 一組有共同根源的失敗和槓桿建議,按影響排序(每個補丁解決失敗).
 
-**Source:** `cluster_failures` and `rank_clusters` in [`optimization/optimizer.py`](../../src/genie_space_optimizer/optimization/optimizer.py).
+**資料來源:** `cluster_failures`和`rank_clusters`輸入[`optimization/optimizer.py`](../../src/genie_space_optimizer/optimization/optimizer.py).
 
-## Stage 4 — Action Group Selection
+## 第4階段——選擇行動小組
 
-**Plain language:** "Pick exactly one intervention to attempt this iteration."
+**普通語言 :**"選擇一個干預來嘗試這種重複"
 
-**Why it exists:** A controlled experiment changes one variable at a time. Stage 4 selects one *action group* — typically a cluster + lever pair — and commits to attempting only that intervention this iteration. Other clusters wait their turn.
+**為什麼它存在:**受控實驗一次改變一個變數。第四階段選擇一個變數*動作組*– 典型的組合+槓桿組合– 並承諾只嘗試這種迭代。 其他組合等待它們的轉向。
 
-**Why one at a time:** If two changes shipped together and the score moved, you can't say which change moved it. The optimizer keeps causal attribution clean by limiting itself to a single action group.
+**為什麼一次一個:**如果兩個變化一起運出,得分移動,則不能說哪個變化移動了它. 最佳化器透過將自身限制在單個動作組來保持因果歸屬清潔.
 
-**Outputs:** `action_group.json` with the chosen cluster, lever, and rationale.
+**產出:** `action_group.json`與選定的叢集、槓桿和理由。
 
-**Source:** `_call_llm_for_adaptive_strategy` in [`optimization/optimizer.py`](../../src/genie_space_optimizer/optimization/optimizer.py), informed by prior reflection entries.
+**資料來源:** `_call_llm_for_adaptive_strategy`輸入[`optimization/optimizer.py`](../../src/genie_space_optimizer/optimization/optimizer.py),以先前的反省條目為準。
 
-## Stage 5 — Proposal Generation
+## 第5階段——提案的產生
 
-**Plain language:** "Translate the action group into concrete patch JSON."
+**普通語言 :**"把行動組變成具體的補丁JSON."
 
-**Why it exists:** An action group is a target ("fix the wrong-metric-view cluster on revenue questions"); a proposal is a unified-diff-style JSON change to the space config that, if applied, would address the target. Stage 5 generates one or more proposals, each scoped to a single lever.
+**為什麼它存在:**動作組是一個目標("解決收入問題錯誤的對照組"); 提案是一種統一的diff風格JSON更改空間配置,如果應用,將涉及目標。第5階段將產生一個或多個提案,每個提案都標在一個槓桿上。
 
-**Outputs:** `proposals.json` — a list of candidate patch sets per lever, with patch operations (`add` / `replace` / `remove`) and target paths in the space config.
+**產出:** `proposals.json`——每個槓桿的候選補丁集列表,包含補丁操作(`add` / `replace` / `remove`)和空間配置中的目標路徑。
 
-**Source:** `generate_proposals_from_strategy` in [`optimization/optimizer.py`](../../src/genie_space_optimizer/optimization/optimizer.py).
+**資料來源:** `generate_proposals_from_strategy`輸入[`optimization/optimizer.py`](../../src/genie_space_optimizer/optimization/optimizer.py).
 
-## Stage 6 — Safety Gates
+## 第六階段——安全門
 
-**Plain language:** "Every patch has to earn its way in."
+**普通語言 :**"每個補丁都要靠自己的方式"
 
-**Why it exists:** A proposal is just a guess until it passes the gates. Stage 6 funnels proposals through a series of independent checks; only the survivors become applied patches.
+**為什麼它存在:**一個提議只是猜測,直到它透過大門。第6階段透過一系列獨立檢查提出漏斗建議;只有倖存者才成為應用補丁。
 
 ```mermaid
 flowchart TB
@@ -123,42 +123,42 @@ flowchart TB
     class G1,G2,G3,G4,G5,G6,G7 gate
 ```
 
-**Outputs:** `gate_decisions.json` — for every proposal, every gate's verdict and reason. Surviving patches go forward; rejected patches are recorded with reasons.
+**產出:** `gate_decisions.json`——每個提案,每個門的判決和理由,倖存的補丁向前;被拒絕的補丁都記錄有原因.
 
-**Source:** Gate logic distributed across [`optimization/control_plane.py`](../../src/genie_space_optimizer/optimization/control_plane.py) (`decide_control_plane_acceptance`) and stage-specific gates under [`optimization/stages/`](../../src/genie_space_optimizer/optimization/stages/).
+**資料來源:**分佈在各地的門邏輯[`optimization/control_plane.py`](../../src/genie_space_optimizer/optimization/control_plane.py) (`decide_control_plane_acceptance`)和舞臺特有大門[`optimization/stages/`](../../src/genie_space_optimizer/optimization/stages/).
 
-## Stage 7 — Applied Patches
+## 第7階段——應用補丁
 
-**Plain language:** "Apply the surviving patches to the candidate space config."
+**普通語言 :**"把倖存的補丁 給候選空間配置。"
 
-**Why it exists:** Stage 7 is the only stage that *writes* to the candidate config. It also stages a pre-iteration snapshot so rollback is possible if the post-patch evaluation fails.
+**為什麼它存在:**第七階段是唯一一個*寫入*。它也預演一個預選快照,這樣,如果批次後評價失敗,可以回滾。
 
-**Outputs:**
+**產出:**
 
-- `applied_patches.json` — the exact patch operations applied this iteration.
-- A new candidate `space_config.json`.
-- A pre-iteration snapshot used by `rollback`.
+- `applied_patches.json`——精確的補丁操作應用了這種迭代.
+- 新候選人`space_config.json`.
+- 使用預切圖`rollback`.
 
-**Source:** `proposals_to_patches` and `apply_patch_set` in [`optimization/applier.py`](../../src/genie_space_optimizer/optimization/applier.py).
+**資料來源:** `proposals_to_patches`和`apply_patch_set`輸入[`optimization/applier.py`](../../src/genie_space_optimizer/optimization/applier.py).
 
-## Stage 8 — Post-Patch Evaluation
+## 第8階段——批次後評價
 
-**Plain language:** "Re-run the train benchmark through the patched space."
+**普通語言 :**"透過補丁空間重新執行列車基準".
 
-**Why it exists:** This is the experiment's measurement. The same train benchmark, the same scorer panel, the same judges — only the space configuration changed. Any score movement is attributable to this iteration's patch set.
+**為什麼它存在:**這就是實驗的測量. 相同的列車基準,相同的計分板,相同的判斷器——只有空間配置改變了,任何計分運動都可以歸因於這個迭代的補丁集.
 
-**Outputs:**
+**產出:**
 
-- `post_patch_scoreboard.json` — full scoreboard plus per-judge deltas.
-- Trace IDs for every post-patch question, with feedback re-attached.
+- `post_patch_scoreboard.json`——滿分牌加每個裁判的三角洲.
+- 追蹤每個後標題的ID,並重新附上反饋.
 
-**Source:** `run_evaluation` in [`optimization/evaluation.py`](../../src/genie_space_optimizer/optimization/evaluation.py), called from `_run_lever_loop`.
+**資料來源:** `run_evaluation`輸入[`optimization/evaluation.py`](../../src/genie_space_optimizer/optimization/evaluation.py),從`_run_lever_loop`.
 
-## Stage 9 — Acceptance / Rollback
+## 第9階段——接受/撤回
 
-**Plain language:** "Did the score actually improve by enough? If not, undo."
+**普通語言 :**"得分是否真的提高了足夠多?如果沒有,就取消。"
 
-**Why it exists:** The optimizer's skepticism lives here. The acceptance criterion is single and explicit: the post-arbiter accuracy must beat the carried baseline by at least `min_gain_pp`. If it doesn't, the iteration is rolled back.
+**為什麼它存在:**最佳化者的懷疑主義在這裡存在。 接受標準是單一和明確的: 選手後的精確度必須至少比帶載基線高 。`min_gain_pp`。如果它不這樣做,重複就會回滾。
 
 ```mermaid
 flowchart LR
@@ -169,38 +169,38 @@ flowchart LR
     ROLL --> CARRY2[Carry prior baseline forward]
 ```
 
-**Outputs:** `acceptance_decision.json` with verdict, gain (pp), and reason; updated carried baseline; LoggedModel snapshot if accepted.
+**產出:** `acceptance_decision.json`有判決,收益(頁 次),和理由; 更新的帶載基線; 記錄模型快照(如果被接受)。
 
-**Source:** `decide_acceptance` in [`optimization/acceptance_policy.py`](../../src/genie_space_optimizer/optimization/acceptance_policy.py); `rollback` in [`optimization/applier.py`](../../src/genie_space_optimizer/optimization/applier.py).
+**資料來源:** `decide_acceptance`輸入[`optimization/acceptance_policy.py`](../../src/genie_space_optimizer/optimization/acceptance_policy.py); `rollback`輸入[`optimization/applier.py`](../../src/genie_space_optimizer/optimization/applier.py).
 
-## Stage 10 — Learning / Next Action
+## 第10階段——學習/下一步行動
 
-**Plain language:** "Write down what we learned so the next iteration is smarter."
+**普通語言 :**"寫下我們學到的東西 所以接下來的重複更聰明"
 
-**Why it exists:** Without memory, the optimizer would keep proposing the same failed ideas. Stage 10 writes a **reflection entry** that future strategist calls can read.
+**為什麼它存在:**沒有記憶體, 最佳化者會不斷提出同樣的失敗想法。 stage 10 write a**反射條目**未來戰略家的電話能讀懂
 
-**Reflection entry contents:**
+**反射條目內容 :**
 
-- The cluster + lever + proposal summary attempted.
-- The acceptance verdict and gain.
-- Root causes that should now be in the do-not-retry set.
-- A short natural-language note from the strategist about why this worked or didn't.
+- 嘗試了分組+槓桿+建議摘要。
+- 接受判決和收益。
+- 根源,現在應該放在不重試的集合中。
+- 戰略家的一篇簡短的自然語言註釋,講述了這是否成功的原因.
 
-**Outputs:** `reflection_entry.json` appended to the run's reflection log.
+**產出:** `reflection_entry.json`附加在執行反射記錄上。
 
-**Source:** `_build_reflection_entry` and `_resume_lever_loop` in [`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py).
+**資料來源:** `_build_reflection_entry`和`_resume_lever_loop`輸入[`optimization/harness.py`](../../src/genie_space_optimizer/optimization/harness.py).
 
-## Stage 11 — Contract Health
+## 第11階段——合同保健
 
-**Plain language:** "Make sure the run's bundle is still well-formed."
+**普通語言 :**"確保執行的捆綁仍然是好的"
 
-**Why it exists:** The optimizer's auditability rests on the run-output contract — the structure that says "for every iteration, these JSON files exist, they reference each other consistently, and the operator transcript is in sync." Stage 11 verifies that contract at the end of each iteration.
+**為什麼它存在:**最佳化者的可審計性取決於執行輸出合同——這個結構說"對於每一個迭代,這些JSON檔案存在,它們相互一致地引用,操作員的筆錄同步。”
 
-**Outputs:** `contract_health.json` — pass/fail per contract clause; if any clause fails, the iteration is flagged for operator review even if accepted.
+**產出:** `contract_health.json` — pass/fail每個合同條款;如果任何條款失敗,即使被接受,也標出重複,供經營者審查。
 
-**Source:** Contract verification helpers under [`optimization/run_output_contract.py`](../../src/genie_space_optimizer/optimization/run_output_contract.py).
+**資料來源:**合同核查人員[`optimization/run_output_contract.py`](../../src/genie_space_optimizer/optimization/run_output_contract.py).
 
-## The Iteration In One Picture
+## 一幅圖中的迭代
 
 ```mermaid
 sequenceDiagram
@@ -233,9 +233,9 @@ sequenceDiagram
     H->>M: Stage 11 — contract health check
 ```
 
-## Patch Survival Funnel
+## 補丁生存漏斗
 
-The visual that best explains "why most ideas don't ship":
+最能解釋“為什麼大多數想法不運貨”的視覺:
 
 ```mermaid
 flowchart TB
@@ -262,11 +262,11 @@ flowchart TB
     class ROLLB bad
 ```
 
-## Per-Iteration Artifacts
+## 偶聯動脈
 
-Every iteration leaves the same set of named artifacts in the run output bundle, making iteration N comparable to iteration N+1.
+每個迭代都會在執行輸出捆綁中留下相同的一組命名的文物,使得迭代N與迭代N+1相當.
 
-| Stage | Artifact |
+|階段|藝術|
 |-------|---------|
 | 1 | `evaluation_state.json` |
 | 2 | `rca_ledger.json`, `rca_execution_plan.json` |
@@ -275,32 +275,32 @@ Every iteration leaves the same set of named artifacts in the run output bundle,
 | 5 | `proposals.json` |
 | 6 | `gate_decisions.json` |
 | 7 | `applied_patches.json`, `space_config_pre.json`, `space_config_post.json` |
-| 8 | `post_patch_scoreboard.json`, trace IDs |
-| 9 | `acceptance_decision.json`, optional LoggedModel snapshot |
+| 8 | `post_patch_scoreboard.json`,跟蹤標識|
+| 9 | `acceptance_decision.json`,可選日誌模式快照|
 | 10 | `reflection_entry.json` |
 | 11 | `contract_health.json` |
 
-## Loop Exit Conditions
+## 迴圈退出條件
 
-The lever loop exits when any of these is true:
+當其中任何一個都是真的時,槓桿迴圈退出 :
 
-- The configured `max_iterations` is reached.
-- The optimizer's strategist signals "no further high-confidence interventions" (action group selection returns no candidate).
-- Two consecutive iterations roll back without improvement (configurable threshold).
-- An operator-issued cancellation lands.
+- 配置`max_iterations`已經到達。
+- 最佳化者的戰略性訊號"不再進行高自信干預".(動作組選擇返回無候選人).
+- 連續兩次翻滾,沒有改進(可配置閾值).
+- 經營者發放的取消土地。
 
-On exit, the *last accepted* candidate config is the one that flows into finalize. If no iteration was accepted, the post-enrichment baseline becomes the candidate.
+出口時*上次接受*候選人配置是最後敲定的。如果沒有接受重複,濃縮後的基線將成為候選人。
 
-## Why This Structure Is Trustworthy
+## 為什麼這個結構值得信任
 
-- **Hypothesis-grounded:** Patches start from RCA evidence, not free-form ideation.
-- **Bounded blast radius:** One action group per iteration; gates cap what each patch can touch.
-- **Skeptical acceptance:** A judged gain ≥ floor is the only path to "kept."
-- **Reversible:** Pre-iteration snapshots make every rejection a clean rollback.
-- **Memorialized:** Reflection entries propagate learning across iterations.
-- **Auditable:** Contract health verifies the artifact bundle is intact at every exit.
+- **假設依據:**補丁從RCA證據,不是自由形式的想法。
+- **爆炸半徑:**每個迭代一個動作組;門蓋每個補丁可以觸控的門.
+- **懷疑接受:**被評為"地板"是唯一能"保持"的路
+- **可逆轉 :**切入前的快照 讓每一次拒絕都徹底回滾
+- **紀念:**反射條目在整個迭代中傳播學習。
+- **可審計:**合同健康 核實 的文物包 完好地在每個出口。
 
-## Next Steps
+## 下一步
 
-- Read [05 — The Six Optimization Levers](05-six-optimization-levers.md) to see what each lever can actually change.
-- Read [07 — MLflow Observability and Judges](07-mlflow-observability-and-judges.md) to see how the per-iteration artifacts and traces fit together.
+- 讀取[05 — 六大最佳化列弗](05-six-optimization-levers.md)看每個槓桿會有什麼變化
+- 讀取[07 — MLflow觀察和法官](07-mlflow-observability-and-judges.md)看穿孔的文物和痕跡如何融合

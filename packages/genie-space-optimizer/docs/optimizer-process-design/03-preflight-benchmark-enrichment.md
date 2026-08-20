@@ -1,13 +1,13 @@
-# 03 — Preflight, Benchmark, Enrichment
+# 03 — 試跑前、基準、濃縮
 
-## Purpose
+## 目的
 
-Tasks 1, 2, and 3 of the DAG turn a raw Genie Space into a measurable experimental system. This document explains how that transformation happens and why each step is required before the lever loop can do anything credible.
+任務1、2和3DAG轉生Genie Space本檔案解釋了這種轉變是如何發生的,以及為什麼在槓桿迴圈能夠做任何可信的事情之前需要每個步驟。
 
-> **Mental frame**
-> Preflight builds the lab. Benchmark + baseline calibrate the instruments. Enrichment cleans the bench. Only then does the lever loop start doing science.
+> **心理框架**
+> 試跑前建造實驗室。 基準+基準校準儀器。 濃縮清潔板凳。 只有這樣, 槓桿迴圈才能開始科學。
 
-## The Setup Pipeline
+## 設定管道
 
 ```mermaid
 flowchart LR
@@ -41,18 +41,18 @@ flowchart LR
     PF --> BL --> EN
 ```
 
-## 1. Preflight In Detail
+## 1. 試跑前詳情
 
-### 1.1 Fetch space config
+### 1.1 獲取空間配置
 
-A versioned snapshot of the Genie Space is captured via the Genie API. The snapshot is the optimizer's *source-of-truth view* of what the space looks like at run start.
+一個版本快照Genie Space是透過Genie API。快照是最佳化器的*真實源檢視*執行時的空間是什麼樣子的。
 
-- **Captured fields:** title, description, table allowlist, instructions, SQL example library, metric views, TVFs, joins, and the GSL instructions block.
-- **Stored as:** `space_config.json` in the run output bundle, with an MLflow artifact link.
+- **已抓取的欄位 :**標題、描述、表格允許列表、指令、SQL例項庫、 度量檢視、 TVFs、 加入和GSL指令塊。
+- **儲存於 :** `space_config.json`在執行輸出捆綁中,帶有MLflow文物連結.
 
-### 1.2 Resolve UC metadata
+### 1.2 解決UC後設資料
 
-For every table the space references, the optimizer pulls Unity Catalog metadata: catalog/schema membership, full column list with types, table comment, column comments, and any tags. This is the ground truth about *what data exists*, regardless of what the Genie Space currently knows about it.
+每個表格的空間參考,最佳化器拉動Unity Catalog後設資料 :catalog/schema成員、 包含型別、 表格註釋、 列註釋和標籤的完整列列表。 這是關於*存在哪些資料*,無論是什麼Genie Space目前已經知道了。
 
 ```mermaid
 flowchart LR
@@ -61,25 +61,25 @@ flowchart LR
     CHECK -->|missing| FAIL[Preflight error:<br/>broken table reference]
 ```
 
-A space referencing tables that no longer exist in UC fails preflight. This is intentional: the optimizer refuses to run experiments on a broken substrate.
+空格引用UC 已不存在的空格引用表會失敗試跑。 這是有意的: 最佳化者拒絕在破損的底物上進行實驗 。
 
-### 1.3 Run IQ scan
+### 1.3 執行智商掃描
 
-The IQ scan applies a deterministic rule set (see backend `scanner.py` in the workbench app for the canonical 12 checks) and produces a list of structural issues — missing descriptions, undescribed columns referenced by instructions, conflicting glossary terms, and so on. The scan output is RCA fuel: it gives Lever 0 and the lever-loop strategist a head start on known issues.
+IQ掃描應用了定型規則集(檢視後端`scanner.py`在工作臺應用中 用於Cononic 12 檢查)並生成結構問題列表——缺少描述,未描述的欄目被指令引用,詞彙術語衝突等等。掃描輸出為RCA燃料:它給Lever 0和槓桿-跳動戰略家 在已知問題上開始。
 
-### 1.4 Generate / refresh benchmarks
+### 1.4 生成/更新基準
 
-Benchmarks are the *contract* that defines what "good" means for this space. They live in Unity Catalog, are versioned, and contain — at minimum — a question, an expected SQL/result, and a difficulty/category tag.
+基準是:*合同*這定義了“好”對這個空間的意義。Unity Catalog,並至少包含一個問題,即預期SQL/結果,和adifficulty/category標記 。
 
-The benchmark builder:
+基準建置者 :
 
-- Generates new questions if the space has no benchmark yet, using the space's domain hints and table set.
-- Refreshes question metadata (e.g., expected results) if the schema changed.
-- Validates the questions are well-formed.
+- 如果空間還沒有基準, 使用空間域提示和表格集生成新問題 。
+- 重新整理問題後設資料(例如,預期成果)如果計劃變了
+- 對問題進行驗證。
 
-### 1.5 Split train / held_out
+### 1.5 拆分列車/held_out
 
-This split is one of the most important lines in the optimizer.
+這種分割是最佳化器中最重要的線條之一.
 
 ```mermaid
 flowchart LR
@@ -91,26 +91,26 @@ flowchart LR
     class BENCH wall
 ```
 
-The wall between **train** and **held_out** is enforced as a leakage gate: the lever loop's evaluators are not permitted to see held-out questions; the finalize stage is the only consumer of held-out scores. If a patch only worked because it memorized the train set, finalize will catch it.
+之間的牆**火車**和**held_out**作為洩漏門執行 : 槓桿環的評審員不允許看到被擱置的問題; 最終階段是被擱置的評分的唯一消費者。 如果一個補丁只因為記住了列車組而起作用, 最終完成將會趕上它。
 
-### 1.6 Initialize MLflow
+### 1.6 初始化MLflow
 
-Preflight registers an MLflow experiment for the run, tags the parent run with the space ID, revision, lever set, and gain floor, and creates the role-based child runs (operator-facing run, scoring run, judge runs) that the rest of the pipeline writes into.
+試跑前登記冊aMLflow執行時的實驗,用空格 ID 標記父執行,修改,槓桿設定,並獲得下限,建立基於角色的孩子執行(操作員 - 顯示執行, 評分執行, 法官執行)其餘的管道都寫著
 
-## 2. Baseline Evaluation In Detail
+## 2. 基線評價細節
 
-### 2.1 What gets scored
+### 2.1 得分數
 
-Each row in the train benchmark is asked to the unmodified Genie Space. The model emits a SQL query and a result. Two kinds of judges then weigh in:
+列車基準中的每行都要求未修改Genie Space。模型發出aSQL詢問和結果。
 
-- **CODE judges:** deterministic checks. Did the SQL execute? Did the result match the expected schema? Did the SQL use the expected tables?
-- **LLM judges:** model-graded checks. Did the answer match the expected business meaning? Did the SQL pick the right metric view? Did the response correctly handle nulls/edge cases?
+- **CODE法官:**確定性檢查。SQL執行 。 結果是否與預期的策略相符 ?SQL使用預期的表格?
+- **LLM法官:**模式級檢查。答案是否符合預期的商業意義?SQL選擇正確的引數檢視 ? 響應是否正確處理nulls/edge案子嗎?
 
-Both classes are composed in [`optimization/scorers/__init__.py`](../../src/genie_space_optimizer/optimization/scorers/__init__.py) via `make_all_scorers`.
+兩個班級組成如下:[`optimization/scorers/__init__.py`](../../src/genie_space_optimizer/optimization/scorers/__init__.py)透過`make_all_scorers`.
 
-### 2.2 Trace feedback
+### 2.2 追蹤反饋
 
-Every judge verdict is anchored back to the trace it judged via `mlflow.log_feedback`. The result is that a reviewer can open any failing question and see, in a single trace, exactly which judge said what and why.
+每個法官的判決 都歸根結底 透過判斷`mlflow.log_feedback`。結果就是,審查者可以開啟任何失敗的問題,並一目瞭然地看到究竟哪個法官說了什麼和為什麼。
 
 ```mermaid
 flowchart LR
@@ -124,20 +124,20 @@ flowchart LR
     FB2 --> SCORE
 ```
 
-### 2.3 The baseline scoreboard
+### 2.3 基線記分牌
 
-The output is a structured scoreboard with: per-question pass/fail per judge, a post-arbiter overall verdict, latency, and SQL fingerprint. This scoreboard is the **starting line** every later iteration is compared to.
+輸出是一個結構化的記分牌: 每問題pass/fail每名法官、仲裁員後的總體判決、緩期執行以及SQL指紋。這個記分牌是**起始線**以後的每一次迭代都被比對了
 
-> **Operator tip**
-> If the baseline score is unexpectedly low, the problem is almost always benchmark quality or scorer configuration, not the Genie Space. Triage benchmarks before tuning.
+> **運算子提示**
+> 如果基線分數出乎意料地低,問題幾乎總是基準質量或計分器配置,而不是Genie Space調整前的三角基準。
 
-## 3. Enrichment In Detail (Lever 0)
+## 3. 濃縮細節(Lever 0)
 
-### 3.1 Why enrichment is its own task
+### 3.1 濃縮為何是其自身的任務
 
-Most Genie failures are not about the LLM: they are about the *space being told too little about the data*. A column called `dlvr_st_cd` with no description is hard to use; the same column with a comment "delivery state code (US two-letter postal abbreviation)" is easy. Enrichment harvests the metadata that exists in UC but isn't yet inlined in the space.
+多數Genie失敗不是因為LLM: 是關於*空間對資料的資訊太少*。稱為`dlvr_st_cd`沒有說明很難使用; 帶有“ 交付狀態程式碼” 註釋的同一列(美國雙字母郵政縮寫)" 很容易。濃縮收穫了UC中存在的後設資料,但還沒有在空間中內含。
 
-### 3.2 What enrichment changes
+### 3.2 濃縮的變化
 
 ```mermaid
 flowchart TB
@@ -159,24 +159,24 @@ flowchart TB
     Lever0 --> TAGS
 ```
 
-Enrichment patches are intentionally **non-behavioral**: they add context that helps the LLM, but they don't change the table allowlist, the join semantics, the metric definitions, or the SQL examples. This is why enrichment runs *outside* the lever loop and *before* the safety gates: it's safe by construction.
+濃縮補丁是故意的**非行為**:它們新增有助於LLM,但不會改變表格允許列表, 加入語義, 度量定義,或SQL例子。這就是濃縮執行的原因。*外部*槓桿迴圈和*在此之前*安全門:建築安全。
 
-### 3.3 The effective baseline
+### 3.3 有效基線
 
-After enrichment patches apply, the optimizer re-runs the train benchmark. The new score is the **effective baseline** that the lever loop carries forward. This means the lever loop never gets credit for improvements that were really just metadata hygiene — those gains are attributed to enrichment, where they belong.
+濃縮補丁應用後,最佳化器重新執行列車基準. 新得分是:**有效基線**這意味著槓桿迴圈從來沒有獲得過真正只是後設資料衛生的改進的信用 —— 這些收益歸功於濃縮,它們屬於何處。
 
-## End-State After Setup
+## 設定後結束狀態
 
-By the time the lever loop starts, the optimizer has produced:
+當槓桿迴圈開始時,最佳化器已經生產:
 
-| Artifact | Lives at | Used by |
+|藝術|住在這裡|用於|
 |---------|----------|---------|
-| `space_config.json` (post-enrichment) | Run output bundle + MLflow artifact | Lever loop, finalize |
-| UC metadata bundle | Run output bundle | RCA stage (lever loop) |
-| `train` benchmark + `held_out` benchmark | UC table | Lever loop (train), Finalize (held_out) |
-| Baseline + post-enrichment scoreboards | Run output bundle + MLflow | Acceptance comparisons in lever loop |
-| MLflow experiment + run scaffolding | MLflow tracking server | All later evaluations and feedback writes |
-| IQ scan findings | Run output bundle | RCA stage |
+| `space_config.json` (濃縮後) |執行輸出捆綁+MLflow文物|迴圈, 完成|
+|UC 後設資料捆綁|執行輸出捆綁| RCA階段(槓桿迴圈) |
+| `train`基準 +`held_out`基準|統一控制表|迴圈(火車),最後確定(held_out) |
+|基線+濃縮後記分牌|執行輸出捆綁+MLflow |槓桿迴圈中的接受比較|
+| MLflow實驗 + 執行腳手架| MLflow跟蹤伺服器|所有後來的評價和反饋都寫著|
+|IQ 掃描結果|執行輸出捆綁| RCA階段|
 
 ```mermaid
 flowchart LR
@@ -189,15 +189,15 @@ flowchart LR
     SETUP --> ML[MLflow experiment]
 ```
 
-This is the entry point of the lever loop. The space is now a measurable, repeatable, observable experimental system.
+這是槓桿迴圈的切入點。 空間現在是可測量、 可重複、 可觀察的實驗系統 。
 
-## Common Misreadings (Avoid)
+## 常見誤讀(避免)
 
-- **"Enrichment is always safe."** It is *low-risk* by construction, but if a UC comment is wrong, propagating it is wrong. Lever 0 has its own review path; gross errors in UC must be fixed at the source.
-- **"The baseline is the floor."** No: the *effective baseline* (post-enrichment) is the floor used by acceptance. The pre-enrichment baseline is recorded for attribution, not for gating.
-- **"Held-out is unused noise."** Held-out questions exist *exactly* to be unused during the lever loop. That's the wall that makes finalize meaningful.
+- **"濃縮總是安全的。"**沒錯*低風險*但是如果UC的評論是錯誤的, 宣傳它是錯誤的。Lever 0擁有自己的檢討路徑; UC 中的重大錯誤必須在原始碼中修正.
+- **"基線是地板。"**編號:*有效基線* (濃縮後)表示接受時使用的底線。濃縮前基線是用於歸屬的,而不是用於測量。
+- **"Held -out是未使用的噪音。"**存在被擱置的問題*沒錯*在槓桿迴圈中被使用,這就是最終決定的意義所在。
 
-## Next Steps
+## 下一步
 
-- Read [04 — Lever Loop and the RCA Process Spine](04-lever-loop-rca-process-spine.md) to see what happens after the setup pipeline.
-- Read [07 — MLflow Observability and Judges](07-mlflow-observability-and-judges.md) for the evaluation/judging stack used by baseline.
+- 讀取[04 — Lever Loop and theRCA程序spine](04-lever-loop-rca-process-spine.md)看看管道佈置後會怎樣
+- 讀取[07 — MLflow觀察和法官](07-mlflow-observability-and-judges.md)聯 合 國evaluation/judging基線使用的堆疊。

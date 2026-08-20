@@ -1,73 +1,73 @@
-# Appendix B — Visual Prompts
+# 附錄B——視覺提示
 
-This appendix contains reusable visual descriptions you can hand to a designer or LLM image tool. Every prompt is concrete about composition, color, labels, and hierarchy so the resulting visual matches the documentation set's voice.
+本附錄包含可重複使用的影象描述,您可以交給設計師或LLM影象工具。每個提示都是關於組成、顏色、標籤和等級的 具體內容,因此產生的視覺效果與文件集的聲音相符。
 
-> **Visual style baseline (apply to every prompt below)**
-> Dark slate background (`#0f172a`–`#1e293b`). Lakehouse-grid texture, very subtle. Databricks red-orange (`#ff3621`) as the primary accent for *interventions* and *attention*. Cyan (`#06b6d4`) for *evidence* and *traces*. Green (`#10b981`) only for *accepted improvements*. Amber (`#f59e0b`) for *gates* and *caution*. Strong typography. No clipart. Sparse text inside visuals; large readable labels.
+> **視覺樣式基線(適用於下面的每個提示)**
+> 深色背景(`#0f172a`–`#1e293b`)湖屋網紋理,非常精緻Databricks紅橙色(`#ff3621`)作為主要重音*干預*和*請注意*. 青色(`#06b6d4`)(單位:千美元)*證據*和*痕跡*綠色(`#10b981`)僅用於*已接受改進*琥珀(`#f59e0b`)(單位:千美元)*門*和*小心點*。強打字。沒有剪輯。在視覺中顯示文字;大可讀標籤。
 
-## VP-01 — Six-Task Pipeline DAG
+## VP-01 — 六任務管道DAG
 
-> "Create a dark Databricks-themed wide horizontal pipeline diagram. Six rounded cards across, connected by glowing red-orange arrows. The cards are labeled, in order: **1. Preflight — Setup the experiment**, **2. Baseline — Score before changes**, **3. Enrichment — Add safe context**, **4. Lever Loop — Run experiments**, **5. Finalize — Prove it generalizes**, **6. Deploy — Promote the proven config**. Each card has a small monochrome icon (flask, gauge, library, recursive arrow, trophy, rocket). Below each card, a one-line plain-English output (e.g., `space_config.json`, `baseline scoreboard`, `enriched config`, `candidate config`, `champion model`, `target Genie Space`). Slate background with a subtle lakehouse grid. Use cyan to highlight artifact handoffs. Title at top: 'The Genie Space Optimizer Pipeline.'"
+> 創造黑暗Databricks- 主題寬水平管道圖。六張圓形卡片,透過發光紅橙箭頭連線。卡片有標籤,序列是:**1. 試跑前——安排試驗**, **2. 基線——在變化前得分**, **3. 濃縮-增加安全環境**, **4. 自由迴圈——執行實驗**, **5. 定稿 -- -- 證明其普遍性**, **6. 部署 -- -- 促進已證實的配置**。每張卡都有一個小的單色圖示(瓶、儀表、庫、遞迴箭頭、獎盃、火箭)。在每張卡片下方,一個單行的純英語輸出(例如,`space_config.json`, `baseline scoreboard`, `enriched config`, `candidate config`, `champion model`, `target Genie Space`),帶有微妙的湖屋網格的板塊背景。使用青色來突出文物的交割。Genie Space"最佳化管道"
 
-## VP-02 — What-Is vs What-Could-Be Split
+## VP-02 — What- Is vs What- Could- Be Splition (美國英語).
 
-> "Create a high-contrast split-screen slide. Left panel labeled 'What is — Tune by intuition' on a dim, slightly muted slate background; show scattered sticky notes, question marks, and a small 'looks better?' bubble. Right panel labeled 'What could be — Optimize by evidence' on a clean dark slate; show a vertical stack of evidence cards: `baseline`, `RCA`, `patch`, `re-evaluate`, `accept ✓`, with a green check beside the last card. The two panels are separated by a bright red-orange vertical divider. Use Databricks red-orange for the contrast accent and cyan for evidence cards."
+> " 建立高調的分屏幻燈片。 左面的面板標籤為“ 是什麼 —— 直覺的圖納 ” , 貼在暗淡、 略微不動的板塊背景上; 顯示散亂的粘性筆記、 問號, 以及一個小的“ 看上去更好嗎 ” 。 右面板標籤為“ 怎樣才能被證據最佳化 ” ; 顯示一疊縱向的證據卡片 :`baseline`, `RCA`, `patch`, `re-evaluate`, `accept ✓`,最後一張牌旁邊有一個綠色檢查。兩個面板用亮紅-橙線垂直分隔器分隔。使用Databricks紅色橙色為對比口音,青色為證據卡".
 
-## VP-03 — Scientific Flywheel
+## VP-03 — 科學飛輪
 
-> "Create a circular flywheel diagram with five evenly-spaced nodes around the rim, in clockwise order: **Measure**, **Diagnose**, **Intervene**, **Prove**, **Learn**. The center reads 'Evidence, not intuition.' The connecting arc is a glowing cyan dashed circle. Each node has a small monochrome icon (gauge, microscope, wrench, check-circle, repeat) and a one-line subtitle. The diagram should look like a precision lab instrument dial, not a generic cycle chart. Slate background. Red-orange accent only on the active node."
+> "按順時針序列,用環繞圓圈的五個均勻間隔的節點繪製一個圓形飛輪圖:**措施**, **診斷**, **干擾**, **證明**, **學習**中讀取“證據,而不是直覺。”連線弧是一個發光的青色破碎圓圈。每個節點都有一個小的單色圖示。(儀表、顯微鏡、扳手、檢查圈、重複)和一行字幕。圖表應該看起來像精確的實驗室儀器撥號,而不是通用的迴圈圖。
 
-## VP-04 — RCA Process Spine (11 stages)
+## VP-04 - 存檔副本.RCA程序spine(11個階段)
 
-> "Create a vertical 'process spine' diagram with 11 numbered nodes connected by a glowing cyan vertical line. The 11 nodes are: **1 Evaluation State**, **2 RCA Evidence**, **3 Cluster Formation**, **4 Action Group Selection**, **5 Proposal Generation**, **6 Safety Gates**, **7 Applied Patches**, **8 Post-Patch Evaluation**, **9 Acceptance / Rollback**, **10 Learning / Next Action**, **11 Contract Health**. Each node is a rounded card with the stage number on the left and the title on the right. Group nodes 1–3 with a faint label 'Diagnose' (cyan tint), 4–6 with 'Plan' (amber tint), 7 with 'Act' (red-orange tint), 8–9 with 'Judge' (green tint), 10–11 with 'Learn' (blue tint). Bottom of the spine has a small return arrow labeled 'next iteration.'"
+> " 建立一個帶有11個編號節點的垂直“程序脊柱”圖,由發光的青色垂直線連線。**1 評價國**, **2 RCA證據**, **3 叢集形成**, **4 選擇行動小組**, **5 建議生成**, **6個安全門**, **7 應用補丁**, **8 批次後評價**, **9 接受/後退**, **10 學習/下一步行動**, **11 合同衛生**。每個節點是一個圓形卡片,左邊是舞臺號碼,右邊是標題。分組節點1–3,帶有微弱的標籤“Diagnose”(氰錫), 4–6 帶有“ 計劃 ”(琥珀錫), 7 帶有“ Act ”(紅橙色錫), 8–9 與“法官”(綠色錫), 10–11 與“ 學習”(藍色錫)脊椎底部有一個小的迴轉箭頭 標記為"下一個迭代"
 
-## VP-05 — Patch Survival Funnel
+## VP-05 — 補丁生存漏斗
 
-> "Create a top-to-bottom funnel diagram. The wide top is labeled 'Many proposals' and shows ~10 small chip-shaped 'patch idea' tiles. Below, the funnel narrows through seven horizontal gate bands, each labeled with one gate: **Causal grounding**, **Blast radius**, **Patch cap**, **Teaching safety**, **Leakage firewall**, **Structural gates**, **Regression guardrail**. Each gate band has an amber border. Below the gates, a narrow neck labeled 'Surviving patch set' leads into 'Re-evaluation,' which forks into two outcomes: a green 'Accepted' stamp on the left, a red 'Rolled back' stamp on the right. Slate background. Use red-orange for the funnel walls."
+> “建立一個上下方漏斗圖。寬的頂部被標註為“許多提案”並顯示~10塊小晶片形狀的“ patch idea” 瓦片。 下面,漏斗透過7個水平門帶縮小,每個門有一個門:**因果關係**, **爆炸半徑**, **補丁蓋**, **教學安全**, **洩漏防火牆**, **結構門**, **後退護欄**。每個閘門帶有一個琥珀邊框。在閘門下方,一個被標記為“研究補丁集”的窄頸帶將“再評價”,叉子分為兩個結果:左邊是綠色的“接受”印章,右邊是紅色的“旋轉背面”印章。背景為“漏斗牆使用紅線”。
 
-## VP-06 — Six-Lever Hexagon
+## VP-06 — 六維六邊形
 
-> "Create a hexagon diagram with six lever nodes evenly placed around a central circular card labeled 'Genie Space score.' The six lever nodes, in clockwise order from top: **L1 Tables & Columns**, **L2 Metric Views**, **L3 Table-Valued Functions**, **L4 Join Specifications**, **L5 Genie Space Instructions**, **L6 SQL Expressions**. Each node has a small monochrome icon (table, metric chart, function fx, join venn, instruction page, SQL braces) and a one-line lever description. Color-code the nodes by family: L1 + L2 in cyan (data understanding), L3 + L4 in purple (question routing), L5 + L6 in green (answering). The center card uses red-orange to indicate it is the target of every lever. Slate background, subtle radial gradient toward center."
+> "建立一個六邊形圖,六個槓桿節點均勻地放置在一箇中央圓形卡片上"Genie Space得分。“六個槓桿節點,按順時針序列從頂端:**L1 表格和列**, **L2 度量檢視**, **L3 表格變數函式**, **L4 組合規格**, **L5 常規Genie Space說明**, **L6級SQL表示式**。每個節點都有一個小的單色圖示(表格, 度量圖, 函式 fx, 加入 ven, 指令頁,SQL保險套)和單線槓桿描述。顏色按家族編碼節點:L1+L2(資料理解), L3 + L4 紫色(問題路徑), L5 + L6 綠色(回覆). 中心卡使用紅橙色表示它是每個槓桿的目標. 板狀背景,細微的射線梯度向中心".
 
-## VP-07 — Train vs Held-Out Wall
+## VP-07 — 列車對掛車外牆
 
-> "Create a horizontal diagram showing a single benchmark dataset splitting into two streams. On the left, label 'Versioned benchmark' as a stacked stack-of-papers icon in cyan. The benchmark splits into two arrows: the upper arrow goes to 'train split — used during lever loop' (cyan), the lower arrow goes to 'held_out split — not seen until finalize' (amber). Between the two streams, draw a tall red-orange vertical wall labeled 'leakage firewall.' Slate background. Use sparse, large labels."
+> “建立一個水平圖,顯示一個單一的基準資料集分割成兩個流。 在左側, 將“ Versioned 基準” 標為青色中堆疊的紙堆圖示。 基準將分成兩個箭頭: 上箭頭為“ train 分割 ” —— 在槓桿迴圈中使用 。(青紅),則下箭頭將去 'held_out拆分——直到最後敲定才看到。(琥珀)。在兩條溪流之間,繪製一個高大的紅色-橙色垂直牆壁,標註著“洩漏防火牆。”
 
-## VP-08 — MLflow Evidence Room
+## VP-08 - (英語).MLflow證據室
 
-> "Create an investigation-board layout with a dark slate background and faint grid texture. Pin nine connected cards on the board with thin cyan threads between them. The cards: **Experiment**, **Dataset (UC)**, **mlflow.genai.evaluate**, **CODE judges**, **LLM judges**, **Trace + feedback**, **LoggedModel snapshot**, **Phase H bundle**, **operator_transcript.md**. Each card has a tiny icon and a one-line plain-English description. The center of the board has a single label: 'Every score, trace, judge decision, and snapshot is inspectable.' Use cyan for thread connections and red-orange for the center label."
+> "創造調查板佈局,背景暗淡,網格紋理微弱. Pin 9 連線在板上,它們之間有細小的青色線條,卡片:**實驗**, **資料集(統一)**, **mlflow.genai. 評測.**, **CODE法官**, **LLM法官**, **跟蹤+反饋**, **記錄模式快照**, **Phase H捆綁**, **operator_transcript.md**。每張卡都有一個細小的圖示和一個單行的平白英語描述。棋盤中心有一個單一的標籤 : “ 每個得分, 追蹤, 判斷, 和快照都是可以檢查的 ” 。 “ 用青色來連線線和紅橙來表示中心標籤 ” 。
 
-## VP-09 — Deploy Bridge
+## VP-09——部署橋樑.
 
-> "Create a wide horizontal bridge diagram. On the left side, a stylized 'Source workspace' card containing a 'GSO run' icon and a 'Champion LoggedModel' icon. In the middle, a glowing red-orange arch labeled 'patch_space_config' acting as the bridge. On the right, a stylized 'Target workspace' card containing a 'Target Genie Space' icon. Above the bridge, a small amber gate icon labeled 'approval.' Below the bridge, a tiny note: 'Deploy the proven configuration, not the latest edit.' Slate background, lakehouse grid, large readable labels."
+> “建立寬水平橋圖。在左側,有條形的“源工作空間”卡片,內有“GSO執行“ ” 圖示和“ Champion LoggedModel” 圖示。 在中間, 一個發光的紅- 橙色拱形標記 。patch_space_config'充當橋樑。 在右邊, 一張帶有“ 目標” 的刻度“ 目標工作空間” 牌Genie Space'圖示。在橋面上,一個小琥珀門圖示標註著‘批准'。'在橋下,一個細小的注:‘部署已經證明的配置,而不是最新的編輯。' 板塊背景,湖屋網格,大型可讀標籤。
 
-## VP-10 — Score Trajectory Sparkline
+## VP- 10 — 分數軌跡火花線
 
-> "Create a sparkline chart showing optimization progress over six iterations. The X-axis is unlabeled iteration count (1 through 6). The Y-axis is unlabeled accuracy. Plot a stepped line that starts at a low baseline, dips slightly at iteration 2 (rejected), rises at iteration 3 (accepted), stays flat at iteration 4 (rejected), rises at iteration 5 (accepted), and ends at iteration 6 (accepted). At each accepted iteration, place a small green check stamp. At each rejected iteration, place a small red X. Above the chart, a horizontal dashed cyan line labeled 'gain floor.' Below the chart, the label 'Only gains above the floor count.' Slate background; use cyan for the sparkline."
+> "建立一個顯示在六個迭代上最佳化進度的火花圖,X軸是無標籤迭代數(1至6個)。Y軸是無標籤的精確度。繪製一條從低基線開始的階梯線,在重複線2上略微縮小。(拒絕),升起於迭代 3(已接受),在迭代4處保持平整(拒絕),在頻率 5 上升(已接受),結束於迭代 6(已接受)。在每個接受的迭代上,加一張綠色小支票印章。每個拒絕的迭代上,加一個紅色小X。在圖表上方,一個水平破折的青色線標記為“換層”。在圖表下方,標籤為“僅超過地板的增益”。
 
-## VP-11 — Action Group One-At-A-Time
+## VP-11——行動小組一次性
 
-> "Create a stylized lab bench scene. On the left, a tray of many small chip-shaped 'failed question' tiles. In the middle, a single isolated cylinder labeled 'one action group' under a magnifying-lens cone of light. On the right, a small cluster of three patch-tiles emerging from the cylinder, labeled 'patches scoped to this action group.' Above the scene, a banner: 'One controlled experiment at a time.' Slate background; red-orange accent only on the magnifying lens beam."
+> “建立一個結構化的實驗室長椅場景。在左邊,一個由許多小晶片形狀的“故障問題”瓷磚組成的托盤。在中間,一個單獨的圓筒將“一個動作組”標註在放大鏡錐下。在右邊,一個小塊塊的三塊補丁磚,標註“標註在這個動作組上。” 在畫面上方,一個橫幅:“一次一個可控的實驗。”
 
-## VP-12 — Acceptance / Rollback Decision
+## VP-12——接受/回滾決定
 
-> "Create a clean decision diagram. Top: 'Post-patch scoreboard' card. Below it, a diamond decision shape with the question 'Post-arbiter accuracy ≥ baseline + min_gain_pp?'. Two branches: the left branch labeled 'yes' goes to a green-bordered card 'Accept + LoggedModel snapshot.' The right branch labeled 'no' goes to a red-bordered card 'Rollback via apply_patch_set inverse.' Below both, a single converging arrow into 'Carry baseline forward.' Slate background; use green and red sparingly, only on the outcome cards."
+> " 建立乾淨的決定圖。 頂部: “ 後標分牌” 。 下方是一個鑽石決定形狀, 上面是“ 後標精度 + 基線 +min_gain_pp。“ ” 兩個分支: 左分支標籤為“ 是” , 轉到綠邊卡“ Accept + LogedModel 快照 ” 。 右分支標籤為“ no” , 轉到紅邊卡“ Rollback ” 透過apply_patch_set反向 。 “ 在兩者之下, 一個單一的匯合箭頭進入“ 前進基線 ” 。 “ 板塊背景 ; 少用綠色和紅色, 只用在結果牌上 。 ”
 
-## VP-13 — Repeatability Variance Strip
+## VP-13——重複性差異
 
-> "Create a horizontal three-strip visualization. Strip 1 labeled 'Pass 1' shows a row of dots representing per-question scores; mostly green with a few amber. Strip 2 labeled 'Pass 2' shows the same row pattern but with one or two dots flipped between green and amber. Strip 3 labeled 'Pass 3' shows again similar with minor flips. To the right, a small summary card: 'Mean: 86%, Variance: 1.2pp.' Above all strips, the title 'Repeatability proves stability, not just height.' Slate background, sparse labels, cyan for evidence."
+> “建立橫向的三衝程視覺化。 第1行標籤為“Pass 1” , 顯示一行代表每個問題分數的點數; 多數是綠色的, 並帶有幾個琥珀。 第2行標籤為“Pass 2” , 顯示的是相同的一行圖案, 但在綠色和琥珀之間翻轉了一個或兩個點數。 第3行標籤為“Pass 3” , 顯示的是小翻轉。 右側, 一張小摘要卡: “ Mean: 86%, difficience: 1.2pp. ” 上面的標題是“Repeatity 證明穩定性, 而不僅僅是高度 。”
 
-## VP-14 — Five-Word Story Banner
+## VP-14 — 五字故事封面
 
-> "Create a clean horizontal banner with five large words evenly spaced: **Measure**, **Diagnose**, **Intervene**, **Prove**, **Learn**. Each word in a slightly different accent: Measure in cyan, Diagnose in amber, Intervene in red-orange, Prove in green, Learn in blue. Below the banner, a single small subtitle: 'The optimizer's five-word story.' Slate background, no other decoration."
+> "創造出一個乾淨的橫向橫幅,上面有5個大字的平空:**措施**, **診斷**, **干擾**, **證明**, **學習**,每個詞口音略有不同:在青色中度量,在琥珀中度量,在紅-橙色中度量,在綠色中度量,在藍色中度量,在旗幟下方,有一個單獨的小字幕:"最佳化者五字故事." 板塊背景,沒有其他裝飾.
 
-## VP-15 — Hero / Promise (cinematic)
+## VP-15——英雄/承諾.(電影)
 
-> "Create a full-bleed dark hero image. Headline on the left: 'Genie Space Optimizer: A Scientific Loop For Better Answers.' Subhead below: 'Measure. Diagnose. Intervene. Prove. Learn.' On the right two-thirds, a stylized SVG instrument dial with a cyan needle resting on a green 'accepted' arc. Around the dial rim, four pill labels: **Measured**, **Auditable**, **Repeatable**, **Promotable**. Slate background with subtle lakehouse grid texture. Use red-orange only for the instrument's center bezel."
+> "創造出全血的黑暗英雄形象,左邊頭條:"......Genie Space最佳化者: 一個科學迴圈, 以更好的回答。 。 下方的子標題是“ 度量、 診斷、 干涉、 證明、 學習 。 ” 在右邊的三分之二處, 一個結構化的SVG以青針撥號,在綠色的“接受”弧上。**計量**, **應審計**, **可重複**, **提倡**具有微妙的湖屋網紋理的板狀背景,只為樂器的中央貝殼使用紅橙色".
 
-## How To Use These Prompts
+## 如何使用這些提示
 
-- Each prompt can be pasted directly into an image-generation tool (Midjourney/DALL·E/Sora) or handed to a designer.
-- Pair the prompt with the corresponding section of [08 — Slide Outline](../08-slide-outline.md) to get the slide title, subtitle, and on-slide copy.
-- Re-use the visual style baseline at the top of this appendix for any custom visual to keep the deck cohesive.
-- For markdown-renderable previews, see the embedded Mermaid blocks in the numbered docs (these prompts intentionally generate higher-fidelity art).
+- 每個提示可以直接貼上到影象生成工具中(Midjourney/DALL·E/Sora)或者交給設計師
+- 將提示與相應的區域對齊[08 — 幻燈片大綱](../08-slide-outline.md)獲取幻燈片標題、字幕和幻燈片副本。
+- 重複使用本附錄頂部的視覺風格基線,用於任何自定義的視覺來保持甲板的凝聚力.
+- 對於可降級的預覽,請見嵌入式Mermaid編號檔案中的塊(這些誘因有意創造出更真實的藝術).

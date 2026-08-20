@@ -1,29 +1,29 @@
-# Genie Workbench Documentation
+# Genie Workbench 文件
 
-Genie Workbench is a unified developer tool for creating, scoring, and optimizing Databricks Genie Spaces. It is deployed as a Databricks App (FastAPI backend + React/Vite frontend) with On-Behalf-Of authentication, Lakebase persistence, and a benchmark-driven optimization pipeline.
+Genie Workbench 是用於建立、評分與最佳化 Databricks Genie Space 的統一開發工具。它以 Databricks App 部署（FastAPI 後端 + React/Vite 前端），並具備 On-Behalf-Of 驗證、Lakebase 持久化與基準測試驅動的最佳化管線。
 
-## Table of Contents
+## 目錄
 
-| # | Document | Description |
+| # | 文件 | 說明 |
 |---|----------|-------------|
-| 01 | [Introduction](01-introduction.md) | What Genie Workbench is, who it's for, key concepts, feature overview |
-| 02 | [Architecture Overview](02-architecture-overview.md) | Backend, frontend, GSO package, data flows, SSE streaming |
-| 03 | [Authentication & Permissions](03-authentication-and-permissions.md) | OBO vs SP dual auth model, trigger flow, GRANT statements |
-| 04 | [Create Agent](04-create-agent.md) | Multi-turn LLM agent for building Genie Spaces from scratch |
-| 05 | [IQ Scanner](05-iq-scanner.md) | Rule-based quality scoring: 12 checks, 3 maturity tiers |
-| 07 | [Auto-Optimize (GSO)](07-auto-optimize.md) | Benchmark-driven optimization: 6-stage DAG, levers, gates |
-| 08 | [Deployment Guide](08-deployment-guide.md) | Local terminal installer, Databricks notebook installer, Lakebase setup, configuration reference |
-| 09 | [Operations Guide](09-operations-guide.md) | Lakebase management, MLflow, monitoring, GSO job ops |
+| 01 | [簡介](01-introduction.md) | Genie Workbench 的用途、目標對象、重要概念與功能概觀 |
+| 02 | [架構概觀](02-architecture-overview.md) | 後端、前端、GSO 套件、資料流程與 SSE 串流 |
+| 03 | [驗證與權限](03-authentication-and-permissions.md) | OBO 與 SP 雙重驗證模型、觸發流程與 GRANT 陳述式 |
+| 04 | [建立 Agent](04-create-agent.md) | 從頭建立 Genie Space 的多回合 LLM Agent |
+| 05 | [IQ Scanner](05-iq-scanner.md) | 規則式品質評分：12 項檢查、3 個成熟度層級 |
+| 07 | [Auto-Optimize（GSO）](07-auto-optimize.md) | 基準測試驅動最佳化：6 階段 DAG、levers、閘門 |
+| 08 | [部署指南](08-deployment-guide.md) | 本機終端安裝程式、Databricks notebook 安裝程式、Lakebase 設定與設定參考 |
+| 09 | [操作指南](09-operations-guide.md) | Lakebase 管理、MLflow、監控與 GSO 工作操作 |
 
-### Appendices
+### 附錄
 
-| # | Document | Description |
+| # | 文件 | 說明 |
 |---|----------|-------------|
-| A | [API Reference](appendices/A-api-reference.md) | All API endpoints with auth identity and purpose |
-| B | [Troubleshooting](appendices/B-troubleshooting.md) | Common issues, causes, and fixes |
-| C | [Environment Variables](appendices/C-environment-variables.md) | Full reference for app.yaml, .env.deploy, and notebook widget variable flow |
+| A | [API 參考](appendices/A-api-reference.md) | 所有 API 端點、驗證身分與用途 |
+| B | [疑難排解](appendices/B-troubleshooting.md) | 常見問題、原因與修正方式 |
+| C | [環境變數](appendices/C-environment-variables.md) | app.yaml、.env.deploy 與 notebook widget 變數流程的完整參考 |
 
-## Quick Reference
+## 快速參考
 
 ```bash
 # Local terminal install (first time)
@@ -39,10 +39,10 @@ Genie Workbench is a unified developer tool for creating, scoring, and optimizin
 ./scripts/deploy.sh --destroy
 ```
 
-For the Databricks-native install path, clone the repo into a Databricks Git folder and run `notebooks/install.py`.
+若使用 Databricks 原生安裝路徑，請將儲存庫複製到 Databricks Git 資料夾，然後執行 `notebooks/install.py`。
 
-## Start Here
+## 從這裡開始
 
-- **Genie Space developer** — Read [Introduction](01-introduction.md), then [Create Agent](04-create-agent.md) and [IQ Scanner](05-iq-scanner.md)
-- **Workspace admin** — Read [Deployment Guide](08-deployment-guide.md), then [Authentication & Permissions](03-authentication-and-permissions.md)
-- **Contributor** — Read [Architecture Overview](02-architecture-overview.md), then the feature doc for the area you're modifying
+- **Genie Space 開發人員** — 先閱讀[簡介](01-introduction.md)，再閱讀[建立 Agent](04-create-agent.md) 與 [IQ Scanner](05-iq-scanner.md)
+- **工作區管理員** — 先閱讀[部署指南](08-deployment-guide.md)，再閱讀[驗證與權限](03-authentication-and-permissions.md)
+- **貢獻者** — 先閱讀[架構概觀](02-architecture-overview.md)，再閱讀你要修改之領域的功能文件

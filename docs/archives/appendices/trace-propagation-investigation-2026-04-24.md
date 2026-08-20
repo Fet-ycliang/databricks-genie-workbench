@@ -1,15 +1,15 @@
-# Trace-ID Propagation Loss — Investigation (2026-04-24)
+# Trace-ID 傳播遺失——調查（2026-04-24）
 
-Investigation-only writeup for the partial trace-map recovery observed on
-run `baseline_eval_20260424_124548`. Scope: enumerate plausible causes and
-propose a fix direction. No code changes here — implementation is a
-follow-up plan.
+針對下列執行中觀察到的部分 trace-map 復原所撰寫的調查文件：
+run `baseline_eval_20260424_124548`. 範圍：列舉可能原因並
+提出修正方向。本文件不包含程式碼變更——實作是
+後續計畫。
 
 ---
 
-## 1. Observed symptom
+## 1. 觀察到的症狀
 
-From the run's stdout:
+執行的 stdout：
 
 ```
 Evaluation baseline_eval_20260424_124548 produced 0 trace IDs from 21 rows
@@ -17,27 +17,27 @@ Evaluation baseline_eval_20260424_124548 produced 0 trace IDs from 21 rows
 [Eval] Recovered 10/21 trace IDs via fallback strategies
 ```
 
-- **All 21 rows** in `rows_for_output` had `trace_id=None` when the eval
+- **全部 21 個資料列** in `rows_for_output` had `trace_id=None` when the eval
   summary was assembled — so the primary link (predict-fn span →
   eval row) was lost for every question.
-- After falling through to `_recover_trace_map`, **10 of 21** were
+- fall through 至 `_recover_trace_map`, **10 of 21** were
   recovered via a fallback strategy.
-- **11 of 21** stayed unrecovered. Downstream trace-linked operations
+- **11 of 21** 仍未復原. 下游與追蹤連結的操作
   (`log_expectations_on_traces`, `log_judge_verdicts_on_traces`,
   `log_gate_feedback`, and any drill-down UI keyed on `trace_id`) are
   blind on those 11 rows.
 
-The run itself completed successfully (`overall_accuracy=100%`,
+執行本身已成功完成 (`overall_accuracy=100%`,
 `thresholds_met=NO`). Trace loss is an observability regression, not a
 scoring regression.
 
 ---
 
-## 2. How the recovery path works today
+## 2. 目前復原路徑的運作方式
 
 Reference: `src/genie_space_optimizer/optimization/evaluation.py`.
 
-### 2.1 Primary path — `trace_id` on each eval row
+### 2.1 主要路徑——每個 eval 資料列上的 `trace_id`
 
 `run_evaluation` reads `trace_id` straight off each row:
 
@@ -56,7 +56,7 @@ populate that column — meaning either the predict function didn't produce
 a linked trace, or the trace existed but wasn't associated back to the
 eval row.
 
-### 2.2 Fallback — `_recover_trace_map`
+### 2.2 Fallback——`_recover_trace_map`
 
 Three strategies, tried in order, **short-circuited** the moment one
 returns a non-empty map:
@@ -67,7 +67,7 @@ returns a non-empty map:
 | 2. `time_window` | `mlflow.search_traces(locations=..., filter_string="attributes.timestamp_ms >= <start_ms>")` plus client-side filter on `tags.question_id` | Only `question_id` tag survived; `start_ms` captured before predict_fn ran |
 | 3. `eval_results` | Read `eval_result.tables['eval_results']['trace_id']` | MLflow populated `trace_id` in the eval_results DataFrame (MLflow ≥ 2.18) |
 
-### 2.3 Where the tags come from — the predict function
+### 2.3 標籤來源——predict 函式
 
 `make_predict_fn` (`evaluation.py:1843`) wraps every predict with:
 
@@ -89,11 +89,11 @@ The whole block is wrapped in `try: ... except Exception: pass`, so a
 
 ---
 
-## 3. Hypotheses
+## 3. 假設
 
 ### H1. `update_current_trace` silently fails when no trace is active
 
-**Evidence for**
+**支持證據**
 
 - The call is wrapped in a bare `except Exception: pass`. If
   `mlflow.update_current_trace()` is called when no trace is active
@@ -104,19 +104,19 @@ The whole block is wrapped in `try: ... except Exception: pass`, so a
   (no active trace when `update_current_trace` fires) than with
   intermittent loss.
 
-**Evidence against**
+**反對證據**
 
 - The `time_window` strategy recovered 10 traces, which means
   **some** traces WERE created with `question_id` tags. So at least
   half the time the trace context DID exist when
   `update_current_trace` ran.
 
-**Verdict:** Partially true but doesn't explain the full symptom.
+**結論：** Partially true but doesn't explain the full symptom.
 Likely coexists with another hypothesis.
 
 ### H2. SparkConnect context is not threaded into the predict function
 
-**Evidence for**
+**支持證據**
 
 - `genie_predict_fn` executes Genie HTTP calls (`run_genie_query`) AND
   Spark SQL calls (`spark.sql(...)`). Under SparkConnect, the Spark
@@ -126,20 +126,20 @@ Likely coexists with another hypothesis.
   code path that hits a remote worker, the parent context is lost
   and the span is either created unparented or not at all.
 
-**Evidence against**
+**反對證據**
 
 - `evaluate()` should open the predict-fn trace on the driver before
   dispatching to Spark. Mid-call RPCs shouldn't disturb the already-open
   span.
 
-**Verdict:** Plausible secondary cause for the 11 unrecovered traces.
+**結論：** Plausible secondary cause for the 11 unrecovered traces.
 Would explain why exactly the Spark-heavy calls (those that run the
 GT SQL in the comparison branch) lose context while the Genie-only
 paths survive.
 
 ### H3. `mlflow.genai.evaluate` writes `trace_id` to `eval_results` after `rows_for_output` is built
 
-**Evidence for**
+**支持證據**
 
 - `_recover_trace_map_via_eval_results` reads `eval_result.tables['eval_results']['trace_id']`.
 - If `rows_for_output` is built from a different source (e.g., an
@@ -147,19 +147,19 @@ paths survive.
   `trace_id` would be missing from our `rows_for_output` but
   present in `eval_result.tables["eval_results"]`.
 
-**Evidence against**
+**反對證據**
 
 - Strategy 3 is in the short-circuit chain. If it ran and returned a
   full map, we'd never see the "Recovered 10/21" message — we'd see
   "Recovered 21/21".
 
-**Verdict:** Unlikely to be the primary cause, but would explain
+**結論：** Unlikely to be the primary cause, but would explain
 why the strategies are short-circuited incorrectly (see H5).
 
 ### H4. The `genie.iteration` / `genie.optimization_run_id` tags are
 being dropped selectively
 
-**Evidence for**
+**支持證據**
 
 - If strategy 1 (tags) hit for only a subset of traces, that's
   consistent with: the trace was created, `question_id` tag was
@@ -170,19 +170,19 @@ being dropped selectively
   the span ends. If `evaluate()` ends the span before all our
   tags are written, partial tagging happens.
 
-**Evidence against**
+**反對證據**
 
 - The predict_fn sets all tags in a single `update_current_trace`
   call (line 1906). There's no race between multiple calls in the
   same predict invocation.
 
-**Verdict:** Unlikely for the observed symptom (all-or-nothing is
+**結論：** Unlikely for the observed symptom (all-or-nothing is
 what we'd see with one update call), but a class of races to keep
 in mind for future changes.
 
 ### H5. **Short-circuit in `_recover_trace_map` is too aggressive** (new)
 
-**Evidence for**
+**支持證據**
 
 - Code (`evaluation.py:3206-3237`):
 
@@ -206,18 +206,18 @@ in mind for future changes.
 - The symptom — "Recovered 10/21" — is **exactly** what you'd see if
   strategy 1 found a partial match and later strategies were skipped.
 
-**Verdict:** High-confidence root cause for the 11-trace gap. The
+**結論：** High-confidence root cause for the 11-trace gap. The
 short-circuit logic should UNION strategy results (fill missing qids
 from later strategies) rather than pick the first non-empty one
 verbatim.
 
 ---
 
-## 4. Recommended fix direction
+## 4. 建議的修正方向
 
-### 4.1 Primary fix — UNION instead of short-circuit
+### 4.1 主要修正——使用 UNION 取代 short-circuit
 
-Replace the "first non-empty wins" logic in `_recover_trace_map` with
+將「第一個非空結果勝出」邏輯取代為 in `_recover_trace_map` with
 a fill-in-missing loop:
 
 ```python
@@ -234,13 +234,13 @@ for name, fn in strategies:
         break
 ```
 
-Properties:
+屬性：
 - Preserves the "strategies are ordered by preference" contract —
   strategy 1's trace_id wins if it provided one.
-- No longer loses traces that only strategy 2 or 3 can find.
+- 不再遺失只有策略 2 或 3 能找到的 trace。
 - Early-exit on full coverage keeps the happy-path cost unchanged.
 
-### 4.2 Secondary fix — preserve context across Spark boundary (H2)
+### 4.2 次要修正——保留跨 Spark boundary 的情境（H2）
 
 Lower priority; only worth doing if H5 fix doesn't close the gap
 completely. Options:
@@ -251,7 +251,7 @@ completely. Options:
   `statement_id` as a secondary key (already stored on the row),
   looking up traces via `tags.genie.statement_id`.
 
-### 4.3 Defensive fix — surface `update_current_trace` failures (H1)
+### 4.3 防禦性修正——顯示 `update_current_trace` 失敗（H1）
 
 Replace the blanket `except Exception: pass` around
 `mlflow.update_current_trace(tags=...)` with:
@@ -262,12 +262,12 @@ except Exception:
     mlflow.log_metric("predict_fn.trace_tag_update_failures", 1)
 ```
 
-Gives us a signal in MLflow when tag-writes are being dropped, so the
+當標籤寫入被捨棄時，在 MLflow 中提供訊號, so the
 next occurrence has a diagnostic breadcrumb instead of a silent miss.
 
 ---
 
-## 5. Scope estimate for the fix PR
+## 5. 修正 PR 的範圍估算
 
 | Change | Files | Lines | Tests |
 |---|---|---|---|
@@ -275,25 +275,25 @@ next occurrence has a diagnostic breadcrumb instead of a silent miss.
 | Log tag-update failures | `evaluation.py:1907` | ~3 | One unit test asserting the debug log + metric are emitted on failure |
 | Secondary `statement_id` strategy (optional) | `evaluation.py` + predict_fn | ~30 | 1–2 new tests |
 
-Primary fix is a half-day. Secondary-plus-defensive: one day.
+主要修正需半天；次要加防禦性修正需一天。
 
 ---
 
-## 6. Verification plan for the fix
+## 6. 修正的驗證計畫
 
 1. **Unit** — `test_trace_map_recovery_unions_partial_strategy_hits`:
-   - Strategy 1 returns `{q1:t1, q2:t2}` (partial).
-   - Strategy 2 returns `{q3:t3}`.
-   - Strategy 3 returns `{q4:t4}`.
-   - Expect `_recover_trace_map` to return all four.
+   - 策略 1 傳回 `{q1:t1, q2:t2}` (partial).
+   - 策略 2 傳回 `{q3:t3}`.
+   - 策略 3 傳回 `{q4:t4}`.
+   - 預期 `_recover_trace_map` 傳回全部四個。
 2. **Unit** — `test_trace_map_recovery_first_writer_wins`:
-   - Strategy 1 returns `{q1:t1-from-tags}`.
-   - Strategy 2 returns `{q1:t1-from-time-window, q2:t2}`.
+   - 策略 1 傳回 `{q1:t1-from-tags}`.
+   - 策略 2 傳回 `{q1:t1-from-time-window, q2:t2}`.
    - Expect the result's `q1` value to be `t1-from-tags` (preserves
      ordering contract), plus `q2:t2`.
 3. **Unit** — `test_trace_map_recovery_early_exit_on_full_cover`:
-   - Strategy 1 returns `{q1:t1, q2:t2}` and `expected_count=2`.
-   - Strategies 2 and 3 must NOT be invoked.
+   - 策略 1 傳回 `{q1:t1, q2:t2}` and `expected_count=2`.
+   - Strategies 2 and 3 不得呼叫。
 4. **Integration (manual)** — rerun `baseline_eval_20260424_124548`
    with the fix and confirm:
    - `Recovered N/21 trace IDs` reports ≥ 20.
@@ -302,12 +302,12 @@ Primary fix is a half-day. Secondary-plus-defensive: one day.
 
 ---
 
-## 7. Open questions for reviewers
+## 7. 審查者的待決問題
 
 - Should `statement_id` be added as a fourth recovery key, or is the
-  3-strategy + union approach sufficient? The answer depends on how
+  3-strategy + union approach sufficient? 答案取決於我們多常看到
   often we see traces that exist but have no `question_id` tag.
-- The `log_metric` calls in `_log_trace_map_recovery_metric` name each
+- `log_metric` 呼叫 in `_log_trace_map_recovery_metric` name each
   strategy explicitly. With union semantics, a single trace can be
   "found by" multiple strategies — should we still log per-strategy
   counts, or a single combined `recovered` metric?

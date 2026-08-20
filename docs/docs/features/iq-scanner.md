@@ -1,73 +1,73 @@
 ---
 sidebar_position: 2
-description: "Deterministic 12-check quality scoring with three maturity tiers."
+description: "以確定性的 12 項檢查進行品質評分，並提供三個成熟度層級。"
 ---
 
 # IQ Scanner
 
-The IQ Scanner is a **deterministic, rule-based** quality assessment engine for Genie Agent configurations. It evaluates 12 binary checks, assigns a maturity tier, and produces actionable findings with recommended next steps.
+IQ Scanner 是 Genie Agent 設定的**確定性規則式**品質評估引擎。它評估 12 項二元檢查、指派成熟度層級，並產生可採取行動的結果與建議下一步。
 
-Unlike the LLM-based analysis tools, the scanner runs instantly with no LLM calls — it inspects the `serialized_space` JSON directly.
+不同於以 LLM 為基礎的分析工具，掃描器不需呼叫 LLM 即可立即執行——它直接檢查 `serialized_space` JSON。
 
-### Unity Catalog Enrichment
+### Unity Catalog 增強
 
-Before scoring, `scan_space()` fetches table and column descriptions from Unity Catalog via `WorkspaceClient.tables.get()` and merges them into the agent config. This means checks 2 (table descriptions) and 3 (column descriptions) reflect metadata that exists in UC even if not inlined in the Genie Agent config. Existing inline descriptions are never overwritten. If UC metadata is unavailable (permissions, network), the scan continues with config-only data.
+評分前，`scan_space()` 會透過 `WorkspaceClient.tables.get()` 從 Unity Catalog 取得資料表與欄位描述，並將其合併至 Agent 設定。因此，即使中繼資料未內嵌在 Genie Agent 設定中，檢查 2（資料表描述）與 3（欄位描述）仍會反映 UC 中存在的中繼資料。現有的內嵌描述絕不會被覆寫。若無法取得 UC 中繼資料（權限、網路），掃描會以僅設定資料繼續執行。
 
-## Scoring Model
+## 評分模型
 
-### Score: 0–12
+### 分數：0–12
 
-Each of the 12 checks is worth 1 point. A check either passes (1 point) or fails (0 points). The total score ranges from 0 to 12.
+12 項檢查各值 1 分。檢查不是通過（1 分）就是失敗（0 分），總分範圍為 0 到 12。
 
-### Maturity Tiers
+### 成熟度層級
 
-| Tier | Criteria | Meaning |
+| 層級 | 條件 | 意義 |
 |------|----------|---------|
-| <span className="badge badge--success">Trusted</span> | All 12 checks pass | Space is fully configured and has proven accuracy |
-| <span className="badge badge--warning">Ready to Optimize</span> | Checks 1–10 pass (config complete) | Configuration is solid; ready for benchmark-driven optimization |
-| <span className="badge badge--danger">Not Ready</span> | Any of checks 1–10 fail | Configuration gaps need to be addressed first |
+| <span className="badge badge--success">Trusted</span> | 12 項檢查全部通過 | Space 已完整設定，且已證實具備準確度 |
+| <span className="badge badge--warning">Ready to Optimize</span> | 檢查 1–10 通過（設定完整） | 設定穩固，可進行基準測試驅動的最佳化 |
+| <span className="badge badge--danger">Not Ready</span> | 檢查 1–10 任一項失敗 | 必須先處理設定缺口 |
 
-The first 10 checks evaluate configuration quality. The last 2 checks evaluate optimization results — you must run Auto-Optimize to pass them.
+前 10 項檢查評估設定品質；最後 2 項檢查評估最佳化結果——必須執行 Auto-Optimize 才能通過。
 
-## The 12 Checks
+## 12 項檢查
 
-### Configuration Checks (1–10)
+### 設定檢查（1–10）
 
-| # | Check | Pass Criteria | On Failure |
+| # | 檢查 | 通過條件 | 失敗時 |
 |---|-------|--------------|------------|
-| 1 | **Data sources exist** | At least 1 table or metric view configured | "No tables or metric views configured" |
-| 2 | **Table descriptions** | ≥80% of tables have descriptions | Finding + next step to add descriptions |
-| 3 | **Column descriptions** | ≥50% of columns have descriptions | Finding + next step to add descriptions |
-| 4 | **Text instructions** | Present and >50 characters total | Finding to add business context instructions |
-| 5 | **Join specifications** | At least 1 join spec (for multi-source agents) | Finding to add join specs |
-| 6 | **Data source count 1–12** | Between 1 and 12 tables + metric views | Finding to reduce data sources or use multi-room architecture |
-| 7 | **8+ example SQLs** | At least 8 example question-SQL pairs | Finding to add more examples |
-| 8 | **SQL snippets** | At least 1 function, expression, measure, or filter | Finding to add SQL snippets |
-| 9 | **Entity/format matching** | At least 1 column with entity matching or format assistance | Finding to enable on categorical/date/number columns |
-| 10 | **10+ benchmark questions** | At least 10 benchmark questions | Finding to add benchmarks |
+| 1 | **資料來源存在** | 至少設定 1 個資料表或 metric view | 「未設定資料表或 metric view」 |
+| 2 | **資料表描述** | ≥80% 的資料表具有描述 | 產生結果與新增描述的下一步 |
+| 3 | **欄位描述** | ≥50% 的欄位具有描述 | 產生結果與新增描述的下一步 |
+| 4 | **文字指示** | 存在且總長度 >50 個字元 | 產生新增商務情境指示的結果 |
+| 5 | **Join 規格** | 至少 1 個 join 規格（多來源 Agent） | 產生新增 join 規格的結果 |
+| 6 | **資料來源數量 1–12** | 1 到 12 個資料表與 metric view | 產生減少資料來源或採用多 room 架構的結果 |
+| 7 | **8 個以上範例 SQL** | 至少 8 組問題－SQL 配對 | 產生新增更多範例的結果 |
+| 8 | **SQL 片段** | 至少 1 個函式、運算式、measure 或 filter | 產生新增 SQL 片段的結果 |
+| 9 | **Entity／格式比對** | 至少 1 個欄位具有 entity matching 或格式輔助 | 產生在類別／日期／數值欄位上啟用的結果 |
+| 10 | **10 個以上基準問題** | 至少 10 個基準問題 | 產生新增基準的結果 |
 
-### Optimization Checks (11–12)
+### 最佳化檢查（11–12）
 
-| # | Check | Pass Criteria | On Failure |
+| # | 檢查 | 通過條件 | 失敗時 |
 |---|-------|--------------|------------|
-| 11 | **Optimization workflow completed** | A terminal optimization run exists (`CONVERGED`, `STALLED`, or `MAX_ITERATIONS`) | "Space has not been through the optimization workflow" |
-| 12 | **Optimization accuracy ≥ 85%** | Best accuracy from optimization is ≥ 0.85 | "Optimization accuracy is X% — target ≥ 85%" |
+| 11 | **最佳化工作流程已完成** | 存在終端最佳化執行（`CONVERGED`、`STALLED` 或 `MAX_ITERATIONS`） | 「Space 尚未經過最佳化工作流程」 |
+| 12 | **最佳化準確度 ≥ 85%** | 最佳化的最高準確度 ≥ 0.85 | 「最佳化準確度為 X%——目標 ≥ 85%」 |
 
-## Severity Levels
+## 嚴重性層級
 
-Each check has a severity beyond pass/fail:
+每項檢查除了通過／失敗外，還有嚴重性：
 
-| Severity | Meaning |
+| 嚴重性 | 意義 |
 |----------|---------|
-| `pass` | Check passed cleanly |
-| `warning` | Check passed but with advisory guidance (e.g., table descriptions at 90% — aim for 100%) |
-| `fail` | Check failed — a finding is generated |
+| `pass` | 檢查順利通過 |
+| `warning` | 檢查通過但附有建議（例如資料表描述達 90%——目標為 100%） |
+| `fail` | 檢查失敗——會產生結果 |
 
-Warnings do not reduce the score but provide improvement suggestions.
+警告不會降低分數，但會提供改善建議。
 
-## Output Structure
+## 輸出結構
 
-The scanner returns:
+掃描器會傳回：
 
 ```json
 {
@@ -86,56 +86,56 @@ The scanner returns:
 }
 ```
 
-- **`findings`** and **`next_steps`** come from failed checks — they tell you which configuration gaps to address and how.
-- **`warnings`** and **`warning_next_steps`** come from warning-severity checks — advisory guidance that doesn't block maturity progression.
-- Both lists are capped at 8 items.
+- **`findings`** 與 **`next_steps`** 來自失敗的檢查——它們會告訴你要處理哪些設定缺口以及處理方式。
+- **`warnings`** 與 **`warning_next_steps`** 來自 warning 嚴重性檢查——這些建議不會阻礙成熟度提升。
+- 兩個清單最多各包含 8 個項目。
 
-## Advisory Warnings
+## 建議性警告
 
-Beyond the 12 scored checks, the scanner emits additional warnings for edge cases:
+除了 12 項評分檢查外，掃描器也會針對邊界情況發出其他警告：
 
-| Condition | Warning |
+| 條件 | 警告 |
 |-----------|---------|
-| Column descriptions at 50–80% | "Higher coverage improves SQL generation accuracy" |
-| No column synonyms defined | "Add synonyms for columns with abbreviated or technical names" |
-| Text instructions > 2,000 chars | "Keep under 2,000 to avoid pushing out higher-value SQL context" |
-| SQL patterns in text instructions | "Move to Example SQLs or SQL Expressions" |
-| Data source count 9–12 | "Consider splitting into focused rooms for >8 data sources" |
-| Example SQLs 8–14 | "10-15 is the sweet spot for largest accuracy jump" |
-| Missing `usage_guidance` on >50% of example SQLs | "Add descriptions of when each example should be applied" |
-| Missing measures or filters in SQL snippets | "Add missing SQL snippet types for better coverage" |
-| Entity matching columns > 100 | "Approaching 120/agent limit" |
-| Row-level security on tables with entity matching | "Entity matching is silently disabled for these" |
+| 欄位描述達 50–80% | 「較高的涵蓋率可提升 SQL 產生準確度」 |
+| 未定義欄位同義詞 | 「為縮寫或技術性名稱的欄位新增同義詞」 |
+| 文字指示 > 2,000 個字元 | 「保持在 2,000 以下，避免擠出價值較高的 SQL 情境」 |
+| 文字指示中含有 SQL 模式 | 「移至範例 SQL 或 SQL Expressions」 |
+| 資料來源數量 9–12 | 「資料來源超過 8 個時，考慮拆分成聚焦的 room」 |
+| 範例 SQL 為 8–14 個 | 「10–15 個是準確度提升幅度最大的最佳範圍」 |
+| 超過 50% 的範例 SQL 缺少 `usage_guidance` | 「新增各範例適用時機的描述」 |
+| SQL 片段缺少 measure 或 filter | 「新增缺少的 SQL 片段類型，以取得更完整的涵蓋範圍」 |
+| Entity matching 欄位 > 100 | 「接近每個 Agent 120 個的上限」 |
+| 具 entity matching 的資料表啟用資料列層級安全性 | 「這些資料表的 entity matching 會以無訊息方式停用」 |
 
-## Integration with Auto-Optimize
+## 與 Auto-Optimize 整合
 
-Checks 11 and 12 evaluate optimization results. The scanner reads from two sources concurrently:
+檢查 11 與 12 會評估最佳化結果。掃描器會同時從兩個來源讀取：
 
-1. **Lakebase** `optimization_runs` table — legacy/simple optimization records
-2. **GSO Delta tables** (`genie_opt_runs`) — Auto-Optimize pipeline runs, with fallback from Lakebase synced tables to direct Delta queries via SP
+1. **Lakebase** `optimization_runs` 資料表——舊版／簡單的最佳化記錄
+2. **GSO Delta 資料表**（`genie_opt_runs`）——Auto-Optimize 管線執行記錄；若 Lakebase 同步資料表不可用，會 fallback 至透過 SP 直接查詢 Delta
 
-The scanner normalizes accuracy values (GSO stores 0–100, scanner expects 0.0–1.0) and uses the best accuracy across both sources.
+掃描器會正規化準確度值（GSO 儲存 0–100，掃描器預期 0.0–1.0），並採用兩個來源中的最高準確度。
 
-Only terminal GSO run statuses count: `CONVERGED`, `STALLED`, `MAX_ITERATIONS`. In-progress or failed runs are ignored.
+只有 GSO 執行的終端狀態會列入計算：`CONVERGED`、`STALLED`、`MAX_ITERATIONS`。進行中或失敗的執行會忽略。
 
-## Persistence
+## 持久化
 
-Scan results are persisted to Lakebase (table: `scan_results`) with:
+掃描結果會持久化至 Lakebase（資料表：`scan_results`），包含：
 - `space_id`, `score`, `maturity`
 - `breakdown` (JSONB with full checks, warnings)
 - `findings`, `next_steps`
 - `scanned_at` timestamp
 
-Historical scans are available via `GET /api/spaces/{id}/history`.
+可透過 `GET /api/spaces/{id}/history` 取得歷史掃描。
 
-## Source Files
+## 原始檔
 
-- `backend/services/scanner.py` — scoring engine
-- `backend/routers/spaces.py` — `POST /api/spaces/{id}/scan` endpoint
-- `backend/services/lakebase.py` — persistence
-- `backend/services/gso_lakebase.py` — GSO run data for checks 11–12
+- `backend/services/scanner.py` — 評分引擎
+- `backend/routers/spaces.py` — `POST /api/spaces/{id}/scan` 端點
+- `backend/services/lakebase.py` — 持久化
+- `backend/services/gso_lakebase.py` — 檢查 11–12 的 GSO 執行資料
 
-## Related Documentation
+## 相關文件
 
-- [Auto-Optimize](/docs/features/auto-optimize) — the optimization pipeline that satisfies checks 11–12
-- [Introduction](/docs/getting-started/introduction) — how the scanner fits in the feature workflow
+- [Auto-Optimize](/docs/features/auto-optimize) — 滿足檢查 11–12 的最佳化管線
+- [簡介](/docs/getting-started/introduction) — 掃描器在功能工作流程中的位置
