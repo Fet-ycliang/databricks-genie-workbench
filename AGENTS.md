@@ -252,6 +252,18 @@ git add package.json package-lock.json
 - **部署環境限制**——本專案無法以本機 `uvicorn` 或 `npm run dev` 取代 Databricks App；本機只執行離線單元測試與前端建置，OBO、Lakebase、SQL warehouse 及 model serving 的整合測試必須在部署後進行。
 - **分支與提交順序**——變更先提交至 `develop`，再切換 `main` 使用 `git merge --no-ff develop`，推送兩個分支後務必切回 `develop`。提交前檢查 `git status`、差異內容與待推送的遠端分支，避免把本機 secrets、未驗證的 skills 或產生物提交出去。
 
+### 覆盤：公開 PyPI 鎖定檔與 Git 發佈（2026-08）
+
+本次將雲端相依項目從公司 Nexus 切換至公開 PyPI 時，確認下列事項：
+
+- **不要刪除 `uv.lock`**——它是 Databricks Apps 執行 `uv sync --frozen` 的可重現依據。正確作法是移除 workspace `pyproject.toml` 中的內部 index 設定，並讓提交的鎖定檔使用公開 PyPI registry 與 `files.pythonhosted.org` artifact URL。
+- **本機 index 設定可能污染鎖定檔**——`UV_INDEX_URL` 或未納入版本控制的 uv 設定可能讓重新解析結果指向公司 proxy。即使本機安裝成功，也不能直接將該結果提交給雲端；產生 canonical lock 前，必須確認實際使用的來源。
+- **代理回傳 HTML 不代表套件本身損壞**——若出現 invalid metadata、ZIP／wheel 標頭錯誤，先檢查下載內容及 proxy 回應。公司 proxy 可能回傳登入頁或錯誤 HTML；不要關閉 hash 驗證、手動編造 hash，或以錯誤內容覆蓋快取。
+- **registry 與 artifact URL 要一起檢查**——只修改 lock 頂端 registry 不足以移除內部依賴，還要搜尋所有 package 的 `sdist` 與 wheel URL。提交前確認 `uv.lock` 不含 Nexus、`pypi-proxy` 或其他內部網域。
+- **版本與平台 artifact 必須一併比對**——公開 index 可能列出比鏡像更完整的平台 wheel。重新產生 lock 後，應比較 package 版本、依賴圖及 hash 集合，不要因為 lock 檔變動很多就直接捨棄，也不要只因版本未變就跳過驗證。
+- **`uv lock --check` 不是下載測試**——它只能確認專案宣告與鎖定檔一致，不能證明每個 artifact 在雲端可取得；下載能力仍須在可連線至公開 PyPI 的環境執行 `uv sync --frozen` 或透過實際部署確認。
+- **Git 發佈要保留可追溯歷史**——先在 `develop` 檢查工作樹並提交，再推送 `develop`；更新本地 `main` 後使用 `git merge --no-ff develop`，推送 `main`，最後 `git checkout develop`。合併前後都要檢查遠端分支差異，避免遺漏提交或誤將未追蹤檔案帶入。
+
 ## 平台建置策略
 
 Databricks Apps 平台會偵測根目錄的 `package.json`，並執行 `npm install`，接著執行 `npm run build`。為避免跨平台失敗（macOS 鎖定檔與 Linux 容器不同）及重複建置，根目錄的 `package.json` 設定如下：
