@@ -247,9 +247,22 @@ git add package.json package-lock.json
 - **Skills 位置與版本**——Claude Code skills 放在專案根目錄的 `.claude/skills/`，不是 Python 套件的 `src/` 目錄。`.gitignore` 目前會忽略 `.claude`，因此這些 skills 是本機設定；從可信來源同步後，應逐一比對檔案雜湊，避免背景代理或手動搬移造成內容漂移。若未來要讓團隊共用，必須先明確決定是否解除忽略並納入版本控制。
 - **`CLAUDE.md` 不可被一般檔案取代**——它是指向 `AGENTS.md` 的 Git symlink。Windows 複製或編輯時要保留 symlink（模式 `120000`），所有規範變更都編輯 `AGENTS.md`。
 - **uv 鎖定檔是工作區共用的**——根目錄 `uv.lock` 同時涵蓋 GSO workspace member，不要在 `packages/genie-space-optimizer/` 另建鎖定檔。更新 `pyproject.toml` 後使用 `uv lock --upgrade-package <package-name>`，再執行 `uv sync --frozen`；不要手動修改 `requirements.txt` 或 `uv.lock`。
-- **套件來源回傳損壞 wheel**——若 `uv sync --frozen` 出現 ZIP／wheel 標頭錯誤（例如收到 HTML 或代理錯誤頁），先確認目前使用的是公司核准的 PyPI proxy 與 `/simple/` 索引，再清理對應的 uv 快取並重新產生鎖定檔。不要以手動改 hash、關閉完整性驗證或改用未核准來源繞過錯誤。
+- **雲端部署不得依賴公司內部套件站**——提交的 `uv.lock` 應使用公開 PyPI registry 與 artifact URL，讓 Databricks Apps 執行 `uv sync --frozen` 時不需要連線至公司內部網路。若本機必須使用公司 proxy，請透過未納入版本控制的 uv 設定或環境變數處理，且不要用該設定重新產生要提交的 `uv.lock`。
+- **套件來源回傳損壞 wheel**——若 `uv sync` 出現 ZIP／wheel 標頭錯誤（例如收到 HTML 或代理錯誤頁），先確認實際使用的 index 與快取內容，再清理對應的 uv 快取並重新產生鎖定檔。不要手動改 hash、關閉完整性驗證，或把內部 proxy URL 寫入雲端使用的 `uv.lock`。
 - **部署環境限制**——本專案無法以本機 `uvicorn` 或 `npm run dev` 取代 Databricks App；本機只執行離線單元測試與前端建置，OBO、Lakebase、SQL warehouse 及 model serving 的整合測試必須在部署後進行。
 - **分支與提交順序**——變更先提交至 `develop`，再切換 `main` 使用 `git merge --no-ff develop`，推送兩個分支後務必切回 `develop`。提交前檢查 `git status`、差異內容與待推送的遠端分支，避免把本機 secrets、未驗證的 skills 或產生物提交出去。
+
+### 覆盤：公開 PyPI 鎖定檔與 Git 發佈（2026-08）
+
+本次將雲端相依項目從公司 Nexus 切換至公開 PyPI 時，確認下列事項：
+
+- **不要刪除 `uv.lock`**——它是 Databricks Apps 執行 `uv sync --frozen` 的可重現依據。正確作法是移除 workspace `pyproject.toml` 中的內部 index 設定，並讓提交的鎖定檔使用公開 PyPI registry 與 `files.pythonhosted.org` artifact URL。
+- **本機 index 設定可能污染鎖定檔**——`UV_INDEX_URL` 或未納入版本控制的 uv 設定可能讓重新解析結果指向公司 proxy。即使本機安裝成功，也不能直接將該結果提交給雲端；產生 canonical lock 前，必須確認實際使用的來源。
+- **代理回傳 HTML 不代表套件本身損壞**——若出現 invalid metadata、ZIP／wheel 標頭錯誤，先檢查下載內容及 proxy 回應。公司 proxy 可能回傳登入頁或錯誤 HTML；不要關閉 hash 驗證、手動編造 hash，或以錯誤內容覆蓋快取。
+- **registry 與 artifact URL 要一起檢查**——只修改 lock 頂端 registry 不足以移除內部依賴，還要搜尋所有 package 的 `sdist` 與 wheel URL。提交前確認 `uv.lock` 不含 Nexus、`pypi-proxy` 或其他內部網域。
+- **版本與平台 artifact 必須一併比對**——公開 index 可能列出比鏡像更完整的平台 wheel。重新產生 lock 後，應比較 package 版本、依賴圖及 hash 集合，不要因為 lock 檔變動很多就直接捨棄，也不要只因版本未變就跳過驗證。
+- **`uv lock --check` 不是下載測試**——它只能確認專案宣告與鎖定檔一致，不能證明每個 artifact 在雲端可取得；下載能力仍須在可連線至公開 PyPI 的環境執行 `uv sync --frozen` 或透過實際部署確認。
+- **Git 發佈要保留可追溯歷史**——先在 `develop` 檢查工作樹並提交，再推送 `develop`；更新本地 `main` 後使用 `git merge --no-ff develop`，推送 `main`，最後 `git checkout develop`。合併前後都要檢查遠端分支差異，避免遺漏提交或誤將未追蹤檔案帶入。
 
 ## 平台建置策略
 

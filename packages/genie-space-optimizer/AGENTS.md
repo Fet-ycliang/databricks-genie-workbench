@@ -63,9 +63,8 @@ prod).
 ## 根包的關鍵差異
 
 - 用途**Bun** (沒有npm)用於前端
-- Python解析從`https://pypi-proxy.dev.databricks.com/simple/` (內部
-  Databricks PyPI代理伺服器),不是生的PyPI- 這減少了(但不刪除)供應
-連鎖風險
+- 提交的 `uv.lock` 使用公開 PyPI registry，讓雲端部署不依賴公司內部網路。
+- 若本機需要公司 proxy，請使用未納入版本控制的 uv 設定或環境變數；不要將內部 proxy URL 寫入提交的 `uv.lock`。
 - 動態版本透過`uv-dynamic-versioning` (從 git 標記讀取)
 - 此`_metadata.py`檔案是在建置時生成的,並且被 gitignored — 它被生成
 由捆綁`artifacts.default.build`步驟,然後同步獲取
