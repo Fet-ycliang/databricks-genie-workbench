@@ -2,23 +2,33 @@
 # /// script
 # [tool.databricks.environment]
 # environment_version = "5"
+# dependencies = [
+#   "databricks-sdk==0.102.0",
+#   "pyyaml==6.0.3",
+#   "\"psycopg[binary]==3.3.3\"",
+#   "hatchling==1.29.0",
+#   "uv-dynamic-versioning==0.13.0",
+# ]
 # ///
 # MAGIC %md
-# MAGIC # Genie Workbench Notebook Installer
+# MAGIC # Genie Workbench 筆記本安裝程式
 # MAGIC
-# MAGIC **Required compute:** attach this notebook to **Databricks Serverless Environment v5**. The installer expects Python 3.11+ and workspace-native Databricks SDK auth.
+# MAGIC **必要運算環境：** 請將此筆記本連接至 **Databricks Serverless Environment v5**。安裝程式需要 Python 3.11+ 及工作區原生 Databricks SDK 認證。
 # MAGIC
-# MAGIC **Required workspace previews/settings:** Databricks Apps, **Databricks Apps On-Behalf-of-User authorization** (Public Preview), and **Managed MLflow Prompt Registry** (Beta) must be enabled. Workspace admins manage preview toggles from the Databricks **Previews** page.
+# MAGIC **必要的工作區預覽/設定：** 必須啟用 Databricks Apps、**Databricks Apps 代理使用者授權**（公開預覽）及 **Managed MLflow Prompt Registry**（Beta）。工作區管理員可從 Databricks **Previews** 頁面管理預覽功能開關。
 # MAGIC
-# MAGIC **Optional:** Lakebase Autoscaling is recommended for persistent app state. Set `lakebase_mode` to `skip` only when ephemeral in-memory state is acceptable.
+# MAGIC **選用：** 建議啟用 Lakebase Autoscaling 以支援持久化應用程式狀態。僅在可接受暫時性記憶體內狀態時，才將 `lakebase_mode` 設為 `skip`。
 
 # COMMAND ----------
+
 # MAGIC %pip install databricks-sdk==0.102.0 pyyaml==6.0.3 "psycopg[binary]==3.3.3" hatchling==1.29.0 uv-dynamic-versioning==0.13.0
 
 # COMMAND ----------
+
 dbutils.library.restartPython()
 
 # COMMAND ----------
+
 from pathlib import Path
 import sys
 
@@ -27,8 +37,8 @@ def path_exists(path: Path) -> bool:
     try:
         return path.exists()
     except OSError:
-        # Databricks workspace-backed paths can raise PermissionError when
-        # probing a missing sibling inside a Git folder.
+        # Databricks 工作區路徑在探測 Git 資料夾中不存在的兄弟路徑時，
+        # 可能會拋出 PermissionError。
         return False
 
 
@@ -54,27 +64,30 @@ for path in [
 print(f"Repo root: {repo_root}")
 
 # COMMAND ----------
+
 dbutils.widgets.text("app_name", "genie-workbench")
-dbutils.widgets.text("catalog", "")
-dbutils.widgets.text("warehouse_id", "")
+dbutils.widgets.text("catalog", "genie_prod_catalog")
+dbutils.widgets.text("warehouse_id", "d432f32ff665fc73")
 dbutils.widgets.dropdown("lakebase_mode", "create", ["create", "existing", "skip"])
-dbutils.widgets.text("lakebase_project_name", "")
+dbutils.widgets.text("lakebase_project_name", "genie-workbench")
 
 # COMMAND ----------
+
 # MAGIC %md
-# MAGIC ## Before You Run The Installer
+# MAGIC ## 執行安裝程式之前
 # MAGIC
-# MAGIC Confirm these workspace prerequisites manually:
+# MAGIC 請手動確認以下工作區先決條件：
 # MAGIC
-# MAGIC - [ ] Notebook is attached to **Databricks Serverless Environment v5**.
-# MAGIC - [ ] **Databricks Apps** is enabled in this workspace.
-# MAGIC - [ ] **Databricks Apps On-Behalf-of-User authorization** Public Preview is enabled.
-# MAGIC - [ ] **Managed MLflow Prompt Registry** Beta is enabled.
-# MAGIC - [ ] The selected SQL warehouse exists and you have `CAN_USE`.
-# MAGIC - [ ] The selected Unity Catalog exists and you can create/use the target schema.
-# MAGIC - [ ] If `lakebase_mode` is not `skip`, Lakebase Autoscaling is available.
+# MAGIC - [ ] 筆記本已連接至 **Databricks Serverless Environment v5**。
+# MAGIC - [ ] 此工作區已啟用 **Databricks Apps**。
+# MAGIC - [ ] 已啟用 **Databricks Apps 代理使用者授權**（公開預覽）。
+# MAGIC - [ ] 已啟用 **Managed MLflow Prompt Registry**（Beta）。
+# MAGIC - [ ] 所選的 SQL Warehouse 存在，且您具有 `CAN_USE` 權限。
+# MAGIC - [ ] 所選的 Unity Catalog 存在，且您可以建立/使用目標 Schema。
+# MAGIC - [ ] 若 `lakebase_mode` 非 `skip`，則 Lakebase Autoscaling 已可用。
 
 # COMMAND ----------
+
 from datetime import datetime
 import importlib
 
@@ -111,7 +124,7 @@ from scripts.deploy_lib.install import run_install
 
 def notebook_status(message: str) -> None:
     line = f"[{datetime.now().strftime('%H:%M:%S')}] {message}"
-    print(f"[genie-workbench install] {line}", flush=True)
+    print(f"[genie-workbench 安裝] {line}", flush=True)
 
 
 app_name = dbutils.widgets.get("app_name").strip()
@@ -137,7 +150,7 @@ cfg = InstallConfig(
 )
 
 w = WorkspaceClient()
-notebook_status("Starting Genie Workbench notebook install")
+notebook_status("開始執行 Genie Workbench 筆記本安裝")
 result = run_install(w, cfg, status_fn=notebook_status)
-notebook_status("Notebook install finished")
+notebook_status("筆記本安裝完成")
 result
