@@ -73,11 +73,6 @@ build-backend = "hatchling.build"
 [tool.hatch.version]
 source = "uv-dynamic-versioning"
 
-[[tool.uv.index]]
-name = "databricks-proxy"
-url = "https://nexus01p.fareastone.com.tw:8081/repository/pypi-proxy/simple/"
-default = true
-
 [tool.uv-dynamic-versioning]
 vcs = "git"
 fallback-version = "0.1.0"
